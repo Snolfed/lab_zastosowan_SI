@@ -1,5 +1,6 @@
 // Zakładka „Dane AI”: źródło danych, wyniki weryfikacji, rozmowa z Gemini i historia logów.
 
+import { icon } from "./icons.js";
 import { api, esc, modal, num, toast } from "./util.js";
 
 const STATUS_LABEL = { ok: "OK", warn: "UWAGA", fail: "BŁĄD", "n/a": "—" };
@@ -13,7 +14,7 @@ function providerName(src) {
 export function sourceChip(state) {
   const v = state.verification ?? [];
   const ok = v.filter((x) => x.status === "ok").length;
-  return `dane: ${esc(providerName(state.source))} · ${state.sites.length} obiektów · <span class="${ok === v.length ? "ok" : ""}">weryfikacja ${ok}/${v.length}</span>`;
+  return `${icon("sparkles", 14)}${esc(providerName(state.source))} · <span class="${ok === v.length ? "ok" : ""}">zweryfikowane ${ok}/${v.length}</span>`;
 }
 
 export class AIPanel {

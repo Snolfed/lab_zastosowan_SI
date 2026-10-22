@@ -4,142 +4,197 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UNESCO Evo-Route</title>
+  <script>
+    // motyw ustawiany przed wczytaniem CSS, żeby nie mignął zły kolor
+    (function () {
+      var m = "auto";
+      try { m = localStorage.getItem("evo-route-theme") || "auto"; } catch (e) {}
+      var dark = m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="/static/style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark"></span>UNESCO <b>EVO-ROUTE</b></div>
-    <button class="chip" id="source-chip" title="Źródło danych">dane: …</button>
+  <div id="map" aria-label="Mapa trasy"></div>
 
-    <div class="seg" id="metric" role="radiogroup" aria-label="Metryka odległości">
-      <button data-metric="road" class="on">Drogowa</button>
-      <button data-metric="haversine">Linia prosta</button>
-    </div>
-    <label class="field-inline">start
-      <select id="start-select"></select>
-    </label>
-    <button class="btn ghost" id="params-toggle">⚙ Parametry</button>
-    <button class="btn primary" id="run-btn">▶ URUCHOM</button>
-
-    <div class="spacer"></div>
-
-    <div class="transport">
-      <button id="tp-first" title="Pierwsze pokolenie">⏮</button>
-      <button id="tp-prev" title="Poprzednie pokolenie">◀</button>
-      <button id="tp-play" class="play" title="Odtwórz / pauza (spacja)">▶</button>
-      <button id="tp-next" title="Następne pokolenie">▶|</button>
-      <button id="tp-last" title="Ostatnie pokolenie">⏭</button>
-      <select id="speed" title="Prędkość">
-        <option value="0.5">0.5×</option>
-        <option value="1" selected>1×</option>
-        <option value="2">2×</option>
-        <option value="4">4×</option>
-      </select>
-    </div>
-    <div class="gen-counter">GEN <b id="gen-now">000</b><span>/<span id="gen-max">000</span></span></div>
-  </header>
-
-  <main class="main">
-    <section class="map-wrap">
-      <div id="map"></div>
-
-      <aside class="drawer" id="params-drawer" hidden>
-        <h3>Parametry algorytmu</h3>
-        <form id="params-form">
-          <label>Populacja <input name="population" type="number" min="2" max="500" value="14"></label>
-          <label>Pokolenia <input name="generations" type="number" min="1" max="2000" value="100"></label>
-          <label>P. krzyżowania <input name="crossover_rate" type="number" min="0" max="1" step="0.05" value="0.85"></label>
-          <label>P. mutacji <input name="mutation_rate" type="number" min="0" max="1" step="0.05" value="0.35"></label>
-          <label>Rozmiar turnieju <input name="tournament" type="number" min="1" max="50" value="3"></label>
-          <label>Elita <input name="elite" type="number" min="0" max="50" value="1"></label>
-          <label>Krzyżowanie
-            <select name="crossover"><option value="OX">OX (porządkowe)</option><option value="PMX">PMX (częściowo odwzorowane)</option></select>
-          </label>
-          <label>Mutacja
-            <select name="mutation"><option value="inversion">inwersja</option><option value="swap">zamiana</option></select>
-          </label>
-          <label>Eliminacja duplikatów <input name="unique" type="checkbox" checked></label>
-          <label>Ziarno losowania <input name="seed" type="number" placeholder="losowe"></label>
-          <p class="hint">Chromosom = kolejność 5 obiektów po starcie. Przestrzeń rozwiązań: 5! = 120 tras.</p>
-          <button class="btn primary wide" type="submit">▶ Uruchom z tymi parametrami</button>
-        </form>
-      </aside>
-
-      <div class="map-legend">
-        <div><i class="lg best"></i>najlepsza w pokoleniu</div>
-        <div><i class="lg ghost"></i>reszta populacji</div>
-        <div><i class="lg preview"></i>podgląd osobnika</div>
+  <!-- ===== lewy panel ===== -->
+  <aside class="sheet glass" id="sheet">
+    <header class="sheet-head">
+      <div class="brand">
+        <span class="brand-logo"><i data-icon="route" data-size="18"></i></span>
+        <div>
+          <h1>Evo-Route</h1>
+          <p>Trasa po 6 obiektach UNESCO · algorytm ewolucyjny</p>
+        </div>
       </div>
+      <button class="icon-btn" id="sheet-hide" title="Schowaj panel"><i data-icon="sidebar"></i></button>
+    </header>
+    <button class="source-chip" id="source-chip" title="Źródło danych — szczegóły w zakładce Dane AI">…</button>
 
-      <div class="route-card" id="route-card">
-        <div class="rc-label">NAJLEPSZA TRASA W POKOLENIU</div>
-        <div class="rc-route" id="rc-route">—</div>
-        <div class="rc-meta" id="rc-meta"></div>
-      </div>
-      <div class="toast" id="toast" hidden></div>
+    <section class="kpis" id="kpis">
+      <div class="kpi" data-tone="blue"><span class="kpi-ico"><i data-icon="generation"></i></span>
+        <div><b data-kpi="gen">0</b><small>pokolenie</small></div></div>
+      <div class="kpi" data-tone="green" id="kpi-best"><span class="kpi-ico"><i data-icon="route"></i></span>
+        <div><b data-kpi="best">—</b><small>najlepsza trasa</small></div></div>
+      <div class="kpi" data-tone="orange"><span class="kpi-ico"><i data-icon="trophy"></i></span>
+        <div><b data-kpi="rank">—</b><small>ranga z 120</small></div></div>
+      <div class="kpi" data-tone="purple"><span class="kpi-ico"><i data-icon="compass"></i></span>
+        <div><b data-kpi="explored">—</b><small>odkryte trasy</small></div></div>
     </section>
 
-    <aside class="side">
-      <nav class="tabs" role="tablist">
-        <button class="tab on" data-tab="tree">Genealogia</button>
-        <button class="tab" data-tab="ai">Dane AI</button>
-        <button class="tab" data-tab="verify">Weryfikacja</button>
-      </nav>
+    <nav class="segmented tabs" id="tabs" role="tablist">
+      <span class="seg-thumb"></span>
+      <button data-tab="route" class="on" role="tab"><i data-icon="route" data-size="15"></i>Trasa</button>
+      <button data-tab="tree" role="tab"><i data-icon="tree" data-size="15"></i>Rodowód</button>
+      <button data-tab="ai" role="tab"><i data-icon="sparkles" data-size="15"></i>Dane AI</button>
+      <button data-tab="verify" role="tab"><i data-icon="shield" data-size="15"></i>Dowód</button>
+    </nav>
 
-      <div class="tab-body" id="tab-tree">
+    <div class="sheet-body">
+      <!-- Trasa -->
+      <section class="pane" id="tab-route">
+        <div class="card controls">
+          <div class="row-2">
+            <div class="segmented small" id="metric">
+              <span class="seg-thumb"></span>
+              <button data-metric="road" class="on">Drogi</button>
+              <button data-metric="haversine">Linia prosta</button>
+            </div>
+            <label class="select-wrap" title="Obiekt startowy">
+              <i data-icon="flag" data-size="15"></i>
+              <select id="start-select" aria-label="Obiekt startowy"></select>
+            </label>
+          </div>
+          <button class="btn primary wide" id="run-btn"><i data-icon="bolt" data-size="16"></i><span>Uruchom ewolucję</span></button>
+
+          <button class="accordion-head" id="params-toggle" aria-expanded="false">
+            <i data-icon="sliders" data-size="16"></i><span>Parametry algorytmu</span><i data-icon="chevron" data-size="16" class="chev"></i>
+          </button>
+          <div class="accordion" id="params-acc">
+            <form id="params-form" class="params">
+              <label>Populacja <input name="population" type="number" min="2" max="500" value="14"></label>
+              <label>Pokolenia <input name="generations" type="number" min="1" max="2000" value="100"></label>
+              <label>P. krzyżowania <input name="crossover_rate" type="number" min="0" max="1" step="0.05" value="0.85"></label>
+              <label>P. mutacji <input name="mutation_rate" type="number" min="0" max="1" step="0.05" value="0.35"></label>
+              <label>Turniej <input name="tournament" type="number" min="1" max="50" value="3"></label>
+              <label>Elita <input name="elite" type="number" min="0" max="50" value="1"></label>
+              <label>Krzyżowanie
+                <select name="crossover"><option value="OX">OX</option><option value="PMX">PMX</option></select>
+              </label>
+              <label>Mutacja
+                <select name="mutation"><option value="inversion">inwersja</option><option value="swap">zamiana</option></select>
+              </label>
+              <label>Ziarno <input name="seed" type="number" placeholder="losowe"></label>
+              <label class="switch-row">Bez duplikatów <input name="unique" type="checkbox" class="switch" checked></label>
+              <p class="hint wide">Chromosom to kolejność 5 obiektów po starcie: 5! = 120 możliwych tras.</p>
+              <button class="btn wide" type="submit">Uruchom z tymi parametrami</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card summary" id="summary"></div>
+        <ol class="itinerary" id="itinerary"></ol>
+      </section>
+
+      <!-- Rodowód -->
+      <section class="pane" id="tab-tree" hidden>
         <div class="tree-toolbar">
-          <span class="muted">Rodowód: <b id="tree-root-label">—</b></span>
-          <label class="field-inline">głębokość
-            <select id="tree-depth"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
-          </label>
-          <button class="btn tiny ghost" id="tree-follow" title="Wróć do najlepszego osobnika">⟲ najlepszy</button>
+          <span>Rodowód <b id="tree-root-label">—</b></span>
+          <div class="segmented small" id="tree-depth">
+            <span class="seg-thumb"></span>
+            <button data-depth="2">2</button>
+            <button data-depth="3" class="on">3</button>
+            <button data-depth="4">4</button>
+          </div>
+          <button class="btn small" id="tree-follow" title="Wróć do najlepszego osobnika">Najlepszy</button>
         </div>
         <div class="tree-legend">
           <span><i class="dot init"></i>losowy</span>
           <span><i class="dot cx"></i>krzyżowanie</span>
           <span><i class="dot mut"></i>mutacja</span>
-          <span><i class="dot both"></i>krzyż. + mutacja</span>
+          <span><i class="dot both"></i>oba</span>
         </div>
         <svg id="tree"></svg>
         <div class="ind-card" id="ind-card"></div>
-      </div>
-
-      <div class="tab-body" id="tab-ai" hidden></div>
-      <div class="tab-body" id="tab-verify" hidden></div>
-
-      <section class="thoughts">
-        <header>
-          <span class="pulse"></span>TOK MYŚLI ALGORYTMU
-          <label class="toggle"><input type="checkbox" id="show-gen-lines"> pokolenia</label>
-        </header>
-        <ol id="thoughts"></ol>
       </section>
-    </aside>
-  </main>
 
-  <footer class="bottom">
-    <div class="chart-wrap">
+      <section class="pane" id="tab-ai" hidden></section>
+      <section class="pane" id="tab-verify" hidden></section>
+    </div>
+  </aside>
+  <button class="sheet-reopen glass" id="sheet-show" title="Pokaż panel"><i data-icon="sidebar"></i></button>
+
+  <!-- ===== tok myśli ===== -->
+  <aside class="thoughts glass" id="thoughts-card">
+    <header>
+      <span class="live"></span>
+      <h2>Tok myśli</h2>
+      <label class="mini-toggle" title="Pokaż podsumowanie każdego pokolenia"><input type="checkbox" id="show-gen-lines"> pokolenia</label>
+      <button class="icon-btn small" id="thoughts-hide" title="Zwiń"><i data-icon="chevron" data-size="16"></i></button>
+    </header>
+    <ol id="thoughts" class="hide-gen"></ol>
+  </aside>
+
+  <!-- ===== przyciski mapy ===== -->
+  <div class="map-controls">
+    <div class="ctrl-group glass">
+      <button class="icon-btn" id="theme-btn" title="Motyw"><i data-icon="auto"></i></button>
+    </div>
+    <div class="ctrl-group glass">
+      <button class="icon-btn" id="zoom-in" title="Przybliż"><i data-icon="plus"></i></button>
+      <span class="sep"></span>
+      <button class="icon-btn" id="zoom-out" title="Oddal"><i data-icon="minus"></i></button>
+    </div>
+    <div class="ctrl-group glass">
+      <button class="icon-btn" id="fit-btn" title="Pokaż całą trasę"><i data-icon="fit"></i></button>
+      <span class="sep"></span>
+      <button class="icon-btn" id="layer-btn" title="Mapa / satelita"><i data-icon="satellite"></i></button>
+    </div>
+  </div>
+
+  <!-- ===== oś czasu ===== -->
+  <footer class="dock glass" id="dock">
+    <div class="transport">
+      <button class="icon-btn" id="tp-first" title="Pierwsze pokolenie (Home)"><i data-icon="first" data-size="16"></i></button>
+      <button class="icon-btn" id="tp-prev" title="Poprzednie (←)"><i data-icon="prev"></i></button>
+      <button class="play-btn" id="tp-play" title="Odtwórz / pauza (spacja)"><i data-icon="play" data-size="22"></i></button>
+      <button class="icon-btn" id="tp-next" title="Następne (→)"><i data-icon="next"></i></button>
+      <button class="icon-btn" id="tp-last" title="Ostatnie pokolenie (End)"><i data-icon="last" data-size="16"></i></button>
+    </div>
+    <div class="dock-chart">
       <div class="chart-head">
-        <span>ZBIEŻNOŚĆ</span>
+        <span class="title">Zbieżność</span>
         <span class="key"><i class="k best"></i>najlepsza</span>
         <span class="key"><i class="k mean"></i>średnia</span>
         <span class="key"><i class="k worst"></i>najgorsza</span>
-        <span class="key"><i class="k opt"></i>optimum (przegląd zupełny)</span>
+        <span class="key"><i class="k opt"></i>optimum</span>
       </div>
-      <svg id="chart"></svg>
+      <svg id="chart" aria-label="Wykres zbieżności — kliknij, aby przejść do pokolenia"></svg>
     </div>
-    <div class="stats" id="stats"></div>
+    <div class="dock-side">
+      <div class="gen-counter"><small>pokolenie</small><b id="gen-now">0</b><span>/ <span id="gen-max">0</span></span></div>
+      <div class="segmented small" id="speed">
+        <span class="seg-thumb"></span>
+        <button data-speed="0.5">½×</button>
+        <button data-speed="1" class="on">1×</button>
+        <button data-speed="2">2×</button>
+        <button data-speed="4">4×</button>
+      </div>
+    </div>
   </footer>
 
+  <div class="toast glass" id="toast" hidden></div>
+
   <div class="modal" id="modal" hidden>
-    <div class="modal-box">
-      <button class="modal-close" id="modal-close" aria-label="Zamknij">✕</button>
+    <div class="modal-box glass">
+      <button class="icon-btn modal-close" id="modal-close" aria-label="Zamknij"><i data-icon="close"></i></button>
       <div id="modal-body"></div>
     </div>
   </div>

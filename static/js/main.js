@@ -1,13 +1,16 @@
-// Stan aplikacji, odtwarzanie przebiegu ewolucji pokolenie po pokoleniu i sterowanie.
+// Stan aplikacji, odtwarzanie przebiegu ewolucji pokolenie po pokoleniu i sterowanie interfejsem.
 
 import { AIPanel, sourceChip } from "./ai-panel.js";
 import { FitnessChart } from "./chart.js";
+import { hydrateIcons, icon } from "./icons.js";
 import { RouteMap } from "./map.js";
+import { cycleTheme, onThemeChange, themeMode } from "./theme.js";
 import { GenealogyTree, renderIndividualCard } from "./tree.js";
-import { $, api, esc, hhmm, km, toast } from "./util.js";
+import { $, api, esc, hhmm, km, num, toast } from "./util.js";
 import { VerifyPanel } from "./verify-panel.js";
 
 const BASE_DELAY_MS = 380;
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const app = {
   state: null,
@@ -19,9 +22,63 @@ const app = {
   selectedId: null, // null = śledź najlepszego osobnika pokolenia
   treeKey: null,
   shownThoughts: 0,
+  lastBest: null,
+  introDone: false,
 };
 
-const map = new RouteMap($("#map"));
+hydrateIcons();
+
+// ---------- segmented control z przesuwanym wskaźnikiem ----------
+
+const segments = [];
+
+function segmented(el, onPick) {
+  const thumb = el.querySelector(".seg-thumb");
+  const place = () => {
+    const on = el.querySelector("button.on");
+    if (!on || !on.offsetWidth) return;
+    thumb.style.left = `${on.offsetLeft}px`;
+    thumb.style.width = `${on.offsetWidth}px`;
+  };
+  el.querySelectorAll("button").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (b.disabled || b.classList.contains("on")) return;
+      pick(el, b);
+      onPick?.(b);
+    }),
+  );
+  el.place = place;
+  segments.push(el);
+  requestAnimationFrame(place);
+  return el;
+}
+
+function pick(el, button) {
+  el.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === button));
+  el.place?.();
+}
+
+const placeSegments = () => segments.forEach((s) => s.place());
+
+// ---------- moduły ----------
+
+function uiPadding() {
+  const g = 16;
+  const W = window.innerWidth, H = window.innerHeight;
+  const dockTop = $("#dock").getBoundingClientRect().top;
+  if (W < 760) {
+    const sheetTop = document.body.classList.contains("sheet-hidden") ? dockTop : $("#sheet").getBoundingClientRect().top;
+    return { left: g, top: g + 60, right: g + 56, bottom: H - Math.min(sheetTop, dockTop) + g };
+  }
+  const left = document.body.classList.contains("sheet-hidden") ? 76 : $("#sheet").getBoundingClientRect().right + g;
+  const thoughts = $("#thoughts-card");
+  const thoughtsVisible = getComputedStyle(thoughts).display !== "none" && !thoughts.classList.contains("collapsed");
+  const rightEdge = thoughtsVisible ? thoughts.getBoundingClientRect().left : $(".map-controls").getBoundingClientRect().left;
+  // + miejsce na podpisy obiektów, które wystają w prawo od pinezek
+  return { left, top: g + 8, right: W - rightEdge + g + 84, bottom: H - dockTop + g };
+}
+
+const map = new RouteMap($("#map"), { getPadding: uiPadding });
 const chart = new FitnessChart($("#chart"), { onScrub: (g) => (pause(), showGen(g)) });
 const tree = new GenealogyTree($("#tree"), {
   onHover: (id) => preview(id ? app.run.individuals[id].genes : null),
@@ -29,6 +86,40 @@ const tree = new GenealogyTree($("#tree"), {
 });
 const aiPanel = new AIPanel($("#tab-ai"), { onDataChanged: () => loadState(true) });
 const verifyPanel = new VerifyPanel($("#tab-verify"), { onPreview: (genes) => preview(genes), getRequest: request });
+
+const tabs = segmented($("#tabs"), (b) => switchTab(b.dataset.tab));
+const metricSeg = segmented($("#metric"), (b) => {
+  app.metric = b.dataset.metric;
+  runGA();
+});
+const depthSeg = segmented($("#tree-depth"), () => renderTree());
+const speedSeg = segmented($("#speed"), () => app.timer && play());
+
+// ---------- animowane liczby ----------
+
+function countTo(el, value, fmt, ms = 650) {
+  const from = el._v ?? value;
+  el._v = value;
+  cancelAnimationFrame(el._raf);
+  if (from === value || REDUCED_MOTION || ms === 0) {
+    el.textContent = fmt(value);
+    return;
+  }
+  const t0 = performance.now();
+  const frame = (t) => {
+    const p = Math.min(1, (t - t0) / ms);
+    const e = 1 - (1 - p) ** 3;
+    el.textContent = fmt(from + (value - from) * e);
+    if (p < 1) el._raf = requestAnimationFrame(frame);
+  };
+  el._raf = requestAnimationFrame(frame);
+}
+
+function bump(el) {
+  el.classList.remove("bump");
+  void el.offsetWidth; // restart animacji
+  el.classList.add("bump");
+}
 
 // ---------- dane ----------
 
@@ -44,19 +135,23 @@ async function loadState(rerun = false) {
     toast(state.road_error);
     app.metric = "haversine";
   }
-  document.querySelectorAll("#metric button").forEach((b) => {
-    b.classList.toggle("on", b.dataset.metric === app.metric);
-    b.disabled = b.dataset.metric === "road" && !state.matrices.road;
-  });
+  const roadBtn = $('#metric [data-metric="road"]');
+  roadBtn.disabled = !state.matrices.road;
+  pick(metricSeg, $(`#metric [data-metric="${app.metric}"]`));
+
   const startSel = $("#start-select");
   const previous = startSel.value || "krakow";
-  startSel.innerHTML = state.sites.map((s, i) => `<option value="${s.id}">${esc(s.city)}</option>`).join("");
+  startSel.innerHTML = state.sites.map((s) => `<option value="${s.id}">${esc(s.city)}</option>`).join("");
   startSel.value = state.sites.some((s) => s.id === previous) ? previous : state.sites[0].id;
   app.start = state.sites.findIndex((s) => s.id === startSel.value);
 
   $("#source-chip").innerHTML = sourceChip(state);
   map.setData(state, app.metric);
   aiPanel.render(state);
+  if (!app.introDone) {
+    app.introDone = true;
+    setTimeout(() => map.fitRoute(2.4), 350); // wejście kamery jak w Apple Maps: z Europy na Polskę
+  }
   if (rerun || !app.run) await runGA();
 }
 
@@ -74,7 +169,7 @@ async function runGA() {
   pause();
   const btn = $("#run-btn");
   btn.disabled = true;
-  btn.textContent = "… LICZĘ";
+  btn.querySelector("span").textContent = "Liczę…";
   try {
     app.run = await api("/api/run", { method: "POST", body: request() });
   } catch (e) {
@@ -82,14 +177,16 @@ async function runGA() {
     return;
   } finally {
     btn.disabled = false;
-    btn.textContent = "▶ URUCHOM";
+    btn.querySelector("span").textContent = "Uruchom ewolucję";
   }
   app.selectedId = null;
   app.treeKey = null;
   app.shownThoughts = 0;
+  app.lastBest = null;
   $("#thoughts").innerHTML = "";
-  $("#gen-max").textContent = String(app.run.generations.length - 1).padStart(3, "0");
+  $("#gen-max").textContent = app.run.generations.length - 1;
   if (map.metric !== app.metric) map.setData(app.state, app.metric);
+  map.drawPreview(null, null);
   chart.setRun(app.run);
   if (!$("#tab-verify").hidden) verifyPanel.render(app.run, app.state);
   showGen(0);
@@ -99,48 +196,85 @@ async function runGA() {
 // ---------- jedno pokolenie ----------
 
 function showGen(g) {
-  const { run, state } = app;
+  const { run } = app;
   if (!run) return;
   app.gen = g;
   const gen = run.generations[g];
   const ind = run.individuals;
   const best = ind[gen.best_id];
+  const ex = run.exhaustive;
+  const fast = app.timer && Number(speedSeg.querySelector(".on").dataset.speed) >= 2;
 
-  $("#gen-now").textContent = String(g).padStart(3, "0");
+  $("#gen-now").textContent = g;
   map.drawGhosts(run.start, gen.population.filter((id) => id !== gen.best_id).map((id) => ind[id].genes));
-  map.drawBest(run.start, best.genes);
+  const changed = map.drawBest(run.start, best.genes, { animate: !REDUCED_MOTION });
   chart.setGen(g);
 
-  // karta trasy
-  const route = [run.start, ...best.genes, run.start];
-  const minutes = state.matrices.road
-    ? route.slice(1).reduce((t, to, k) => t + state.matrices.road.duration_min[route[k]][to], 0)
-    : null;
-  $("#rc-route").innerHTML = route.map((k) => esc(state.sites[k].city)).join('<span class="arrow">→</span>');
-  $("#rc-meta").innerHTML =
-    `<b>${km(best.length)}</b>` +
-    (minutes != null ? ` · ${hhmm(minutes)} jazdy` : "") +
-    ` · osobnik #${best.id} (pokolenie ${best.born})` +
-    ` · ${run.metric === "road" ? "drogi OSRM" : "linia prosta"}`;
+  // KPI
+  const rank = 1 + ex.lengths.filter((x) => x < best.length - 1e-6).length;
+  const isOpt = rank === 1;
+  countTo($('[data-kpi="gen"]'), g, (v) => Math.round(v), 0);
+  countTo($('[data-kpi="best"]'), best.length, (v) => km(v), fast ? 250 : 650);
+  countTo($('[data-kpi="rank"]'), rank, (v) => Math.round(v), fast ? 250 : 500);
+  countTo($('[data-kpi="explored"]'), gen.explored, (v) => Math.round(v), fast ? 150 : 400);
+  $("#kpi-best").classList.toggle("optimal", isOpt);
+  if (app.lastBest != null && best.length < app.lastBest - 1e-9) bump($("#kpi-best"));
+  app.lastBest = best.length;
 
-  renderStats(gen, best, minutes);
+  if (changed) renderRoutePanel(best);
   renderThoughts(g);
   renderTree();
 }
 
-function renderStats(gen, best, minutes) {
-  const ex = app.run.exhaustive;
-  const isOpt = best.length <= ex.optimum.length + 1e-6;
-  const rank = 1 + ex.lengths.filter((x) => x < best.length - 1e-6).length;
-  const pop = app.run.params.population;
-  const card = (label, value, cls = "") => `<div class="stat ${cls}"><div class="l">${label}</div><div class="v">${value}</div></div>`;
-  $("#stats").innerHTML =
-    card("Najlepsza w pokoleniu", km(best.length), "hl") +
-    card("Optimum globalne", `${km(ex.optimum.length)} ${isOpt ? "✓" : ""}`, isOpt ? "good" : "") +
-    card("Ranga trasy", `${rank}<small> / ${ex.count}</small>`, rank === 1 ? "good" : "") +
-    card("Odkryte trasy", `${gen.explored}<small> / ${ex.count}</small>`) +
-    card("Różnorodność", `${gen.unique}<small> / ${pop} unikalnych</small>`) +
-    card("Czas przejazdu", minutes != null ? hhmm(minutes) : "—");
+function routeMinutes(route) {
+  const road = app.state.matrices.road;
+  return road ? route.slice(1).reduce((t, to, k) => t + road.duration_min[route[k]][to], 0) : null;
+}
+
+function renderRoutePanel(best) {
+  const { run, state } = app;
+  const sites = state.sites;
+  const route = [run.start, ...best.genes, run.start];
+  const dist = state.matrices[run.metric].distance_km;
+  const road = state.matrices.road;
+  const gap = best.length - run.exhaustive.optimum.length;
+  const minutes = routeMinutes(route);
+
+  $("#summary").innerHTML = `
+    <div class="big"><b>${km(best.length)}</b>
+      ${gap <= 1e-6 ? `<span class="badge good">${icon("check", 12)}optimum globalne</span>` : `<span class="badge warn">+${km(gap)} do optimum</span>`}
+    </div>
+    <div class="meta">
+      ${minutes != null ? `<span>${icon("clock", 14)}${hhmm(minutes)} jazdy</span>` : ""}
+      <span>${icon("tree", 14)}osobnik #${best.id} · pokolenie ${best.born}</span>
+      <button class="btn small ghost" id="fit-route">${icon("fit", 14)}Cała trasa</button>
+    </div>`;
+  $("#fit-route").onclick = () => map.fitRoute(1.2);
+
+  const items = [];
+  route.forEach((siteIdx, k) => {
+    const s = sites[siteIdx];
+    const isStart = k === 0 || k === route.length - 1;
+    const label = k === 0 ? "S" : k === route.length - 1 ? icon("flag", 14) : k;
+    items.push(`
+      <li class="stop${isStart ? " start" : ""}" data-site="${siteIdx}" style="--i:${items.length}">
+        <span class="dot">${label}</span>
+        <div><div class="name">${k === route.length - 1 ? "Powrót: " : ""}${esc(s.city)}</div><div class="sub">${esc(s.name)}</div></div>
+        <span class="year">${s.year}</span>
+      </li>`);
+    if (k < route.length - 1) {
+      const to = route[k + 1];
+      const t = road && run.metric === "road" ? ` · ${hhmm(road.duration_min[siteIdx][to])}` : "";
+      items.push(`
+        <li class="leg" data-from="${siteIdx}" data-to="${to}" style="--i:${items.length}" title="Pokaż odcinek na mapie">
+          <span class="rail"></span><span><b>${num(dist[siteIdx][to], 1)} km</b>${t}</span>
+        </li>`);
+    }
+  });
+  const list = $("#itinerary");
+  list.innerHTML = items.join("");
+  list.querySelectorAll(".stop").forEach((li) => (li.onclick = () => map.flyToSite(Number(li.dataset.site))));
+  list.querySelectorAll(".leg").forEach((li) => (li.onclick = () => map.flyToLeg(Number(li.dataset.from), Number(li.dataset.to))));
 }
 
 function renderThoughts(g) {
@@ -156,26 +290,31 @@ function renderThoughts(g) {
   for (const m of msgs.slice(app.shownThoughts, visible)) {
     const li = document.createElement("li");
     li.className = m.kind;
-    li.innerHTML = `<span class="g">[${String(m.gen).padStart(3, "0")}]</span>${esc(m.text)}`;
-    if (m.id) li.onclick = () => (pause(), selectIndividual(String(m.id)));
+    li.innerHTML = `<span class="g">${m.gen}</span>${esc(m.text)}`;
+    if (m.id) {
+      li.title = "Pokaż ten osobnik w rodowodzie";
+      li.onclick = () => (pause(), selectIndividual(String(m.id)));
+    }
     frag.append(li);
   }
   list.append(frag);
   app.shownThoughts = visible;
-  list.scrollTop = list.scrollHeight;
+  list.scrollTo({ top: list.scrollHeight, behavior: REDUCED_MOTION ? "auto" : "smooth" });
 }
 
 function renderTree() {
   const { run } = app;
+  if (!run) return;
   const rootId = app.selectedId ?? String(run.generations[app.gen].best_id);
-  const depth = Number($("#tree-depth").value);
+  const depth = Number(depthSeg.querySelector(".on").dataset.depth);
   const key = `${rootId}|${depth}`;
-  if (key !== app.treeKey && !$("#tab-tree").hidden) {
+  const visible = !$("#tab-tree").hidden && !document.body.classList.contains("sheet-hidden");
+  if (key !== app.treeKey && visible) {
     tree.render(run.individuals, rootId, depth);
     tree.select(rootId);
     app.treeKey = key;
   }
-  $("#tree-root-label").textContent = `#${rootId}` + (app.selectedId ? " (wybrany)" : " (najlepszy)");
+  $("#tree-root-label").textContent = `#${rootId}` + (app.selectedId ? " · wybrany" : " · najlepszy");
   renderIndividualCard($("#ind-card"), run.individuals[rootId], run.individuals, app.state.sites, run.start);
   $("#ind-card").querySelectorAll(".who[data-id]").forEach((el) => (el.onclick = () => selectIndividual(el.dataset.id)));
 }
@@ -194,30 +333,36 @@ function preview(genes) {
 
 // ---------- odtwarzanie ----------
 
+function setPlayIcon(playing) {
+  $("#tp-play").innerHTML = icon(playing ? "pause" : "play", 22);
+}
+
 function play() {
   if (!app.run) return;
   if (app.gen >= app.run.generations.length - 1) showGen(0);
   clearInterval(app.timer);
+  const speed = Number(speedSeg.querySelector(".on").dataset.speed);
   app.timer = setInterval(() => {
     if (app.gen >= app.run.generations.length - 1) return pause();
     showGen(app.gen + 1);
-  }, BASE_DELAY_MS / Number($("#speed").value));
-  $("#tp-play").textContent = "❚❚";
+  }, BASE_DELAY_MS / speed);
+  setPlayIcon(true);
 }
 
 function pause() {
   clearInterval(app.timer);
   app.timer = null;
-  $("#tp-play").textContent = "▶";
+  setPlayIcon(false);
 }
 
-const step = (g) => (pause(), showGen(Math.max(0, Math.min(app.run.generations.length - 1, g))));
+const step = (g) => app.run && (pause(), showGen(Math.max(0, Math.min(app.run.generations.length - 1, g))));
 
 // ---------- UI ----------
 
 function switchTab(name) {
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === name));
-  for (const t of ["tree", "ai", "verify"]) $(`#tab-${t}`).hidden = t !== name;
+  pick(tabs, $(`#tabs [data-tab="${name}"]`));
+  for (const t of ["route", "tree", "ai", "verify"]) $(`#tab-${t}`).hidden = t !== name;
+  requestAnimationFrame(placeSegments);
   if (name === "verify" && app.run) verifyPanel.render(app.run, app.state);
   if (name === "tree" && app.run) {
     app.treeKey = null;
@@ -225,62 +370,100 @@ function switchTab(name) {
   }
 }
 
-document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => switchTab(t.dataset.tab)));
-document.querySelectorAll("#metric button").forEach(
-  (b) =>
-    (b.onclick = () => {
-      if (b.dataset.metric === app.metric || b.disabled) return;
-      app.metric = b.dataset.metric;
-      document.querySelectorAll("#metric button").forEach((x) => x.classList.toggle("on", x === b));
-      runGA();
-    }),
-);
+function updateThemeButton() {
+  const mode = themeMode();
+  const labels = { auto: "automatyczny (jak w systemie)", light: "jasny", dark: "ciemny" };
+  const btn = $("#theme-btn");
+  btn.innerHTML = icon({ auto: "auto", light: "sun", dark: "moon" }[mode]);
+  btn.title = `Motyw: ${labels[mode]} — kliknij, aby zmienić`;
+}
+
+$("#theme-btn").onclick = () => {
+  const mode = cycleTheme();
+  updateThemeButton();
+  toast(`Motyw: ${{ auto: "automatyczny", light: "jasny", dark: "ciemny" }[mode]}`, "info", 1600);
+};
+onThemeChange(() => {
+  chart.draw();
+  if (!$("#tab-verify").hidden && app.run) verifyPanel.render(app.run, app.state);
+});
+updateThemeButton();
+
+$("#layer-btn").onclick = () => {
+  const layer = map.toggleLayer();
+  $("#layer-btn").classList.toggle("on", layer === "sat");
+  $("#layer-btn").innerHTML = icon(layer === "sat" ? "map" : "satellite");
+  $("#layer-btn").title = layer === "sat" ? "Wróć do mapy" : "Zdjęcia satelitarne";
+};
+$("#zoom-in").onclick = () => map.zoomIn();
+$("#zoom-out").onclick = () => map.zoomOut();
+$("#fit-btn").onclick = () => map.fitRoute(1.2);
+
+$("#sheet-hide").onclick = () => {
+  document.body.classList.add("sheet-hidden");
+  setTimeout(() => map.fitRoute(1.1), 250);
+};
+$("#sheet-show").onclick = () => {
+  document.body.classList.remove("sheet-hidden");
+  setTimeout(() => {
+    map.fitRoute(1.1);
+    app.treeKey = null;
+    renderTree();
+  }, 250);
+};
+$("#thoughts-hide").onclick = () => $("#thoughts-card").classList.toggle("collapsed");
+$("#show-gen-lines").onchange = (e) => $("#thoughts").classList.toggle("hide-gen", !e.target.checked);
+
+$("#params-toggle").onclick = () => {
+  const open = $("#params-acc").classList.toggle("open");
+  $("#params-toggle").setAttribute("aria-expanded", open);
+};
+$("#params-form").onsubmit = (e) => {
+  e.preventDefault();
+  runGA();
+};
 $("#start-select").onchange = (e) => {
   app.start = app.state.sites.findIndex((s) => s.id === e.target.value);
   runGA();
 };
 $("#run-btn").onclick = () => runGA();
-$("#params-toggle").onclick = () => ($("#params-drawer").hidden = !$("#params-drawer").hidden);
-$("#params-form").onsubmit = (e) => {
-  e.preventDefault();
-  $("#params-drawer").hidden = true;
-  runGA();
-};
+
 $("#tp-play").onclick = () => (app.timer ? pause() : play());
 $("#tp-first").onclick = () => step(0);
 $("#tp-last").onclick = () => step(Infinity);
 $("#tp-prev").onclick = () => step(app.gen - 1);
 $("#tp-next").onclick = () => step(app.gen + 1);
-$("#speed").onchange = () => app.timer && play();
-$("#tree-depth").onchange = () => renderTree();
 $("#tree-follow").onclick = () => {
   app.selectedId = null;
   map.drawPreview(null, null);
   renderTree();
 };
-$("#show-gen-lines").onchange = (e) => $("#thoughts").classList.toggle("hide-gen", !e.target.checked);
-$("#thoughts").classList.add("hide-gen");
 $("#source-chip").onclick = () => switchTab("ai");
 $("#modal-close").onclick = () => ($("#modal").hidden = true);
 $("#modal").onclick = (e) => e.target.id === "modal" && ($("#modal").hidden = true);
 
 document.addEventListener("keydown", (e) => {
-  if (!app.run || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.key === "Escape") return ($("#modal").hidden = true);
+  if (!app.run) return;
   if (e.key === " ") (e.preventDefault(), app.timer ? pause() : play());
   else if (e.key === "ArrowRight") step(app.gen + 1);
   else if (e.key === "ArrowLeft") step(app.gen - 1);
-  else if (e.key === "Escape") $("#modal").hidden = true;
+  else if (e.key === "Home") step(0);
+  else if (e.key === "End") step(Infinity);
 });
 
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    placeSegments();
     map.invalidate();
     chart.draw();
     app.treeKey = null;
-    if (app.run) renderTree();
+    renderTree();
   }, 150);
 });
+document.fonts?.ready.then(placeSegments);
 
 loadState();

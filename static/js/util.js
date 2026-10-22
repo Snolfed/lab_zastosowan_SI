@@ -42,7 +42,7 @@ let toastTimer;
 export function toast(message, kind = "error", ms = 6000) {
   const el = $("#toast");
   el.textContent = message;
-  el.className = "toast" + (kind === "info" ? " info" : "");
+  el.className = "toast glass" + (kind === "info" ? " info" : "");
   el.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);

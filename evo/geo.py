@@ -57,43 +57,70 @@ def _get(client: httpx.Client, url: str, params: dict) -> dict:
     return data
 
 
+def simplify(points: list[list[float]], tolerance: float) -> list[list[float]]:
+    """Upraszczanie linii algorytmem Douglasa–Peuckera (tolerancja w stopniach)."""
+    if len(points) < 3:
+        return points
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        a, b = stack.pop()
+        (y1, x1), (y2, x2) = points[a], points[b]
+        dx, dy = x2 - x1, y2 - y1
+        norm = math.hypot(dx, dy) or 1e-12
+        best, idx = 0.0, -1
+        for k in range(a + 1, b):
+            y, x = points[k]
+            d = abs(dy * (x - x1) - dx * (y - y1)) / norm
+            if d > best:
+                best, idx = d, k
+        if best > tolerance:
+            keep[idx] = True
+            stack += [(a, idx), (idx, b)]
+    return [p for p, k in zip(points, keep) if k]
+
+
 def osrm_data(points: list[Point]) -> dict:
     """Macierz odległości drogowych [km], czasów [min] i geometrie odcinków.
 
     Macierz jest kierunkowa (A→B może różnić się od B→A przez ulice
     jednokierunkowe). Geometria jest pobierana raz dla każdej pary i<j —
-    służy tylko do rysowania, długości zawsze pochodzą z macierzy.
+    służy tylko do rysowania, długości zawsze pochodzą z macierzy:
+    pełna (geometry_full) dla najlepszej trasy i uproszczona (geometry)
+    dla tras całej populacji.
     """
     sig = _signature(points)
     cache = _load_cache()
-    if sig in cache:
-        return cache[sig]
+    cached = cache.get(sig)
+    if cached and "geometry_full" in cached:
+        return cached
 
-    coords = sig
     n = len(points)
     with httpx.Client(timeout=30, headers={"User-Agent": USER_AGENT}) as client:
-        table = _get(client, f"{OSRM_URL}/table/v1/driving/{coords}", {"annotations": "distance,duration"})
-        geometry: dict[str, list[list[float]]] = {}
+        if cached:  # macierz już jest, brakuje tylko pełnej geometrii
+            result = cached
+        else:
+            table = _get(client, f"{OSRM_URL}/table/v1/driving/{sig}", {"annotations": "distance,duration"})
+            result = {
+                "distance_km": [[d / 1000 for d in row] for row in table["distances"]],
+                "duration_min": [[t / 60 for t in row] for row in table["durations"]],
+                # jak daleko (m) OSRM musiał przesunąć punkt, żeby trafić na drogę
+                "snap_m": [round(s["distance"], 1) for s in table["sources"]],
+                "snapped_to": [s.get("name", "") for s in table["sources"]],
+            }
+        full: dict[str, list[list[float]]] = {}
         for i in range(n):
             for j in range(i + 1, n):
                 pair = _signature([points[i], points[j]])
-                route = _get(
-                    client,
-                    f"{OSRM_URL}/route/v1/driving/{pair}",
-                    {"overview": "simplified", "geometries": "geojson"},
-                )
-                geometry[f"{i}-{j}"] = [[lat, lon] for lon, lat in route["routes"][0]["geometry"]["coordinates"]]
+                route = _get(client, f"{OSRM_URL}/route/v1/driving/{pair}", {"overview": "full", "geometries": "geojson"})
+                # 5 miejsc po przecinku ≈ 1 m dokładności
+                full[f"{i}-{j}"] = [[round(lat, 5), round(lon, 5)] for lon, lat in route["routes"][0]["geometry"]["coordinates"]]
                 time.sleep(1.0)  # zasady serwera demo OSRM: max 1 zapytanie/s
 
-    result = {
-        "distance_km": [[d / 1000 for d in row] for row in table["distances"]],
-        "duration_min": [[t / 60 for t in row] for row in table["durations"]],
-        # jak daleko (m) OSRM musiał przesunąć punkt, żeby trafić na drogę
-        "snap_m": [round(s["distance"], 1) for s in table["sources"]],
-        "snapped_to": [s.get("name", "") for s in table["sources"]],
-        "geometry": geometry,
-        "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-    }
+    result["geometry_full"] = full
+    result["geometry"] = {k: simplify(v, 0.002) for k, v in full.items()}
+    result["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     cache[sig] = result
     _save_cache(cache)
     return result

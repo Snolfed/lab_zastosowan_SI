@@ -2,7 +2,6 @@
 
 import { abbr, esc, km } from "./util.js";
 
-const COLORS = { init: "#8796ad", cx: "#3ee6ff", mut: "#ff4fd8" };
 
 function kind(op) {
   if (op === "init") return "init";
@@ -33,7 +32,7 @@ export class GenealogyTree {
 
   render(individuals, rootId, depth) {
     const hierarchy = d3.hierarchy(ancestry(individuals, String(rootId), depth));
-    const layout = d3.tree().nodeSize([44, 136]).separation((a, b) => (a.parent === b.parent ? 1 : 1.25));
+    const layout = d3.tree().nodeSize([46, 104]).separation((a, b) => (a.parent === b.parent ? 1 : 1.25));
     layout(hierarchy);
 
     this.root.selectAll("*").remove();
@@ -58,24 +57,14 @@ export class GenealogyTree {
       .selectAll("g.node")
       .data(hierarchy.descendants())
       .join("g")
-      .attr("class", (d) => "node" + (d.data.id === this.selected ? " selected" : ""))
+      .attr("class", (d) => `node k-${kind(d.data.ind.op)}` + (d.depth === 0 ? " root" : "") + (d.data.id === this.selected ? " selected" : ""))
       .attr("transform", (d) => `translate(${d.y},${d.x})`)
+      .style("animation-delay", (d) => `${d.depth * 70}ms`)
       .on("mouseenter", (_, d) => this.onHover(d.data.id))
       .on("mouseleave", () => this.onHover(null))
       .on("click", (_, d) => this.onSelect(d.data.id));
 
-    nodes
-      .append("circle")
-      .attr("r", (d) => (d.depth === 0 ? 9 : 7))
-      .attr("fill", (d) => {
-        const k = kind(d.data.ind.op);
-        return k === "both" ? COLORS.cx : "#0b111b";
-      })
-      .attr("stroke", (d) => {
-        const k = kind(d.data.ind.op);
-        return k === "both" ? COLORS.mut : COLORS[k];
-      })
-      .style("filter", (d) => (d.depth === 0 ? "drop-shadow(0 0 6px #3ee6ff)" : null));
+    nodes.append("circle").attr("r", (d) => (d.depth === 0 ? 9 : 7));
 
     nodes.append("text").attr("y", -12).attr("text-anchor", "middle").text((d) => `#${d.data.id}`);
     nodes
@@ -89,7 +78,7 @@ export class GenealogyTree {
     const box = this.root.node().getBBox();
     const { width, height } = this.svg.node().getBoundingClientRect();
     // dopasuj, ale nie zmniejszaj poniżej czytelności — resztę można przesunąć myszą
-    const scale = Math.max(0.6, Math.min(1.2, 0.92 * Math.min(width / (box.width || 1), height / (box.height || 1))));
+    const scale = Math.max(0.7, Math.min(1.25, 0.92 * Math.min(width / (box.width || 1), height / (box.height || 1))));
     const tx = scale * box.width < width ? width / 2 - scale * (box.x + box.width / 2) : 44 - scale * box.x;
     const ty = height / 2 - scale * (box.y + box.height / 2);
     this.svg.call(this.zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));

@@ -12,7 +12,7 @@ Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkr
 |---|---|---|
 | 3.0 | dane z uprzednio utworzonego pliku | `data/sites.json` jest wczytywany przy starcie |
 | 4.0 | dane pozyskane za pomocą konwersacyjnej AI | zakładka **Dane AI**: prompt → Gemini (REST API) → walidacja → zapis; pełny zapis każdej rozmowy w `logs/` |
-| 5.0 | + wizualizacja najlepszego rozwiązania na mapie | mapa Leaflet z trasą po realnych drogach (OSRM), animacja pokolenie po pokoleniu |
+| 5.0 | + wizualizacja najlepszego rozwiązania na mapie | mapa Leaflet z trasą po realnych drogach (OSRM), animacja pokolenie po pokoleniu, motyw jasny i ciemny |
 
 Dodatkowo:
 
@@ -48,6 +48,19 @@ Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne dane poch
 ```bash
 .venv/bin/python -m unittest -v
 ```
+
+## Interfejs
+
+Mapa zajmuje cały ekran, a sterowanie leży na półprzezroczystych, rozmytych panelach (styl Apple Maps):
+
+- **lewy panel**: KPI (pokolenie, najlepsza trasa, ranga, odkryte trasy) oraz zakładki *Trasa* (lista przystanków z odległościami i czasami odcinków), *Rodowód*, *Dane AI* i *Dowód*,
+- **prawy panel**: tok myśli algorytmu na żywo,
+- **dok na dole**: odtwarzanie pokoleń i wykres zbieżności (kliknięcie w wykres przenosi do pokolenia),
+- **motyw jasny / ciemny**: domyślnie według ustawień systemu, przycisk w prawym górnym rogu przełącza tryb automatyczny → jasny → ciemny (mapa zmienia kolory płynnie razem z panelami),
+- **animacje**: rysowanie nowej trasy od startu do mety, lot kamery do obiektu lub odcinka po kliknięciu na liście, sprężyste panele i płynnie odliczające KPI,
+- **przełącznik mapa / satelita**; najlepsza trasa jest rysowana pełną geometrią dróg z OSRM (widać ją dokładnie także po przybliżeniu do ulic).
+
+Skróty klawiszowe: spacja (odtwórz/pauza), ← → (pokolenie), Home / End.
 
 ## Wybrane obiekty
 
@@ -110,6 +123,6 @@ ai/verify.py        weryfikacja w Wikidata i Nominatim
 ai/store.py         zbiór danych i logi rozmów
 data/               sites.json (aktualne dane) + cache
 logs/               pełne zapisy rozmów z AI
-static/             interfejs (Leaflet, D3)
+static/             interfejs (Leaflet, D3): mapa, panele, motywy, animacje
 tests/              testy jednostkowe
 ```

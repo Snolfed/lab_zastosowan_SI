@@ -91,15 +91,15 @@ export class VerifyPanel {
     svg.selectAll("*").remove();
     svg.append("g").selectAll("rect").data(bins).join("rect")
       .attr("x", (b) => x(b.x0) + 1).attr("width", (b) => Math.max(0, x(b.x1) - x(b.x0) - 2))
-      .attr("y", (b) => y(b.length)).attr("height", (b) => y(0) - y(b.length)).attr("fill", "#26384f");
-    svg.append("g").attr("transform", `translate(0,${height - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => num(v, 0)))
-      .call((g) => g.selectAll("line,path").attr("stroke", "#1c2a3d"));
-    const mark = (v, color, label, dy) => {
-      svg.append("line").attr("x1", x(v)).attr("x2", x(v)).attr("y1", m.t - 4).attr("y2", height - m.b).attr("stroke", color).attr("stroke-width", 2);
-      svg.append("text").attr("x", x(v) + 4).attr("y", m.t + dy).attr("fill", color).text(label);
+      .attr("y", (b) => y(b.length)).attr("height", (b) => y(0) - y(b.length)).attr("rx", 2).attr("class", "h-bar");
+    svg.append("g").attr("class", "h-axis").attr("transform", `translate(0,${height - m.b})`)
+      .call(d3.axisBottom(x).ticks(5).tickFormat((v) => num(v, 0)));
+    const mark = (v, cls, label, dy) => {
+      svg.append("line").attr("class", cls).attr("x1", x(v)).attr("x2", x(v)).attr("y1", m.t - 4).attr("y2", height - m.b).attr("stroke-width", 2);
+      svg.append("text").attr("class", cls).attr("x", x(v) + 4).attr("y", m.t + dy).text(label);
     };
-    mark(this.run.exhaustive.optimum.length, "#4dff9a", "optimum", 2);
-    mark(this.run.best.length, "#3ee6ff", "AE", 14);
+    mark(this.run.exhaustive.optimum.length, "h-opt", "optimum", 2);
+    mark(this.run.best.length, "h-ae", "AE", 14);
   }
 
   async benchmark() {
@@ -109,7 +109,7 @@ export class VerifyPanel {
     try {
       const b = await api("/api/benchmark", { method: "POST", body: { ...this.getRequest(), runs } });
       out.innerHTML = `<dl class="kv">
-        <dt>Trafienia w optimum</dt><dd><b style="color:var(--green)">${b.success}/${b.runs}</b> (${num(100 * b.success_rate, 1)}%)</dd>
+        <dt>Trafienia w optimum</dt><dd><b class="okmsg">${b.success}/${b.runs}</b> (${num(100 * b.success_rate, 1)}%)</dd>
         <dt>Śr. pokolenie trafienia</dt><dd>${b.mean_found_at == null ? "—" : num(b.mean_found_at, 2)}</dd>
         <dt>Śr. / maks. strata</dt><dd>${num(b.mean_gap_pct, 3)}% / ${num(b.max_gap_pct, 2)}%</dd>
         <dt>Śr. odwiedzone trasy</dt><dd>${num(b.mean_explored, 1)} z 120</dd>
