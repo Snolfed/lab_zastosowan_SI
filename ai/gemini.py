@@ -23,7 +23,7 @@ def _error_message(resp: httpx.Response) -> str:
 
 
 def list_models(api_key: str) -> list[dict]:
-    """Modele obsługujące generateContent; modele 'flash' na początku listy."""
+    """Modele tekstowe obsługujące generateContent; modele 'flash' na początku listy."""
     with httpx.Client(timeout=20) as client:
         resp = client.get(f"{API_URL}/models", params={"pageSize": 1000}, headers={"x-goog-api-key": api_key})
     if resp.status_code != 200:
@@ -32,6 +32,7 @@ def list_models(api_key: str) -> list[dict]:
         {"id": m["name"].removeprefix("models/"), "label": m.get("displayName", m["name"])}
         for m in resp.json().get("models", [])
         if "generateContent" in m.get("supportedGenerationMethods", [])
+        and not any(x in m["name"] for x in ("tts", "image", "embedding", "audio"))
     ]
     return sorted(models, key=lambda m: ("flash" not in m["id"], m["id"]))
 

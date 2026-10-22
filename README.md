@@ -41,7 +41,7 @@ Następnie otwórz <http://127.0.0.1:8000>.
 2. `cp .env.example .env` i wpisz `GEMINI_API_KEY=...` (opcjonalnie `GEMINI_MODEL=...`).
 3. Zrestartuj serwer. W zakładce **Dane AI** wybierz model i kliknij **Pobierz dane**.
 
-Bez klucza aplikacja działa na danych zapisanych wcześniej. Dane początkowe pozyskano w rozmowie z Claude (Anthropic) tym samym promptem, a log jest w `logs/`. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **użyj**.
+Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne dane pochodzą z modelu **Gemini 3.8 Flash** (log z tokiem myślenia modelu w `logs/`). Wcześniej, tym samym promptem, dane pozyskano w rozmowie z Claude (Anthropic); ten log też jest w `logs/`, a oba zbiory przeszły weryfikację 6/6. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **użyj**.
 
 ### Testy
 
@@ -60,7 +60,7 @@ Bez klucza aplikacja działa na danych zapisanych wcześniej. Dane początkowe p
 | 5 | Historyczne centrum Krakowa | 29 | 1978 |
 | 6 | Hala Stulecia we Wrocławiu | 1165 | 2006 |
 
-Obiekty są rozrzucone po całej Polsce, więc kolejność odwiedzin naprawdę ma znaczenie (najgorsza trasa jest ok. 1,67 razy dłuższa od najlepszej: 2806 km wobec 1680 km).
+Obiekty są rozrzucone po całej Polsce, więc kolejność odwiedzin naprawdę ma znaczenie (najgorsza trasa jest ok. 1,67 razy dłuższa od najlepszej: 2807 km wobec 1681 km).
 
 ## Algorytm ewolucyjny (`evo/ga.py`)
 
@@ -82,7 +82,7 @@ Każdy osobnik ma numer i zapis pochodzenia (rodzice, operator, punkty cięcia, 
 
 ## Odległości (`evo/geo.py`)
 
-- **Drogowa** z [OSRM](https://project-osrm.org/) (OpenStreetMap): macierz odległości i czasów przejazdu oraz geometria odcinków do rysowania. Macierz jest lekko **asymetryczna** (np. Kraków → Warszawa 301,1 km, Warszawa → Kraków 301,3 km, przez ulice jednokierunkowe), dlatego trasa i jej odwrotność mają różne długości (1680,2 km wobec 1683,0 km).
+- **Drogowa** z [OSRM](https://project-osrm.org/) (OpenStreetMap): macierz odległości i czasów przejazdu oraz geometria odcinków do rysowania. Macierz jest lekko **asymetryczna** (np. Kraków → Warszawa 301,1 km, Warszawa → Kraków 301,3 km, przez ulice jednokierunkowe), dlatego trasa i jej odwrotność mają różne długości (1680,9 km wobec 1684,2 km).
 - **Linia prosta**: wzór haversine'a na kuli o średnim promieniu Ziemi 6371,0088 km; na mapie rysowana jako łuk koła wielkiego.
 
 Odpowiedzi OSRM są zapisywane w `data/osrm_cache.json`.
@@ -91,10 +91,10 @@ Odpowiedzi OSRM są zapisywane w `data/osrm_cache.json`.
 
 | Metryka | Optymalna trasa (start: Kraków) | Długość |
 |---|---|---|
-| drogowa | Kraków → Wrocław → Toruń → Malbork → Warszawa → Zamość → Kraków | **1680,2 km**, ok. 20 h 04 min jazdy |
+| drogowa | Kraków → Wrocław → Toruń → Malbork → Warszawa → Zamość → Kraków | **1680,9 km**, ok. 20 h 07 min jazdy |
 | linia prosta | ta sama pętla (macierz symetryczna, więc oba kierunki są równie dobre) | **1302,3 km** |
 
-Optymalność potwierdza przegląd zupełny wszystkich 120 tras.
+Wyniki dla danych z Gemini 3.8 Flash. Optymalność potwierdza przegląd zupełny wszystkich 120 tras; w benchmarku AE trafił w optimum w 300/300 uruchomień dla obu metryk.
 
 ## Struktura
 

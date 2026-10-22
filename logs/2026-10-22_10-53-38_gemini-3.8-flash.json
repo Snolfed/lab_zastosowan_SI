@@ -1,0 +1,271 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "model_version": "gemini-3.8-flash",
+  "timestamp": "2026-10-22T10:53:35",
+  "system_prompt": "Jesteś ekspertem od światowego dziedzictwa UNESCO i geografii Polski. Odpowiadasz wyłącznie faktami, które potrafisz potwierdzić. Współrzędne podajesz w układzie WGS84 w stopniach dziesiętnych z dokładnością co najmniej 4 miejsc po przecinku i wskazują one konkretny, rozpoznawalny punkt obiektu (np. rynek, główny budynek).",
+  "prompt": "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. Podaj dane dokładnie tych 6 obiektów:\n1. Zamek krzyżacki w Malborku\n2. Średniowieczny zespół miejski Torunia\n3. Historyczne centrum Warszawy\n4. Stare Miasto w Zamościu\n5. Historyczne centrum Krakowa\n6. Hala Stulecia we Wrocławiu\n\nDla każdego obiektu podaj:\n- id: krótki identyfikator ASCII małymi literami (np. \"krakow\"),\n- name: oficjalna polska nazwa wpisu UNESCO,\n- name_en: oficjalna angielska nazwa wpisu UNESCO,\n- city: miejscowość,\n- landmark: punkt reprezentatywny, którego dotyczą współrzędne (np. \"Rynek Główny\"),\n- unesco_id: numer referencyjny wpisu na liście UNESCO (liczba całkowita),\n- year: rok wpisu na listę,\n- criteria: kryteria wpisu, np. \"(ii)(iv)\",\n- lat, lon: współrzędne punktu reprezentatywnego (WGS84, stopnie dziesiętne),\n- description: jedno zdanie opisu po polsku.\nZwróć wyłącznie JSON zgodny ze schematem.",
+  "response_text": "{\"sites\":[{\"id\":\"malbork\",\"name\":\"Zamek krzyżacki w Malborku\",\"name_en\":\"Castle of the Teutonic Order in Malbork\",\"city\":\"Malbork\",\"landmark\":\"Zamek Wysoki\",\"unesco_id\":847,\"year\":1997,\"criteria\":\"(ii)(iii)(iv)\",\"lat\":54.0398,\"lon\":19.028,\"description\":\"Monumentalna gotycka twierdza ceglana będąca dawną stolicą zakonu krzyżackiego i unikatowym dziełem architektury obronnej.\"},{\"id\":\"torun\",\"name\":\"Średniowieczny zespół miejski Torunia\",\"name_en\":\"Medieval Town of Toruń\",\"city\":\"Toruń\",\"landmark\":\"Rynek Staromiejski\",\"unesco_id\":835,\"year\":1997,\"criteria\":\"(ii)(iv)\",\"lat\":53.0103,\"lon\":18.6048,\"description\":\"Znakomicie zachowany średniowieczny zespół urbanistyczny z bezcennymi zabytkami gotyku ceglanego oraz miejscem narodzin Mikołaja Kopernika.\"},{\"id\":\"warszawa\",\"name\":\"Historyczne centrum Warszawy\",\"name_en\":\"Historic Centre of Warsaw\",\"city\":\"Warszawa\",\"landmark\":\"Rynek Starego Miasta\",\"unesco_id\":30,\"year\":1980,\"criteria\":\"(ii)(vi)\",\"lat\":52.2497,\"lon\":21.0122,\"description\":\"Wyjątkowy przykład niemal całkowitej, skrupulatnej odbudowy historycznego centrum miasta zniszczonego podczas II wojny światowej.\"},{\"id\":\"zamosc\",\"name\":\"Stare Miasto w Zamościu\",\"name_en\":\"Old City of Zamość\",\"city\":\"Zamość\",\"landmark\":\"Rynek Wielki\",\"unesco_id\":564,\"year\":1992,\"criteria\":\"(iv)\",\"lat\":50.7169,\"lon\":23.2526,\"description\":\"Wybitny i spójny przykład renesansowego miasta idealnego założonego pod koniec XVI wieku według koncepcji włoskiego architekta Bernarda Morando.\"},{\"id\":\"krakow\",\"name\":\"Historyczne centrum Krakowa\",\"name_en\":\"Historic Centre of Kraków\",\"city\":\"Kraków\",\"landmark\":\"Rynek Główny\",\"unesco_id\":29,\"year\":1978,\"criteria\":\"(iv)\",\"lat\":50.0617,\"lon\":19.9373,\"description\":\"Dawna stolica Polski z jednym z największych średniowiecznych rynków miejskich w Europie oraz zespołem wzgórza wawelskiego i dzielnicą Kazimierz.\"},{\"id\":\"wroclaw\",\"name\":\"Hala Stulecia we Wrocławiu\",\"name_en\":\"Centennial Hall in Wrocław\",\"city\":\"Wrocław\",\"landmark\":\"Hala Stulecia\",\"unesco_id\":1165,\"year\":2006,\"criteria\":\"(i)(ii)(iv)\",\"lat\":51.1069,\"lon\":17.0772,\"description\":\"Pionierskie dzieło wczesnego modernizmu i inżynierii budowlanej z monumentalną kopułą ze zbrojonego betonu zaprojektowaną przez Maxa Berga.\"}]}",
+  "thoughts": "**My Assessment of the UNESCO Sites Request**\n\nOkay, here's the task: I need to generate data for six specific UNESCO World Heritage sites located in Poland. The goal is to produce a well-formed JSON object containing detailed information on each site. I need to be precise, ensuring that the JSON adheres rigidly to the specified schema and format. No extra characters, no comments, and it must be single-line JSON. The coordinates must be accurate to at least four decimal places, and I need to be certain that the UNESCO IDs, names, years, and criteria are official.\n\nFirst, let me break down the requirements. The six sites I'm working with are Malbork Castle, the Medieval Town of Toruń, the Historic Centre of Warsaw, the Old City of Zamość, the Historic Centre of Kraków, and Centennial Hall in Wrocław. For each, I need to provide an `id`, the Polish `name`, the English `name_en`, the `city`, a defining `landmark`, the official `unesco_id`, the `year` of inscription, the `criteria` met, `lat`itude and `lon`gitude coordinates, and a brief `description`.\n\nI have to verify the data I have for each of these sites. I'll need to double-check that the `id` values are sensible and easily identifiable. The names are as provided, but I'll ensure the English translations are standard. The landmark field helps quickly understand the location within the city. UNESCO IDs are critical, so those will be verified. The years need to match what UNESCO officially recognizes, and the criteria have to be correct, too. Latitudes and longitudes will need to be checked for accuracy to four decimal places. Finally, the descriptions need to be concise yet informative.\n\nI will then construct the JSON object. This will be an array of objects, one for each site. I have to ensure the data is complete and without errors, and the entire structure must pass JSON validation without any extraneous elements. This requires a sharp focus on detail to get right. No special characters or formatting that would cause JSON parsing issues. Accuracy is paramount! I have to be fast, but flawless.\n\n\n",
+  "finish_reason": "STOP",
+  "usage": {
+    "promptTokenCount": 395,
+    "candidatesTokenCount": 752,
+    "totalTokenCount": 2652,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 395
+      }
+    ],
+    "thoughtsTokenCount": 1505,
+    "serviceTier": "standard"
+  },
+  "elapsed_s": 19.22,
+  "sites": [
+    {
+      "id": "malbork",
+      "name": "Zamek krzyżacki w Malborku",
+      "name_en": "Castle of the Teutonic Order in Malbork",
+      "city": "Malbork",
+      "landmark": "Zamek Wysoki",
+      "unesco_id": 847,
+      "year": 1997,
+      "criteria": "(ii)(iii)(iv)",
+      "lat": 54.0398,
+      "lon": 19.028,
+      "description": "Monumentalna gotycka twierdza ceglana będąca dawną stolicą zakonu krzyżackiego i unikatowym dziełem architektury obronnej."
+    },
+    {
+      "id": "torun",
+      "name": "Średniowieczny zespół miejski Torunia",
+      "name_en": "Medieval Town of Toruń",
+      "city": "Toruń",
+      "landmark": "Rynek Staromiejski",
+      "unesco_id": 835,
+      "year": 1997,
+      "criteria": "(ii)(iv)",
+      "lat": 53.0103,
+      "lon": 18.6048,
+      "description": "Znakomicie zachowany średniowieczny zespół urbanistyczny z bezcennymi zabytkami gotyku ceglanego oraz miejscem narodzin Mikołaja Kopernika."
+    },
+    {
+      "id": "warszawa",
+      "name": "Historyczne centrum Warszawy",
+      "name_en": "Historic Centre of Warsaw",
+      "city": "Warszawa",
+      "landmark": "Rynek Starego Miasta",
+      "unesco_id": 30,
+      "year": 1980,
+      "criteria": "(ii)(vi)",
+      "lat": 52.2497,
+      "lon": 21.0122,
+      "description": "Wyjątkowy przykład niemal całkowitej, skrupulatnej odbudowy historycznego centrum miasta zniszczonego podczas II wojny światowej."
+    },
+    {
+      "id": "zamosc",
+      "name": "Stare Miasto w Zamościu",
+      "name_en": "Old City of Zamość",
+      "city": "Zamość",
+      "landmark": "Rynek Wielki",
+      "unesco_id": 564,
+      "year": 1992,
+      "criteria": "(iv)",
+      "lat": 50.7169,
+      "lon": 23.2526,
+      "description": "Wybitny i spójny przykład renesansowego miasta idealnego założonego pod koniec XVI wieku według koncepcji włoskiego architekta Bernarda Morando."
+    },
+    {
+      "id": "krakow",
+      "name": "Historyczne centrum Krakowa",
+      "name_en": "Historic Centre of Kraków",
+      "city": "Kraków",
+      "landmark": "Rynek Główny",
+      "unesco_id": 29,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 50.0617,
+      "lon": 19.9373,
+      "description": "Dawna stolica Polski z jednym z największych średniowiecznych rynków miejskich w Europie oraz zespołem wzgórza wawelskiego i dzielnicą Kazimierz."
+    },
+    {
+      "id": "wroclaw",
+      "name": "Hala Stulecia we Wrocławiu",
+      "name_en": "Centennial Hall in Wrocław",
+      "city": "Wrocław",
+      "landmark": "Hala Stulecia",
+      "unesco_id": 1165,
+      "year": 2006,
+      "criteria": "(i)(ii)(iv)",
+      "lat": 51.1069,
+      "lon": 17.0772,
+      "description": "Pionierskie dzieło wczesnego modernizmu i inżynierii budowlanej z monumentalną kopułą ze zbrojonego betonu zaprojektowaną przez Maxa Berga."
+    }
+  ],
+  "validation_errors": [],
+  "verification": [
+    {
+      "id": "malbork",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q71279",
+        "label": "Zamek w Malborku",
+        "whs": "847",
+        "year": 1997,
+        "year_ok": true,
+        "distance_km": 0.017
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Zamek Wysoki, Malbork",
+        "found": "Zamek Wysoki, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+        "lat": 54.0395406,
+        "lon": 19.0283263,
+        "distance_km": 0.036
+      },
+      "status": "ok"
+    },
+    {
+      "id": "torun",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q9390606",
+        "label": "Zespół staromiejski Torunia",
+        "whs": "835",
+        "year": 1997,
+        "year_ok": true,
+        "distance_km": 0.006
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Staromiejski, Toruń",
+        "found": "Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-114, Polska",
+        "lat": 53.0105442,
+        "lon": 18.6037339,
+        "distance_km": 0.076
+      },
+      "status": "ok"
+    },
+    {
+      "id": "warszawa",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q1139084",
+        "label": "Stare Miasto w Warszawie",
+        "whs": "30",
+        "year": 1980,
+        "year_ok": true,
+        "distance_km": 0.003
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Starego Miasta, Warszawa",
+        "found": "Rynek Starego Miasta, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-272, Polska",
+        "lat": 52.2497952,
+        "lon": 21.0117988,
+        "distance_km": 0.029
+      },
+      "status": "ok"
+    },
+    {
+      "id": "zamosc",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q3678597",
+        "label": "Osiedle Stare Miasto",
+        "whs": "564",
+        "year": 1992,
+        "year_ok": true,
+        "distance_km": 0.587
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Wielki, Zamość",
+        "found": "Rynek Wielki, Osiedle Stare Miasto, Zamość, województwo lubelskie, 22-400, Polska",
+        "lat": 50.7170694,
+        "lon": 23.2525879,
+        "distance_km": 0.019
+      },
+      "status": "ok"
+    },
+    {
+      "id": "krakow",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q652634",
+        "label": "Stare Miasto",
+        "whs": "29",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.053
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Główny, Kraków",
+        "found": "Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+        "lat": 50.0614956,
+        "lon": 19.9371133,
+        "distance_km": 0.026
+      },
+      "status": "ok"
+    },
+    {
+      "id": "wroclaw",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q155743",
+        "label": "Hala Stulecia",
+        "whs": "1165",
+        "year": 2006,
+        "year_ok": true,
+        "distance_km": 0.005
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Hala Stulecia, Wrocław",
+        "found": "Hala Stulecia, 1, Wystawowa, Dąbie, Biskupin-Sępolno-Dąbie-Bartoszowice, Wrocław, województwo dolnośląskie, 51-618, Polska",
+        "lat": 51.1068875,
+        "lon": 17.0773185,
+        "distance_km": 0.008
+      },
+      "status": "ok"
+    }
+  ],
+  "accepted": true,
+  "raw_response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "**My Assessment of the UNESCO Sites Request**\n\nOkay, here's the task: I need to generate data for six specific UNESCO World Heritage sites located in Poland. The goal is to produce a well-formed JSON object containing detailed information on each site. I need to be precise, ensuring that the JSON adheres rigidly to the specified schema and format. No extra characters, no comments, and it must be single-line JSON. The coordinates must be accurate to at least four decimal places, and I need to be certain that the UNESCO IDs, names, years, and criteria are official.\n\nFirst, let me break down the requirements. The six sites I'm working with are Malbork Castle, the Medieval Town of Toruń, the Historic Centre of Warsaw, the Old City of Zamość, the Historic Centre of Kraków, and Centennial Hall in Wrocław. For each, I need to provide an `id`, the Polish `name`, the English `name_en`, the `city`, a defining `landmark`, the official `unesco_id`, the `year` of inscription, the `criteria` met, `lat`itude and `lon`gitude coordinates, and a brief `description`.\n\nI have to verify the data I have for each of these sites. I'll need to double-check that the `id` values are sensible and easily identifiable. The names are as provided, but I'll ensure the English translations are standard. The landmark field helps quickly understand the location within the city. UNESCO IDs are critical, so those will be verified. The years need to match what UNESCO officially recognizes, and the criteria have to be correct, too. Latitudes and longitudes will need to be checked for accuracy to four decimal places. Finally, the descriptions need to be concise yet informative.\n\nI will then construct the JSON object. This will be an array of objects, one for each site. I have to ensure the data is complete and without errors, and the entire structure must pass JSON validation without any extraneous elements. This requires a sharp focus on detail to get right. No special characters or formatting that would cause JSON parsing issues. Accuracy is paramount! I have to be fast, but flawless.\n\n\n",
+              "thought": true
+            },
+            {
+              "text": "{\"sites\":[{\"id\":\"malbork\",\"name\":\"Zamek krzyżacki w Malborku\",\"name_en\":\"Castle of the Teutonic Order in Malbork\",\"city\":\"Malbork\",\"landmark\":\"Zamek Wysoki\",\"unesco_id\":847,\"year\":1997,\"criteria\":\"(ii)(iii)(iv)\",\"lat\":54.0398,\"lon\":19.028,\"description\":\"Monumentalna gotycka twierdza ceglana będąca dawną stolicą zakonu krzyżackiego i unikatowym dziełem architektury obronnej.\"},{\"id\":\"torun\",\"name\":\"Średniowieczny zespół miejski Torunia\",\"name_en\":\"Medieval Town of Toruń\",\"city\":\"Toruń\",\"landmark\":\"Rynek Staromiejski\",\"unesco_id\":835,\"year\":1997,\"criteria\":\"(ii)(iv)\",\"lat\":53.0103,\"lon\":18.6048,\"description\":\"Znakomicie zachowany średniowieczny zespół urbanistyczny z bezcennymi zabytkami gotyku ceglanego oraz miejscem narodzin Mikołaja Kopernika.\"},{\"id\":\"warszawa\",\"name\":\"Historyczne centrum Warszawy\",\"name_en\":\"Historic Centre of Warsaw\",\"city\":\"Warszawa\",\"landmark\":\"Rynek Starego Miasta\",\"unesco_id\":30,\"year\":1980,\"criteria\":\"(ii)(vi)\",\"lat\":52.2497,\"lon\":21.0122,\"description\":\"Wyjątkowy przykład niemal całkowitej, skrupulatnej odbudowy historycznego centrum miasta zniszczonego podczas II wojny światowej.\"},{\"id\":\"zamosc\",\"name\":\"Stare Miasto w Zamościu\",\"name_en\":\"Old City of Zamość\",\"city\":\"Zamość\",\"landmark\":\"Rynek Wielki\",\"unesco_id\":564,\"year\":1992,\"criteria\":\"(iv)\",\"lat\":50.7169,\"lon\":23.2526,\"description\":\"Wybitny i spójny przykład renesansowego miasta idealnego założonego pod koniec XVI wieku według koncepcji włoskiego architekta Bernarda Morando.\"},{\"id\":\"krakow\",\"name\":\"Historyczne centrum Krakowa\",\"name_en\":\"Historic Centre of Kraków\",\"city\":\"Kraków\",\"landmark\":\"Rynek Główny\",\"unesco_id\":29,\"year\":1978,\"criteria\":\"(iv)\",\"lat\":50.0617,\"lon\":19.9373,\"description\":\"Dawna stolica Polski z jednym z największych średniowiecznych rynków miejskich w Europie oraz zespołem wzgórza wawelskiego i dzielnicą Kazimierz.\"},{\"id\":\"wroclaw\",\"name\":\"Hala Stulecia we Wrocławiu\",\"name_en\":\"Centennial Hall in Wrocław\",\"city\":\"Wrocław\",\"landmark\":\"Hala Stulecia\",\"unesco_id\":1165,\"year\":2006,\"criteria\":\"(i)(ii)(iv)\",\"lat\":51.1069,\"lon\":17.0772,\"description\":\"Pionierskie dzieło wczesnego modernizmu i inżynierii budowlanej z monumentalną kopułą ze zbrojonego betonu zaprojektowaną przez Maxa Berga.\"}]}",
+              "thoughtSignature": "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"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 395,
+      "candidatesTokenCount": 752,
+      "totalTokenCount": 2652,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 395
+        }
+      ],
+      "thoughtsTokenCount": 1505,
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.8-flash",
+    "responseId": "_c7Zav70FsGykdUPkam-YQ"
+  }
+}

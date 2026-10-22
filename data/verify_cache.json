@@ -446,5 +446,15 @@
   "name": "Hala Stulecia, 1, Wystawowa, Dąbie, Biskupin-Sępolno-Dąbie-Bartoszowice, Wrocław, województwo dolnośląskie, 51-618, Polska",
   "lat": 51.1068875,
   "lon": 17.0773185
+ },
+ "nominatim:Zamek Wysoki, Malbork": {
+  "name": "Zamek Wysoki, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+  "lat": 54.0395406,
+  "lon": 19.0283263
+ },
+ "nominatim:Rynek Staromiejski, Toruń": {
+  "name": "Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-114, Polska",
+  "lat": 53.0105442,
+  "lon": 18.6037339
  }
 }
