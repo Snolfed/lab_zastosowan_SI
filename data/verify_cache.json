@@ -1,0 +1,450 @@
+{
+ "wikidata": [
+  {
+   "qid": "Q71279",
+   "label": "Zamek w Malborku",
+   "whs": "847",
+   "year": 1997,
+   "lat": 54.039722222,
+   "lon": 19.027777777
+  },
+  {
+   "qid": "Q155743",
+   "label": "Hala Stulecia",
+   "whs": "1165",
+   "year": 2006,
+   "lat": 51.106944444,
+   "lon": 17.077222222
+  },
+  {
+   "qid": "Q156011",
+   "label": "Pierwotne karpackie lasy bukowe i stare lasy bukowe w Niemczech",
+   "whs": "1133",
+   "year": 2007,
+   "lat": 49.0,
+   "lon": 15.0
+  },
+  {
+   "qid": "Q156011",
+   "label": "Pierwotne karpackie lasy bukowe i stare lasy bukowe w Niemczech",
+   "whs": "1133ter",
+   "year": 2007,
+   "lat": 49.0,
+   "lon": 15.0
+  },
+  {
+   "qid": "Q156011",
+   "label": "Pierwotne karpackie lasy bukowe i stare lasy bukowe w Niemczech",
+   "whs": "1133quater",
+   "year": 2007,
+   "lat": 49.0,
+   "lon": 15.0
+  },
+  {
+   "qid": "Q156011",
+   "label": "Pierwotne karpackie lasy bukowe i stare lasy bukowe w Niemczech",
+   "whs": "1133bis",
+   "year": 2007,
+   "lat": 49.0,
+   "lon": 15.0
+  },
+  {
+   "qid": "Q156308",
+   "label": "Park Mużakowski",
+   "whs": "1127",
+   "year": 2004,
+   "lat": 51.547559,
+   "lon": 14.723229
+  },
+  {
+   "qid": "Q192666",
+   "label": "Puszcza Białowieska",
+   "whs": "33ter",
+   "year": 1979,
+   "lat": 52.75,
+   "lon": 23.95
+  },
+  {
+   "qid": "Q589634",
+   "label": "Kościoły Pokoju",
+   "whs": "1054",
+   "year": 2001,
+   "lat": 51.053914,
+   "lon": 16.189041
+  },
+  {
+   "qid": "Q652634",
+   "label": "Stare Miasto",
+   "whs": "29",
+   "year": 1978,
+   "lat": 50.06209,
+   "lon": 19.93688
+  },
+  {
+   "qid": "Q854267",
+   "label": "Drewniane kościoły południowej Małopolski",
+   "whs": "1053rev",
+   "year": 2003,
+   "lat": 49.630591,
+   "lon": 21.186051
+  },
+  {
+   "qid": "Q854267",
+   "label": "Drewniane kościoły południowej Małopolski",
+   "whs": "1053",
+   "year": 2003,
+   "lat": 49.630591,
+   "lon": 21.186051
+  },
+  {
+   "qid": "Q1139084",
+   "label": "Stare Miasto w Warszawie",
+   "whs": "30bis",
+   "year": 1980,
+   "lat": 52.249722222,
+   "lon": 21.012222222
+  },
+  {
+   "qid": "Q1139084",
+   "label": "Stare Miasto w Warszawie",
+   "whs": "30",
+   "year": 1980,
+   "lat": 52.249722222,
+   "lon": 21.012222222
+  },
+  {
+   "qid": "Q1280433",
+   "label": "Sanktuarium pasyjno-maryjne w Kalwarii Zebrzydowskiej",
+   "whs": "905",
+   "year": 1999,
+   "lat": 49.860319444,
+   "lon": 19.670719444
+  },
+  {
+   "qid": "Q3678597",
+   "label": "Osiedle Stare Miasto",
+   "whs": "564",
+   "year": 1992,
+   "lat": 50.720556,
+   "lon": 23.258611
+  },
+  {
+   "qid": "Q8032604",
+   "label": "Drewniane cerkwie regionu karpackiego w Polsce i na Ukrainie",
+   "whs": "1424",
+   "year": 2013,
+   "lat": 49.5339,
+   "lon": 21.0322
+  },
+  {
+   "qid": "Q9390606",
+   "label": "Zespół staromiejski Torunia",
+   "whs": "835",
+   "year": 1997,
+   "lat": 53.010277777,
+   "lon": 18.604722222
+  },
+  {
+   "qid": "Q9395907",
+   "label": "Śródmieście",
+   "whs": "1715rev",
+   "year": 2026,
+   "lat": 54.51953,
+   "lon": 18.53891
+  },
+  {
+   "qid": "Q15240748",
+   "label": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+   "whs": "32ter",
+   "year": 1978,
+   "lat": 49.97916667,
+   "lon": 20.06388889
+  },
+  {
+   "qid": "Q15240748",
+   "label": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+   "whs": "32bis",
+   "year": 1978,
+   "lat": 49.97916667,
+   "lon": 20.06388889
+  },
+  {
+   "qid": "Q15240748",
+   "label": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+   "whs": "32",
+   "year": 1978,
+   "lat": 49.97916667,
+   "lon": 20.06388889
+  },
+  {
+   "qid": "Q48841031",
+   "label": "Kopalnia rud ołowiu, srebra i cynku wraz z systemem gospodarowania wodami podziemnymi w Tarnowskich Górach",
+   "whs": "1539",
+   "year": 2017,
+   "lat": 50.4427,
+   "lon": 18.85123
+  },
+  {
+   "qid": "Q66056891",
+   "label": "Krzemionki Prehistoric Striped Flint Mining Region",
+   "whs": "1599",
+   "year": 2019,
+   "lat": 50.968,
+   "lon": 21.5023
+  },
+  {
+   "qid": "Q7341",
+   "label": "Auschwitz-Birkenau",
+   "whs": "31",
+   "year": 1979,
+   "lat": 50.035833333,
+   "lon": 19.178333333
+  },
+  {
+   "qid": "Q421806",
+   "label": "Cerkiew św. Paraskewy w Radrużu",
+   "whs": "1424-010",
+   "year": null,
+   "lat": 50.176701492,
+   "lon": 23.401607657
+  },
+  {
+   "qid": "Q454019",
+   "label": "Kopalnia soli Wieliczka",
+   "whs": "32ter-001",
+   "year": null,
+   "lat": 49.983053,
+   "lon": 20.055655
+  },
+  {
+   "qid": "Q662563",
+   "label": "Auschwitz I",
+   "whs": "31-001",
+   "year": null,
+   "lat": 50.027606,
+   "lon": 19.203088
+  },
+  {
+   "qid": "Q663764",
+   "label": "Auschwitz II – Birkenau",
+   "whs": "31-002",
+   "year": null,
+   "lat": 50.0371,
+   "lon": 19.1752
+  },
+  {
+   "qid": "Q819729",
+   "label": "Państwowe Muzeum Auschwitz-Birkenau w Oświęcimiu",
+   "whs": "31",
+   "year": null,
+   "lat": 50.035833,
+   "lon": 19.178333
+  },
+  {
+   "qid": "Q1434086",
+   "label": "Krzemionki",
+   "whs": "1599-001",
+   "year": null,
+   "lat": 50.97277778,
+   "lon": 21.49416667
+  },
+  {
+   "qid": "Q1456840",
+   "label": "Kościół Pokoju w Świdnicy",
+   "whs": "1054-002",
+   "year": null,
+   "lat": 50.84625,
+   "lon": 16.49163889
+  },
+  {
+   "qid": "Q3157050",
+   "label": "Cerkiew Opieki Matki Bożej w Owczarach",
+   "whs": "1424-007",
+   "year": null,
+   "lat": 49.588571437,
+   "lon": 21.191464738
+  },
+  {
+   "qid": "Q3386955",
+   "label": "Kościół Wszystkich Świętych w Bliznem",
+   "whs": "1053-002",
+   "year": null,
+   "lat": 49.7506211,
+   "lon": 21.9762788
+  },
+  {
+   "qid": "Q4261794",
+   "label": "Cerkiew św. Paraskewy w Kwiatoniu",
+   "whs": "1424-004",
+   "year": null,
+   "lat": 49.5009,
+   "lon": 21.1737
+  },
+  {
+   "qid": "Q4936252",
+   "label": "Kopalnia soli Bochnia",
+   "whs": "32ter-002",
+   "year": null,
+   "lat": 49.96916667,
+   "lon": 20.4175
+  },
+  {
+   "qid": "Q6870388",
+   "label": "Białowieski Park Narodowy",
+   "whs": "33-002",
+   "year": null,
+   "lat": 52.766666666,
+   "lon": 23.866666666
+  },
+  {
+   "qid": "Q9186871",
+   "label": "Cerkiew Narodzenia Przenajświętszej Bogurodzicy w Chotyńcu",
+   "whs": "1424-002",
+   "year": null,
+   "lat": 49.953,
+   "lon": 23.0026
+  },
+  {
+   "qid": "Q9187655",
+   "label": "Cerkiew św. Jakuba w Powroźniku",
+   "whs": "1424-009",
+   "year": null,
+   "lat": 49.36955,
+   "lon": 20.95038
+  },
+  {
+   "qid": "Q9187742",
+   "label": "Cerkiew św. Michała Archanioła w Brunarach",
+   "whs": "1424-001",
+   "year": null,
+   "lat": 49.53406,
+   "lon": 21.03257
+  },
+  {
+   "qid": "Q9187803",
+   "label": "Cerkiew św. Michała Archanioła w Smolniku",
+   "whs": "1424-012",
+   "year": null,
+   "lat": 49.209444444,
+   "lon": 22.687777777
+  },
+  {
+   "qid": "Q9187810",
+   "label": "Cerkiew św. Michała Archanioła w Turzańsku",
+   "whs": "1424-013",
+   "year": null,
+   "lat": 49.369186583,
+   "lon": 22.128944145
+  },
+  {
+   "qid": "Q9386781",
+   "label": "Zamek Żupny",
+   "whs": "32ter-003",
+   "year": null,
+   "lat": 49.9839,
+   "lon": 20.0597
+  },
+  {
+   "qid": "Q11745863",
+   "label": "Kościół Wniebowzięcia Najświętszej Maryi Panny w Haczowie",
+   "whs": "1053-004",
+   "year": null,
+   "lat": 49.670361111,
+   "lon": 21.890083333
+  },
+  {
+   "qid": "Q11746661",
+   "label": "Kościół św. Filipa i św. Jakuba w Sękowej",
+   "whs": "1053-006",
+   "year": null,
+   "lat": 49.630583333,
+   "lon": 21.186055555
+  },
+  {
+   "qid": "Q11747061",
+   "label": "Kościół św. Leonarda w Lipnicy",
+   "whs": "1053-005",
+   "year": null,
+   "lat": 49.8604,
+   "lon": 20.5306
+  },
+  {
+   "qid": "Q11747186",
+   "label": "Kościół św. Michała Archanioła w Binarowej",
+   "whs": "1053-001",
+   "year": null,
+   "lat": 49.758,
+   "lon": 21.2191
+  },
+  {
+   "qid": "Q11747195",
+   "label": "Kościół św. Michała Archanioła w Dębnie",
+   "whs": "1053-003",
+   "year": null,
+   "lat": 49.4665,
+   "lon": 20.212
+  },
+  {
+   "qid": "Q13586340",
+   "label": "Kościół Pokoju w Jaworze",
+   "whs": "1054-001",
+   "year": null,
+   "lat": 51.05396,
+   "lon": 16.18901
+  },
+  {
+   "qid": "Q66057047",
+   "label": "Borownia Mining Field",
+   "whs": "1599-002",
+   "year": null,
+   "lat": 50.9257,
+   "lon": 21.5636
+  },
+  {
+   "qid": "Q66057049",
+   "label": "Korycizna Mining Field",
+   "whs": "1599-003",
+   "year": null,
+   "lat": 50.9116,
+   "lon": 21.6045
+  },
+  {
+   "qid": "Q66057053",
+   "label": "Gawroniec Settlement",
+   "whs": "1599-004",
+   "year": null,
+   "lat": 50.8843,
+   "lon": 21.5289
+  }
+ ],
+ "nominatim:Zamek w Malborku, Malbork": {
+  "name": "Zamek w Malborku, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+  "lat": 54.0400178,
+  "lon": 19.0278182
+ },
+ "nominatim:Ratusz Staromiejski, Toruń": {
+  "name": "Ratusz Staromiejski, 1, Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-100, Polska",
+  "lat": 53.0105224,
+  "lon": 18.6041183
+ },
+ "nominatim:Rynek Starego Miasta, Warszawa": {
+  "name": "Rynek Starego Miasta, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-272, Polska",
+  "lat": 52.2497952,
+  "lon": 21.0117988
+ },
+ "nominatim:Rynek Wielki, Zamość": {
+  "name": "Rynek Wielki, Osiedle Stare Miasto, Zamość, województwo lubelskie, 22-400, Polska",
+  "lat": 50.7170694,
+  "lon": 23.2525879
+ },
+ "nominatim:Rynek Główny, Kraków": {
+  "name": "Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+  "lat": 50.0614956,
+  "lon": 19.9371133
+ },
+ "nominatim:Hala Stulecia, Wrocław": {
+  "name": "Hala Stulecia, 1, Wystawowa, Dąbie, Biskupin-Sępolno-Dąbie-Bartoszowice, Wrocław, województwo dolnośląskie, 51-618, Polska",
+  "lat": 51.1068875,
+  "lon": 17.0773185
+ }
+}

@@ -1,0 +1,68 @@
+// Formatowanie liczb po polsku, zapytania do API i drobne pomocniki DOM.
+
+const NBSP = " ";
+
+export function km(x, digits = 1) {
+  return x.toLocaleString("pl-PL", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + NBSP + "km";
+}
+
+export function num(x, digits = 1) {
+  return x.toLocaleString("pl-PL", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+export function hhmm(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  return `${h}${NBSP}h${NBSP}${String(m).padStart(2, "0")}${NBSP}min`;
+}
+
+export function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+export function $(sel, root = document) {
+  return root.querySelector(sel);
+}
+
+export async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = Array.isArray(data.detail) ? data.detail.map((d) => d.msg).join("; ") : data.detail;
+    throw new Error(detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+let toastTimer;
+export function toast(message, kind = "error", ms = 6000) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.className = "toast" + (kind === "info" ? " info" : "");
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), ms);
+}
+
+export function modal(html) {
+  $("#modal-body").innerHTML = html;
+  $("#modal").hidden = false;
+}
+
+// Trasa: start → geny → start.
+export function routeOf(start, genes) {
+  return [start, ...genes, start];
+}
+
+export function abbr(name) {
+  return name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[łŁ]/g, "L")
+    .slice(0, 3)
+    .toUpperCase();
+}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UNESCO Evo-Route</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"></span>UNESCO <b>EVO-ROUTE</b></div>
+    <button class="chip" id="source-chip" title="Źródło danych">dane: …</button>
+
+    <div class="seg" id="metric" role="radiogroup" aria-label="Metryka odległości">
+      <button data-metric="road" class="on">Drogowa</button>
+      <button data-metric="haversine">Linia prosta</button>
+    </div>
+    <label class="field-inline">start
+      <select id="start-select"></select>
+    </label>
+    <button class="btn ghost" id="params-toggle">⚙ Parametry</button>
+    <button class="btn primary" id="run-btn">▶ URUCHOM</button>
+
+    <div class="spacer"></div>
+
+    <div class="transport">
+      <button id="tp-first" title="Pierwsze pokolenie">⏮</button>
+      <button id="tp-prev" title="Poprzednie pokolenie">◀</button>
+      <button id="tp-play" class="play" title="Odtwórz / pauza (spacja)">▶</button>
+      <button id="tp-next" title="Następne pokolenie">▶|</button>
+      <button id="tp-last" title="Ostatnie pokolenie">⏭</button>
+      <select id="speed" title="Prędkość">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </div>
+    <div class="gen-counter">GEN <b id="gen-now">000</b><span>/<span id="gen-max">000</span></span></div>
+  </header>
+
+  <main class="main">
+    <section class="map-wrap">
+      <div id="map"></div>
+
+      <aside class="drawer" id="params-drawer" hidden>
+        <h3>Parametry algorytmu</h3>
+        <form id="params-form">
+          <label>Populacja <input name="population" type="number" min="2" max="500" value="14"></label>
+          <label>Pokolenia <input name="generations" type="number" min="1" max="2000" value="100"></label>
+          <label>P. krzyżowania <input name="crossover_rate" type="number" min="0" max="1" step="0.05" value="0.85"></label>
+          <label>P. mutacji <input name="mutation_rate" type="number" min="0" max="1" step="0.05" value="0.35"></label>
+          <label>Rozmiar turnieju <input name="tournament" type="number" min="1" max="50" value="3"></label>
+          <label>Elita <input name="elite" type="number" min="0" max="50" value="1"></label>
+          <label>Krzyżowanie
+            <select name="crossover"><option value="OX">OX (porządkowe)</option><option value="PMX">PMX (częściowo odwzorowane)</option></select>
+          </label>
+          <label>Mutacja
+            <select name="mutation"><option value="inversion">inwersja</option><option value="swap">zamiana</option></select>
+          </label>
+          <label>Eliminacja duplikatów <input name="unique" type="checkbox" checked></label>
+          <label>Ziarno losowania <input name="seed" type="number" placeholder="losowe"></label>
+          <p class="hint">Chromosom = kolejność 5 obiektów po starcie. Przestrzeń rozwiązań: 5! = 120 tras.</p>
+          <button class="btn primary wide" type="submit">▶ Uruchom z tymi parametrami</button>
+        </form>
+      </aside>
+
+      <div class="map-legend">
+        <div><i class="lg best"></i>najlepsza w pokoleniu</div>
+        <div><i class="lg ghost"></i>reszta populacji</div>
+        <div><i class="lg preview"></i>podgląd osobnika</div>
+      </div>
+
+      <div class="route-card" id="route-card">
+        <div class="rc-label">NAJLEPSZA TRASA W POKOLENIU</div>
+        <div class="rc-route" id="rc-route">—</div>
+        <div class="rc-meta" id="rc-meta"></div>
+      </div>
+      <div class="toast" id="toast" hidden></div>
+    </section>
+
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-tab="tree">Genealogia</button>
+        <button class="tab" data-tab="ai">Dane AI</button>
+        <button class="tab" data-tab="verify">Weryfikacja</button>
+      </nav>
+
+      <div class="tab-body" id="tab-tree">
+        <div class="tree-toolbar">
+          <span class="muted">Rodowód: <b id="tree-root-label">—</b></span>
+          <label class="field-inline">głębokość
+            <select id="tree-depth"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+          </label>
+          <button class="btn tiny ghost" id="tree-follow" title="Wróć do najlepszego osobnika">⟲ najlepszy</button>
+        </div>
+        <div class="tree-legend">
+          <span><i class="dot init"></i>losowy</span>
+          <span><i class="dot cx"></i>krzyżowanie</span>
+          <span><i class="dot mut"></i>mutacja</span>
+          <span><i class="dot both"></i>krzyż. + mutacja</span>
+        </div>
+        <svg id="tree"></svg>
+        <div class="ind-card" id="ind-card"></div>
+      </div>
+
+      <div class="tab-body" id="tab-ai" hidden></div>
+      <div class="tab-body" id="tab-verify" hidden></div>
+
+      <section class="thoughts">
+        <header>
+          <span class="pulse"></span>TOK MYŚLI ALGORYTMU
+          <label class="toggle"><input type="checkbox" id="show-gen-lines"> pokolenia</label>
+        </header>
+        <ol id="thoughts"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="bottom">
+    <div class="chart-wrap">
+      <div class="chart-head">
+        <span>ZBIEŻNOŚĆ</span>
+        <span class="key"><i class="k best"></i>najlepsza</span>
+        <span class="key"><i class="k mean"></i>średnia</span>
+        <span class="key"><i class="k worst"></i>najgorsza</span>
+        <span class="key"><i class="k opt"></i>optimum (przegląd zupełny)</span>
+      </div>
+      <svg id="chart"></svg>
+    </div>
+    <div class="stats" id="stats"></div>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" aria-label="Zamknij">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

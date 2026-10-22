@@ -1,0 +1,115 @@
+# UNESCO Evo-Route
+
+**Laboratorium zastosowań sztucznej inteligencji — projekt nr 1**
+
+> Wykorzystując algorytm ewolucyjny, znajdź optymalną trasę objazdową sześciu wybranych polskich obiektów wpisanych na listę UNESCO.
+
+Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkrótszej zamkniętej trasy przez 6 obiektów UNESCO. Obok mapy pokazuje drzewo genealogiczne najlepszego osobnika i „tok myśli” algorytmu. Dane o obiektach pochodzą od konwersacyjnej AI (Gemini lub Claude) i są niezależnie weryfikowane.
+
+## Kryteria oceny
+
+| Ocena | Wymaganie | Realizacja |
+|---|---|---|
+| 3.0 | dane z uprzednio utworzonego pliku | `data/sites.json` jest wczytywany przy starcie |
+| 4.0 | dane pozyskane za pomocą konwersacyjnej AI | zakładka **Dane AI**: prompt → Gemini (REST API) → walidacja → zapis; pełny zapis każdej rozmowy w `logs/` |
+| 5.0 | + wizualizacja najlepszego rozwiązania na mapie | mapa Leaflet z trasą po realnych drogach (OSRM), animacja pokolenie po pokoleniu |
+
+Dodatkowo:
+
+- **przegląd zupełny** wszystkich 5! = 120 tras jako dowód, że wynik AE jest optimum globalnym,
+- **benchmark**: wiele uruchomień z różnymi ziarnami i skuteczność trafienia w optimum,
+- **niezależna weryfikacja danych AI** w Wikidata (numer UNESCO, rok wpisu, położenie) i Nominatim/OpenStreetMap (czy współrzędne wskazują podany obiekt),
+- **genealogia**: drzewo przodków z zaznaczonym odcinkiem krzyżowania i miejscem mutacji w chromosomie,
+- **tok myśli** algorytmu po polsku: nowe rekordy z wyjaśnieniem, jak powstały, stagnacja, zbieżność populacji,
+- **testy jednostkowe** (20), m.in. operatorów OX/PMX na przykładach podręcznikowych.
+
+## Uruchomienie
+
+Wymagany Python ≥ 3.11 i dostęp do internetu (kafelki mapy, przy pierwszym uruchomieniu także OSRM).
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+Następnie otwórz <http://127.0.0.1:8000>.
+
+### Gemini (opcjonalnie, dla danych „na żywo”)
+
+1. Wygeneruj darmowy klucz w [Google AI Studio](https://aistudio.google.com/apikey).
+2. `cp .env.example .env` i wpisz `GEMINI_API_KEY=...` (opcjonalnie `GEMINI_MODEL=...`).
+3. Zrestartuj serwer. W zakładce **Dane AI** wybierz model i kliknij **Pobierz dane**.
+
+Bez klucza aplikacja działa na danych zapisanych wcześniej. Dane początkowe pozyskano w rozmowie z Claude (Anthropic) tym samym promptem, a log jest w `logs/`. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **użyj**.
+
+### Testy
+
+```bash
+.venv/bin/python -m unittest -v
+```
+
+## Wybrane obiekty
+
+| # | Obiekt | Nr UNESCO | Rok |
+|---|---|---|---|
+| 1 | Zamek krzyżacki w Malborku | 847 | 1997 |
+| 2 | Średniowieczny zespół miejski Torunia | 835 | 1997 |
+| 3 | Historyczne centrum Warszawy | 30 | 1980 |
+| 4 | Stare Miasto w Zamościu | 564 | 1992 |
+| 5 | Historyczne centrum Krakowa | 29 | 1978 |
+| 6 | Hala Stulecia we Wrocławiu | 1165 | 2006 |
+
+Obiekty są rozrzucone po całej Polsce, więc kolejność odwiedzin naprawdę ma znaczenie (najgorsza trasa jest ok. 1,67 razy dłuższa od najlepszej: 2806 km wobec 1680 km).
+
+## Algorytm ewolucyjny (`evo/ga.py`)
+
+| Element | Wybór |
+|---|---|
+| Reprezentacja | permutacja 5 obiektów (start ustalony); trasa = start → chromosom → start |
+| Funkcja celu | długość zamkniętej trasy z macierzy odległości, liczona **kierunkowo** (minimalizacja) |
+| Inicjalizacja | losowe, różne permutacje |
+| Selekcja | turniejowa (domyślnie k = 3) |
+| Krzyżowanie | OX (order crossover, Davis) lub PMX; p = 0,85 |
+| Mutacja | inwersja odcinka lub zamiana dwóch genów; p = 0,35 |
+| Elitaryzm | najlepszy osobnik przechodzi bez zmian |
+| Eliminacja duplikatów | potomek identyczny z osobnikiem już obecnym w nowym pokoleniu jest mutowany |
+| Parametry domyślne | populacja 14, 100 pokoleń |
+
+**Eliminacja duplikatów** okazała się kluczowa. Bez niej mała populacja w kilka pokoleń zapada się do 2–3 kopii jednej trasy. Na 300 losowych, asymetrycznych macierzach 6×6 skuteczność wzrosła z 58% do 98% (populacja 12), a przy parametrach domyślnych wynosi 99,8% (998/1000). Na danych projektu AE trafia w optimum w 100% uruchomień (1200/1200, obie metryki i różne punkty startu), średnio w 2–4 pokoleniu.
+
+Każdy osobnik ma numer i zapis pochodzenia (rodzice, operator, punkty cięcia, uczestnicy turnieju), a ziarno losowania czyni każdy przebieg odtwarzalnym.
+
+## Odległości (`evo/geo.py`)
+
+- **Drogowa** z [OSRM](https://project-osrm.org/) (OpenStreetMap): macierz odległości i czasów przejazdu oraz geometria odcinków do rysowania. Macierz jest lekko **asymetryczna** (np. Kraków → Warszawa 301,1 km, Warszawa → Kraków 301,3 km, przez ulice jednokierunkowe), dlatego trasa i jej odwrotność mają różne długości (1680,2 km wobec 1683,0 km).
+- **Linia prosta**: wzór haversine'a na kuli o średnim promieniu Ziemi 6371,0088 km; na mapie rysowana jako łuk koła wielkiego.
+
+Odpowiedzi OSRM są zapisywane w `data/osrm_cache.json`.
+
+## Wynik
+
+| Metryka | Optymalna trasa (start: Kraków) | Długość |
+|---|---|---|
+| drogowa | Kraków → Wrocław → Toruń → Malbork → Warszawa → Zamość → Kraków | **1680,2 km**, ok. 20 h 04 min jazdy |
+| linia prosta | ta sama pętla (macierz symetryczna, więc oba kierunki są równie dobre) | **1302,3 km** |
+
+Optymalność potwierdza przegląd zupełny wszystkich 120 tras.
+
+## Struktura
+
+```
+app.py              serwer FastAPI (API + frontend)
+evo/ga.py           algorytm ewolucyjny z genealogią
+evo/analysis.py     przegląd zupełny i benchmark
+evo/narrator.py     „tok myśli”: opis przebiegu po polsku
+evo/geo.py          haversine + OSRM (z cache)
+ai/prompt.py        prompt, schemat JSON odpowiedzi, walidacja
+ai/gemini.py        klient REST Gemini
+ai/verify.py        weryfikacja w Wikidata i Nominatim
+ai/store.py         zbiór danych i logi rozmów
+data/               sites.json (aktualne dane) + cache
+logs/               pełne zapisy rozmów z AI
+static/             interfejs (Leaflet, D3)
+tests/              testy jednostkowe
+```
