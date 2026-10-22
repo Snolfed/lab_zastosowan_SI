@@ -5,6 +5,7 @@ Uruchomienie:  .venv/bin/python app.py   →   http://127.0.0.1:8000
 from __future__ import annotations
 
 import os
+import socket
 from datetime import datetime
 from pathlib import Path
 
@@ -239,8 +240,20 @@ def index() -> FileResponse:
     return FileResponse(ROOT / "static" / "index.html")
 
 
+def free_port(host: str, preferred: int, attempts: int = 20) -> int:
+    """Pierwszy wolny port od `preferred` w górę (np. gdy 8000 zajmuje inna aplikacja)."""
+    for port in range(preferred, preferred + attempts):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            if sock.connect_ex((host, port)) != 0:
+                return port
+    raise SystemExit(f"Porty {preferred}–{preferred + attempts - 1} są zajęte. Ustaw inny: PORT=9000 .venv/bin/python app.py")
+
+
 if __name__ == "__main__":
     host = os.environ.get("HOST", "127.0.0.1")
-    port = int(os.environ.get("PORT", "8000"))
+    preferred = int(os.environ.get("PORT", "8000"))
+    port = free_port(host, preferred)
+    if port != preferred:
+        print(f"Port {preferred} jest zajęty — używam {port}.")
     print(f"UNESCO EVO-ROUTE → http://{host}:{port}")
     uvicorn.run(app, host=host, port=port)
