@@ -1,93 +1,74 @@
-// Drzewo genealogiczne osobnika (D3): korzeń po lewej, przodkowie po prawej.
+// Rodowód osobnika jako pionowa oś przodków: od wybranego osobnika w dół, zawsze przez
+// lepszego (krótszą trasę) z rodziców — aż do osobnika wylosowanego na starcie.
 
-import { abbr, esc, km } from "./util.js";
+import { abbr, esc, km, num } from "./util.js";
 
+const MAX_ROWS = 14;
 
-function kind(op) {
-  if (op === "init") return "init";
-  const cx = op.includes("OX") || op.includes("PMX");
-  const mut = op.includes("inversion") || op.includes("swap");
-  return cx && mut ? "both" : cx ? "cx" : "mut";
+// Opis operatorów zwykłymi słowami.
+export function describeOp(op) {
+  if (op === "init") return "wylosowany na starcie";
+  const parts = op.split("+");
+  const cx = parts.find((p) => p === "OX" || p === "PMX");
+  const mut = parts.find((p) => p === "inversion" || p === "swap");
+  const mutName = { inversion: "inwersja", swap: "zamiana" }[mut];
+  if (cx && mut) return `krzyżowanie ${cx} + ${mutName}`;
+  if (cx) return `krzyżowanie ${cx}`;
+  return `mutacja: ${mutName}`;
 }
 
-function ancestry(individuals, id, depth, role = null) {
-  const ind = individuals[id];
-  const node = { id, ind, role };
-  if (depth > 0 && ind.parents.length) {
-    node.children = ind.parents.map((p, k) => ancestry(individuals, String(p), depth - 1, ind.parents.length > 1 ? "AB"[k] : "↑"));
+// Łańcuch przodków: za każdym razem lepszy z rodziców.
+export function lineage(individuals, rootId) {
+  const chain = [];
+  let ind = individuals[String(rootId)];
+  while (ind && chain.length < 200) {
+    chain.push(ind);
+    if (!ind.parents.length) break;
+    const parents = ind.parents.map((p) => individuals[String(p)]).filter(Boolean);
+    ind = parents.reduce((best, p) => (p.length < best.length ? p : best), parents[0]);
   }
-  return node;
+  return chain;
 }
 
-export class GenealogyTree {
-  constructor(svgEl, { onHover, onSelect }) {
-    this.svg = d3.select(svgEl);
-    this.root = this.svg.append("g");
-    this.onHover = onHover;
-    this.onSelect = onSelect;
-    this.zoom = d3.zoom().scaleExtent([0.3, 3]).on("zoom", (e) => this.root.attr("transform", e.transform));
-    this.svg.call(this.zoom).on("dblclick.zoom", null);
-    this.selected = null;
-  }
+export function renderLineage(el, individuals, rootId, focusId, { onFocus, onHover }) {
+  const chain = lineage(individuals, rootId);
+  const shown = el._expanded ? chain : chain.slice(0, MAX_ROWS);
 
-  render(individuals, rootId, depth) {
-    const hierarchy = d3.hierarchy(ancestry(individuals, String(rootId), depth));
-    const layout = d3.tree().nodeSize([46, 104]).separation((a, b) => (a.parent === b.parent ? 1 : 1.25));
-    layout(hierarchy);
+  const rows = shown.map((ind, k) => {
+    const next = chain[k + 1]; // rodzic, przez którego idzie oś
+    const delta = next ? ind.length - next.length : null;
+    const deltaHtml =
+      delta == null ? "" : delta < -1e-6 ? `<span class="delta good">−${num(-delta, 1)} km</span>` : delta > 1e-6 ? `<span class="delta">+${num(delta, 1)} km</span>` : `<span class="delta">bez zmian</span>`;
+    const parents = ind.parents.length
+      ? `<div class="lin-parents">z ${ind.parents.map((p) => `<button class="id-chip${String(p) === String(next?.id) ? " on-path" : ""}" data-id="${p}">#${p}</button>`).join(" i ")}</div>`
+      : "";
+    const cls = ["lin-row", k === 0 && "root", String(ind.id) === String(focusId) && "focus", ind.op === "init" && "init"].filter(Boolean).join(" ");
+    return `
+      <li class="${cls}" data-id="${ind.id}" style="--i:${k}">
+        <span class="lin-dot"></span>
+        <div class="lin-main">
+          <div class="lin-top"><b>#${ind.id}</b><span class="lin-km">${km(ind.length)}</span>${deltaHtml}<span class="lin-gen">pokolenie ${ind.born}</span></div>
+          <div class="lin-how">${describeOp(ind.op)}</div>
+          ${parents}
+        </div>
+      </li>`;
+  });
+  const more = chain.length > shown.length ? `<li class="lin-more"><button class="btn small ghost">Pokaż ${chain.length - shown.length} starszych przodków</button></li>` : "";
+  el.innerHTML = rows.join("") + more;
 
-    this.root.selectAll("*").remove();
-    this.root
-      .selectAll("path.link")
-      .data(hierarchy.links())
-      .join("path")
-      .attr("class", (d) => "link" + (d.source.depth === 0 ? " hot" : ""))
-      .attr("d", d3.linkHorizontal().x((d) => d.y).y((d) => d.x));
-
-    this.root
-      .selectAll("text.edge-label")
-      .data(hierarchy.links().filter((d) => d.target.data.role))
-      .join("text")
-      .attr("class", "edge-label")
-      .attr("x", (d) => (d.source.y + d.target.y) / 2)
-      .attr("y", (d) => (d.source.x + d.target.x) / 2 - 4)
-      .attr("text-anchor", "middle")
-      .text((d) => d.target.data.role);
-
-    const nodes = this.root
-      .selectAll("g.node")
-      .data(hierarchy.descendants())
-      .join("g")
-      .attr("class", (d) => `node k-${kind(d.data.ind.op)}` + (d.depth === 0 ? " root" : "") + (d.data.id === this.selected ? " selected" : ""))
-      .attr("transform", (d) => `translate(${d.y},${d.x})`)
-      .style("animation-delay", (d) => `${d.depth * 70}ms`)
-      .on("mouseenter", (_, d) => this.onHover(d.data.id))
-      .on("mouseleave", () => this.onHover(null))
-      .on("click", (_, d) => this.onSelect(d.data.id));
-
-    nodes.append("circle").attr("r", (d) => (d.depth === 0 ? 9 : 7));
-
-    nodes.append("text").attr("y", -12).attr("text-anchor", "middle").text((d) => `#${d.data.id}`);
-    nodes
-      .append("text")
-      .attr("class", "sub")
-      .attr("y", 21)
-      .attr("text-anchor", "middle")
-      .text((d) => `${km(d.data.ind.length, 0)} · g${d.data.ind.born}`);
-
-    // dopasuj widok do drzewa
-    const box = this.root.node().getBBox();
-    const { width, height } = this.svg.node().getBoundingClientRect();
-    // dopasuj, ale nie zmniejszaj poniżej czytelności — resztę można przesunąć myszą
-    const scale = Math.max(0.7, Math.min(1.25, 0.92 * Math.min(width / (box.width || 1), height / (box.height || 1))));
-    const tx = scale * box.width < width ? width / 2 - scale * (box.x + box.width / 2) : 44 - scale * box.x;
-    const ty = height / 2 - scale * (box.y + box.height / 2);
-    this.svg.call(this.zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
-  }
-
-  select(id) {
-    this.selected = id;
-    this.root.selectAll("g.node").classed("selected", (d) => d.data.id === id);
-  }
+  el.querySelectorAll(".lin-row").forEach((li) => {
+    li.onclick = () => onFocus(li.dataset.id);
+    li.onmouseenter = () => onHover(li.dataset.id);
+    li.onmouseleave = () => onHover(null);
+  });
+  el.querySelectorAll(".id-chip").forEach((b) => {
+    b.onclick = (e) => (e.stopPropagation(), onFocus(b.dataset.id));
+    b.onmouseenter = (e) => (e.stopPropagation(), onHover(b.dataset.id));
+  });
+  el.querySelector(".lin-more button")?.addEventListener("click", () => {
+    el._expanded = true;
+    renderLineage(el, individuals, rootId, focusId, { onFocus, onHover });
+  });
 }
 
 // Karta osobnika: chromosomy rodziców i dziecka z zaznaczonym odcinkiem krzyżowania i mutacji.
@@ -125,17 +106,22 @@ export function renderIndividualCard(el, ind, individuals, sites, start) {
     if (d.mutation.reversed) range(i, j, "mut", childMarks);
     else Object.assign(childMarks, { [i]: "mut", [j]: "mut" });
   }
-  rows.push(["dziecko", ind, chips(ind.genes, childMarks)]);
+  rows.push(["wynik", ind, chips(ind.genes, childMarks)]);
+
+  const legend = d.crossover || d.mutation
+    ? `<div class="gene-legend">${d.crossover ? '<span><i class="gene seg">ABC</i>odcinek od rodzica A</span>' : ""}${d.mutation ? '<span><i class="gene mut">ABC</i>zmienione mutacją</span>' : ""}</div>`
+    : "";
 
   el.innerHTML = `
-    <div class="ind-head"><b>#${ind.id} · ${km(ind.length)}</b><span class="op">pokolenie ${ind.born} · ${esc(ind.op)}</span></div>
+    <div class="ind-head"><b>#${ind.id} · ${km(ind.length)}</b><span class="op">pokolenie ${ind.born} · ${describeOp(ind.op)}</span></div>
     <div class="chromo">
       ${rows
         .map(
           ([label, who, html]) =>
-            `<span class="who" ${who ? `data-id="${who.id}"` : ""}>${label}${who && who !== ind ? ` #${who.id}` : ""}</span><span class="genes">${html}</span>`,
+            `<span class="who" ${who && who !== ind ? `data-id="${who.id}"` : ""}>${label}${who && who !== ind ? ` #${who.id}` : ""}</span><span class="genes">${html}</span>`,
         )
         .join("")}
     </div>
+    ${legend}
     <p class="story">${esc(ind.story ?? "")}</p>`;
 }

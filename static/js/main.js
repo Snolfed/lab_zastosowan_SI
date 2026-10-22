@@ -5,7 +5,7 @@ import { FitnessChart } from "./chart.js";
 import { hydrateIcons, icon } from "./icons.js";
 import { RouteMap } from "./map.js";
 import { cycleTheme, onThemeChange, themeMode } from "./theme.js";
-import { GenealogyTree, renderIndividualCard } from "./tree.js";
+import { renderIndividualCard, renderLineage } from "./tree.js";
 import { $, api, esc, hhmm, km, num, toast } from "./util.js";
 import { VerifyPanel } from "./verify-panel.js";
 
@@ -19,7 +19,8 @@ const app = {
   run: null,
   gen: 0,
   timer: null,
-  selectedId: null, // null = śledź najlepszego osobnika pokolenia
+  selectedId: null, // początek osi przodków; null = najlepszy osobnik pokolenia
+  focusId: null, // osobnik pokazany w karcie szczegółów; null = początek osi
   treeKey: null,
   shownThoughts: 0,
   lastBest: null,
@@ -80,10 +81,6 @@ function uiPadding() {
 
 const map = new RouteMap($("#map"), { getPadding: uiPadding });
 const chart = new FitnessChart($("#chart"), { onScrub: (g) => (pause(), showGen(g)) });
-const tree = new GenealogyTree($("#tree"), {
-  onHover: (id) => preview(id ? app.run.individuals[id].genes : null),
-  onSelect: (id) => selectIndividual(id),
-});
 const aiPanel = new AIPanel($("#tab-ai"), { onDataChanged: () => loadState(true) });
 const verifyPanel = new VerifyPanel($("#tab-verify"), { onPreview: (genes) => preview(genes), getRequest: request });
 
@@ -92,7 +89,6 @@ const metricSeg = segmented($("#metric"), (b) => {
   app.metric = b.dataset.metric;
   runGA();
 });
-const depthSeg = segmented($("#tree-depth"), () => renderTree());
 const speedSeg = segmented($("#speed"), () => app.timer && play());
 
 // ---------- animowane liczby ----------
@@ -180,6 +176,7 @@ async function runGA() {
     btn.querySelector("span").textContent = "Uruchom ewolucję";
   }
   app.selectedId = null;
+  app.focusId = null;
   app.treeKey = null;
   app.shownThoughts = 0;
   app.lastBest = null;
@@ -306,28 +303,39 @@ function renderTree() {
   const { run } = app;
   if (!run) return;
   const rootId = app.selectedId ?? String(run.generations[app.gen].best_id);
-  const depth = Number(depthSeg.querySelector(".on").dataset.depth);
-  const key = `${rootId}|${depth}`;
-  const visible = !$("#tab-tree").hidden && !document.body.classList.contains("sheet-hidden");
-  if (key !== app.treeKey && visible) {
-    tree.render(run.individuals, rootId, depth);
-    tree.select(rootId);
-    app.treeKey = key;
-  }
+  const focusId = app.focusId ?? rootId;
   $("#tree-root-label").textContent = `#${rootId}` + (app.selectedId ? " · wybrany" : " · najlepszy");
-  renderIndividualCard($("#ind-card"), run.individuals[rootId], run.individuals, app.state.sites, run.start);
-  $("#ind-card").querySelectorAll(".who[data-id]").forEach((el) => (el.onclick = () => selectIndividual(el.dataset.id)));
+  const key = `${rootId}|${focusId}`;
+  if (key === app.treeKey) return;
+  const list = $("#lineage");
+  if (!app.treeKey?.startsWith(`${rootId}|`)) list._expanded = false;
+  app.treeKey = key;
+  renderLineage(list, run.individuals, rootId, focusId, {
+    onFocus: focusIndividual,
+    onHover: (id) => preview(id ? run.individuals[id].genes : null),
+  });
+  renderIndividualCard($("#ind-card"), run.individuals[focusId], run.individuals, app.state.sites, run.start);
+  $("#ind-card").querySelectorAll(".who[data-id]").forEach((el) => (el.onclick = () => focusIndividual(el.dataset.id)));
 }
 
+// początek osi przodków (np. po kliknięciu rekordu w toku myśli)
 function selectIndividual(id) {
   app.selectedId = id;
+  app.focusId = null;
   switchTab("tree");
+  preview(app.run.individuals[id].genes);
+}
+
+// szczegóły jednego osobnika z osi
+function focusIndividual(id) {
+  app.focusId = id;
   renderTree();
   preview(app.run.individuals[id].genes);
 }
 
 function preview(genes) {
-  if (!genes && app.selectedId) genes = app.run.individuals[app.selectedId].genes;
+  const pinned = app.focusId ?? app.selectedId;
+  if (!genes && pinned) genes = app.run.individuals[pinned].genes;
   map.drawPreview(app.run?.start, genes);
 }
 
@@ -405,11 +413,7 @@ $("#sheet-hide").onclick = () => {
 };
 $("#sheet-show").onclick = () => {
   document.body.classList.remove("sheet-hidden");
-  setTimeout(() => {
-    map.fitRoute(1.1);
-    app.treeKey = null;
-    renderTree();
-  }, 250);
+  setTimeout(() => map.fitRoute(1.1), 250);
 };
 $("#thoughts-hide").onclick = () => $("#thoughts-card").classList.toggle("collapsed");
 $("#show-gen-lines").onchange = (e) => $("#thoughts").classList.toggle("hide-gen", !e.target.checked);
@@ -435,6 +439,7 @@ $("#tp-prev").onclick = () => step(app.gen - 1);
 $("#tp-next").onclick = () => step(app.gen + 1);
 $("#tree-follow").onclick = () => {
   app.selectedId = null;
+  app.focusId = null;
   map.drawPreview(null, null);
   renderTree();
 };
@@ -460,8 +465,6 @@ window.addEventListener("resize", () => {
     placeSegments();
     map.invalidate();
     chart.draw();
-    app.treeKey = null;
-    renderTree();
   }, 150);
 });
 document.fonts?.ready.then(placeSegments);

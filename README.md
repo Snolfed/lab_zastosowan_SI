@@ -53,7 +53,7 @@ Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne dane poch
 
 Mapa zajmuje cały ekran, a sterowanie leży na półprzezroczystych, rozmytych panelach (styl Apple Maps):
 
-- **lewy panel**: KPI (pokolenie, najlepsza trasa, ranga, odkryte trasy) oraz zakładki *Trasa* (lista przystanków z odległościami i czasami odcinków), *Rodowód*, *Dane AI* i *Dowód*,
+- **lewy panel**: KPI (pokolenie, najlepsza trasa, ranga, odkryte trasy) oraz zakładki *Trasa* (lista przystanków z odległościami i czasami odcinków), *Rodowód* (oś przodków: od wybranego osobnika w dół przez lepszego z rodziców, z opisem operatorów i zmianą długości trasy), *Dane AI* i *Dowód*,
 - **prawy panel**: tok myśli algorytmu na żywo,
 - **dok na dole**: odtwarzanie pokoleń i wykres zbieżności (kliknięcie w wykres przenosi do pokolenia),
 - **motyw jasny / ciemny**: domyślnie według ustawień systemu, przycisk w prawym górnym rogu przełącza tryb automatyczny → jasny → ciemny (mapa zmienia kolory płynnie razem z panelami),

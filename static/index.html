@@ -107,21 +107,10 @@
       <section class="pane" id="tab-tree" hidden>
         <div class="tree-toolbar">
           <span>Rodowód <b id="tree-root-label">—</b></span>
-          <div class="segmented small" id="tree-depth">
-            <span class="seg-thumb"></span>
-            <button data-depth="2">2</button>
-            <button data-depth="3" class="on">3</button>
-            <button data-depth="4">4</button>
-          </div>
-          <button class="btn small" id="tree-follow" title="Wróć do najlepszego osobnika">Najlepszy</button>
+          <button class="btn small" id="tree-follow" title="Wróć do najlepszego osobnika pokolenia">Najlepszy</button>
         </div>
-        <div class="tree-legend">
-          <span><i class="dot init"></i>losowy</span>
-          <span><i class="dot cx"></i>krzyżowanie</span>
-          <span><i class="dot mut"></i>mutacja</span>
-          <span><i class="dot both"></i>oba</span>
-        </div>
-        <svg id="tree"></svg>
+        <p class="hint">Od osobnika w dół, zawsze przez lepszego z rodziców. Kliknij wiersz, aby zobaczyć szczegóły.</p>
+        <ol class="lineage" id="lineage"></ol>
         <div class="ind-card" id="ind-card"></div>
       </section>
 

@@ -394,38 +394,52 @@ select option { background: var(--glass-strong); color: var(--text); }
 .leg b { color: var(--text); font-weight: 650; }
 .leg:hover b { color: var(--accent); }
 
-/* ---------- rodowód ---------- */
-#tab-tree { display: grid; gap: 8px; }
-.tree-toolbar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+/* ---------- rodowód: oś przodków ---------- */
+#tab-tree { display: grid; gap: 6px; }
+.tree-toolbar { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .tree-toolbar > span { flex: 1; }
 .tree-toolbar b { color: var(--accent); font-weight: 650; }
-.tree-legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--text-2); flex-wrap: wrap; }
-.tree-legend span { display: flex; align-items: center; gap: 5px; }
-.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.dot.init { background: var(--text-3); }
-.dot.cx { background: var(--accent); }
-.dot.mut { background: var(--pink); }
-.dot.both { background: var(--accent); box-shadow: 0 0 0 2px var(--pink); }
-#tree {
-  width: 100%; height: 320px; border-radius: var(--radius-sm); cursor: grab;
-  background: var(--card); border: 1px solid var(--card-border);
+#tab-tree .hint { margin: 0 0 4px; }
+
+.lineage { list-style: none; margin: 0 0 8px; padding: 0; }
+.lin-row {
+  position: relative; display: grid; grid-template-columns: 22px 1fr; gap: 8px;
+  padding: 8px 10px 8px 4px; margin: 0 -4px; border-radius: 12px; cursor: pointer;
+  transition: background-color .2s;
+  animation: stagger-in .45s var(--spring-soft) both; animation-delay: calc(var(--i, 0) * 40ms);
 }
-#tree:active { cursor: grabbing; }
-#tree .link { fill: none; stroke: var(--sep); stroke-width: 1.6; }
-#tree .link.hot { stroke: var(--accent); stroke-opacity: .5; }
-#tree .node circle { stroke-width: 2.6; cursor: pointer; fill: var(--glass-strong); transition: r .25s var(--spring); }
-#tree .node.k-init circle { stroke: var(--text-3); }
-#tree .node.k-cx circle { stroke: var(--accent); }
-#tree .node.k-mut circle { stroke: var(--pink); }
-#tree .node.k-both circle { stroke: var(--pink); fill: var(--accent); }
-#tree .node.root circle { filter: drop-shadow(0 0 6px var(--accent)); }
-#tree .node:hover circle { r: 10; }
-#tree .node.selected circle { stroke: var(--orange) !important; stroke-width: 3.2; }
-#tree .node text { font: 600 11px var(--font); fill: var(--text); pointer-events: none; }
-#tree .node text.sub { fill: var(--text-2); font-weight: 500; font-size: 10px; }
-#tree .edge-label { font: 600 9.5px var(--font); fill: var(--text-3); }
-#tree .node { animation: node-in .5s var(--spring) both; }
-@keyframes node-in { from { opacity: 0; } }
+.lin-row:hover { background: var(--fill); }
+.lin-row.focus { background: var(--accent-soft); }
+.lin-row::before {
+  content: ""; position: absolute; left: 14px; top: 24px; bottom: -10px; width: 2px;
+  background: var(--sep); border-radius: 2px;
+}
+.lin-row:last-child::before, .lin-row:has(+ .lin-more)::before { bottom: 50%; opacity: .0; }
+.lin-dot {
+  position: relative; z-index: 1; width: 10px; height: 10px; margin: 5px auto 0; border-radius: 50%;
+  background: var(--glass-strong); box-shadow: 0 0 0 2px var(--text-3);
+}
+.lin-row.root .lin-dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.lin-row.init .lin-dot { background: var(--text-3); box-shadow: none; }
+.lin-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lin-top b { font-weight: 700; }
+.lin-km { font-weight: 600; }
+.delta { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
+.delta.good { color: var(--green); }
+.lin-gen { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
+.lin-how { font-size: 12.5px; color: var(--text-2); }
+.lin-parents { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+.id-chip {
+  border: 0; cursor: pointer; padding: 1px 7px; border-radius: 6px;
+  background: var(--fill); color: var(--text-2); font: 600 11.5px var(--font);
+  transition: background-color .2s, color .2s;
+}
+.id-chip:hover { background: var(--fill-2); color: var(--text); }
+.id-chip.on-path { color: var(--text); }
+.lin-more { text-align: center; padding-top: 2px; }
+.gene-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-2); margin-top: 2px; }
+.gene-legend span { display: flex; gap: 5px; align-items: center; }
+.gene-legend .gene { font-style: normal; font-size: 9px; padding: 0 4px; }
 
 .ind-card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 11px 12px; font-size: 12.5px; }
 .ind-card:empty { display: none; }
