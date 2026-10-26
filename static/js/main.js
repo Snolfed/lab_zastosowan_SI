@@ -393,6 +393,7 @@ $("#theme-btn").onclick = () => {
 };
 onThemeChange(() => {
   chart.draw();
+  map.refreshTheme();
   if (!$("#tab-verify").hidden && app.run) verifyPanel.render(app.run, app.state);
 });
 updateThemeButton();

@@ -185,7 +185,6 @@ path.route-casing { stroke: var(--route-casing); }
 path.route-main { stroke: var(--route); }
 path.route-flow { stroke: #fff; stroke-dasharray: 2 14; animation: flow 1.2s linear infinite; opacity: 0; transition: opacity .6s; }
 path.route-flow.on { opacity: .75; }
-path.ghost-route { stroke: var(--ghost); }
 path.preview-route { stroke: var(--orange); }
 path.fading { opacity: 0 !important; transition: opacity .45s var(--ease); }
 @keyframes flow { to { stroke-dashoffset: -32; } }

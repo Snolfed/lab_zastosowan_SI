@@ -19,6 +19,9 @@ EARTH_RADIUS_KM = 6371.0088  # średni promień Ziemi wg IUGG
 OSRM_URL = "https://router.project-osrm.org"
 USER_AGENT = "UnescoEvoRoute/1.0 (projekt studencki, Laboratorium zastosowan SI)"
 CACHE_PATH = Path(__file__).resolve().parent.parent / "data" / "osrm_cache.json"
+# ≈ 5 m — mniej niż szerokość jezdni, więc niewidoczne nawet przy dużym zbliżeniu,
+# a przeglądarka rysuje ~5× mniej punktów
+DETAIL_TOLERANCE = 0.00005
 
 Point = tuple[float, float]  # (lat, lon)
 
@@ -81,16 +84,27 @@ def simplify(points: list[list[float]], tolerance: float) -> list[list[float]]:
     return [p for p, k in zip(points, keep) if k]
 
 
+_drawable: dict[str, dict] = {}
+
+
 def osrm_data(points: list[Point]) -> dict:
     """Macierz odległości drogowych [km], czasów [min] i geometrie odcinków.
 
     Macierz jest kierunkowa (A→B może różnić się od B→A przez ulice
     jednokierunkowe). Geometria jest pobierana raz dla każdej pary i<j —
     służy tylko do rysowania, długości zawsze pochodzą z macierzy:
-    pełna (geometry_full) dla najlepszej trasy i uproszczona (geometry)
+    szczegółowa (geometry_full) dla najlepszej trasy i uproszczona (geometry)
     dla tras całej populacji.
     """
     sig = _signature(points)
+    if sig not in _drawable:
+        raw = _fetch(points, sig)
+        _drawable[sig] = raw | {"geometry_full": {k: simplify(v, DETAIL_TOLERANCE) for k, v in raw["geometry_full"].items()}}
+    return _drawable[sig]
+
+
+def _fetch(points: list[Point], sig: str) -> dict:
+    """Dane z cache albo z serwera OSRM (w cache zostaje pełna geometria)."""
     cache = _load_cache()
     cached = cache.get(sig)
     if cached and "geometry_full" in cached:

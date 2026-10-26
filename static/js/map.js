@@ -37,6 +37,12 @@ function greatCircle(a, b, steps = 32) {
   return pts;
 }
 
+// Canvas nie widzi zmiennych CSS — kolor duchów czytamy z motywu (tylko przy jego zmianie,
+// bo getComputedStyle wymusza przeliczenie stylów całej strony)
+function readGhostColor() {
+  return getComputedStyle(document.documentElement).getPropertyValue("--ghost").trim();
+}
+
 // „Rysowanie” ścieżki SVG od początku do końca.
 function drawIn(polyline, duration = DRAW_MS) {
   const path = polyline.getElement?.();
@@ -48,6 +54,31 @@ function drawIn(polyline, duration = DRAW_MS) {
   return anim;
 }
 
+// Linia trasy populacji. Zamiast rzutować każdy punkt każdej nowej trasy (to był główny koszt
+// pokolenia), skleja odcinki rzutowane raz na zoom przez RouteMap.projectedLeg.
+const GhostLine = L.Polyline.extend({
+  _project() {
+    const zoom = this._map.getZoom();
+    const origin = this._map.getPixelOrigin();
+    const ring = [];
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    this.options.legs.forEach((leg, k) => {
+      const pts = this.options.projectLeg(leg, zoom);
+      for (let i = k ? 1 : 0; i < pts.length; i++) {
+        const x = pts[i].x - origin.x, y = pts[i].y - origin.y;
+        ring.push(new L.Point(x, y));
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    });
+    this._rings = [ring];
+    this._rawPxBounds = L.bounds([minX, minY], [maxX, maxY]);
+    this._updateBounds();
+  },
+});
+
 export class RouteMap {
   constructor(el, { getPadding }) {
     this.getPadding = getPadding;
@@ -56,6 +87,10 @@ export class RouteMap {
     this.tiles = Object.fromEntries(Object.entries(LAYERS).map(([k, v]) => [k, L.tileLayer(v.url, v)]));
     this.layer = "map";
     this.tiles.map.addTo(this.map);
+    // trasy populacji zmieniają się co pokolenie — Canvas zamiast SVG, żeby nie przebudowywać DOM;
+    // osobna warstwa pod trasą (overlayPane ma z-index 400)
+    this.map.createPane("ghosts").style.zIndex = 350;
+    this.ghostRenderer = L.canvas({ pane: "ghosts" });
     this.ghostLayer = L.layerGroup().addTo(this.map);
     this.routeLayer = L.layerGroup().addTo(this.map);
     this.previewLayer = L.layerGroup().addTo(this.map);
@@ -131,6 +166,9 @@ export class RouteMap {
     this.road = state.matrices.road;
     this.matrix = state.matrices[metric] ?? state.matrices.haversine;
     this.legCache = new Map();
+    this.projCache = new Map();
+    this.ghosts = new Map();
+    this.ghostLayer.clearLayers();
     this.bestKey = null;
     this.routeLayer.clearLayers();
     this.pillLayer.clearLayers();
@@ -205,11 +243,11 @@ export class RouteMap {
     const main = L.polyline(full, { ...opts, className: "route-main", weight: 6, opacity: 1 }).addTo(this.routeLayer);
     const flow = L.polyline(full, { ...opts, className: "route-flow", weight: 2.4 }).addTo(this.routeLayer);
 
-    // szerokie, niewidoczne linie do podpowiedzi nad każdym odcinkiem
+    // szerokie, niewidoczne linie do podpowiedzi nad każdym odcinkiem (wystarczy uproszczona geometria)
     lines.forEach(({ from, to, pts }, k) => {
       const d = this.matrix.distance_km[from][to];
       const t = this.metric === "road" ? ` · ${hhmm(this.road.duration_min[from][to])}` : "";
-      L.polyline(pts, { weight: 18, opacity: 0, className: "route-hit" })
+      L.polyline(this.leg(from, to, "simple"), { weight: 18, opacity: 0, className: "route-hit" })
         .bindTooltip(`<b>${k + 1}. ${esc(this.sites[from].city)} → ${esc(this.sites[to].city)}</b><br><span class="sub">${km(d)}${t}</span>`, { className: "tip", sticky: true })
         .on("click", () => this.flyToLeg(from, to))
         .addTo(this.routeLayer);
@@ -241,16 +279,46 @@ export class RouteMap {
     return true;
   }
 
+  // Trasy populacji. Między pokoleniami zmienia się tylko kilka z nich, więc linie są
+  // używane ponownie (zmienia się przezroczystość), a tworzone/usuwane tylko te nowe/zniknięte.
   drawGhosts(start, genesList) {
-    this.ghostLayer.clearLayers();
     const counts = new Map();
-    for (const g of genesList) counts.set(g.join(","), (counts.get(g.join(",")) ?? 0) + 1);
-    const total = genesList.length || 1;
-    for (const [key, count] of counts) {
-      const genes = key.split(",").map(Number);
-      const full = this.routeLines(routeOf(start, genes), "simple").flatMap(({ pts }, k) => (k ? pts.slice(1) : pts));
-      L.polyline(full, { className: "ghost-route", weight: 1.5, opacity: 0.1 + 0.35 * (count / total), interactive: false }).addTo(this.ghostLayer);
+    for (const g of genesList) {
+      const key = `${this.metric}|${start}|${g.join(",")}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
     }
+    const total = genesList.length || 1;
+    for (const [key, line] of this.ghosts) {
+      if (!counts.has(key)) {
+        this.ghostLayer.removeLayer(line);
+        this.ghosts.delete(key);
+      }
+    }
+    for (const [key, count] of counts) {
+      const opacity = 0.1 + 0.35 * (count / total);
+      const line = this.ghosts.get(key);
+      if (line) {
+        if (line.options.opacity !== opacity) line.setStyle({ opacity });
+        continue;
+      }
+      const genes = key.split("|")[2].split(",").map(Number);
+      const lines = this.routeLines(routeOf(start, genes), "simple");
+      const full = lines.flatMap(({ pts }, k) => (k ? pts.slice(1) : pts));
+      const opts = { renderer: this.ghostRenderer, color: (this.ghostColor ??= readGhostColor()), weight: 1.5, opacity, interactive: false };
+      this.ghosts.set(key, new GhostLine(full, { ...opts, legs: lines, projectLeg: (l, zoom) => this.projectedLeg(l, zoom) }).addTo(this.ghostLayer));
+    }
+  }
+
+  // Odcinek w pikselach mapy na danym zoomie — liczony raz, wspólny dla wszystkich tras.
+  projectedLeg({ from, to, pts }, zoom) {
+    const key = `${this.metric}|${zoom}|${from}-${to}`;
+    if (!this.projCache.has(key)) this.projCache.set(key, pts.map((ll) => this.map.project(ll, zoom)));
+    return this.projCache.get(key);
+  }
+
+  refreshTheme() {
+    const color = (this.ghostColor = readGhostColor());
+    for (const line of this.ghosts?.values() ?? []) line.setStyle({ color });
   }
 
   drawPreview(start, genes) {

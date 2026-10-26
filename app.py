@@ -235,6 +235,15 @@ def ai_apply_log(name: str) -> dict:
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
+@app.middleware("http")
+async def revalidate_static(request, call_next):
+    """Przeglądarka pyta o zmiany przy każdym wczytaniu (304, gdy plik ten sam) — bez starych wersji JS po aktualizacji."""
+    response = await call_next(request)
+    if request.url.path.startswith("/static/") or request.url.path == "/":
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(ROOT / "static" / "index.html")
