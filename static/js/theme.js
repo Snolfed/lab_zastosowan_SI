@@ -6,6 +6,8 @@ const media = window.matchMedia("(prefers-color-scheme: dark)");
 const listeners = new Set();
 
 function stored() {
+  const forced = new URLSearchParams(location.search).get("theme"); // ?theme=light|dark — bez zapisywania
+  if (MODES.includes(forced)) return forced;
   try {
     const v = localStorage.getItem(KEY);
     return MODES.includes(v) ? v : "auto";

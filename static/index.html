@@ -9,6 +9,7 @@
     (function () {
       var m = "auto";
       try { m = localStorage.getItem("evo-route-theme") || "auto"; } catch (e) {}
+      m = new URLSearchParams(location.search).get("theme") || m;
       var dark = m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.dataset.theme = dark ? "dark" : "light";
     })();

@@ -136,7 +136,9 @@ MUTATION_FN = {"inversion": inversion_mutation, "swap": swap_mutation}
 
 # --- pętla ewolucyjna ----------------------------------------------------------------
 
-def evolve(dist: list[list[float]], start: int, params: Params, *, record: bool = True) -> dict:
+def evolve(dist: list[list[float]], start: int, params: Params, *, record: bool = True, stop_at: float | None = None) -> dict:
+    """Uruchamia AE. `stop_at` (np. znane optimum) kończy przebieg po pokoleniu, w którym
+    trasa o tej długości się pojawiła — tak liczone są eksperymenty z wieloma ziarnami."""
     params.check()
     n = len(dist)
     if not 0 <= start < n:
@@ -148,11 +150,14 @@ def evolve(dist: list[list[float]], start: int, params: Params, *, record: bool 
     registry: dict[int, Individual] = {}
     counter = 0
     explored: set[tuple[int, ...]] = set()
+    best_len, evals_to_best = math.inf, 0  # ile ocen tras było potrzebnych do znalezienia najlepszej
 
     def make(genes: tuple[int, ...], born: int, op: str, parents: tuple[int, ...] = (), detail: dict | None = None) -> Individual:
-        nonlocal counter
+        nonlocal counter, best_len, evals_to_best
         counter += 1
         ind = Individual(counter, genes, route_length(start, genes, dist), born, op, parents, detail or {})
+        if ind.length < best_len - 1e-9:
+            best_len, evals_to_best = ind.length, counter
         explored.add(genes)
         if record:
             registry[ind.id] = ind
@@ -193,7 +198,7 @@ def evolve(dist: list[list[float]], start: int, params: Params, *, record: bool 
                 "improved": improved,
                 "born": sum(1 for ind in pop if ind.born == gen and gen > 0),
             })
-        if gen == params.generations:
+        if gen == params.generations or (stop_at is not None and best_so_far.length <= stop_at + 1e-6):
             break
 
         ranked = sorted(pop, key=lambda ind: ind.length)
@@ -238,6 +243,7 @@ def evolve(dist: list[list[float]], start: int, params: Params, *, record: bool 
         "best": _public(best_so_far),
         "best_found_at": first_best_gen,
         "evaluations": counter,
+        "evaluations_to_best": evals_to_best,
         "explored": len(explored),
     }
     if record:

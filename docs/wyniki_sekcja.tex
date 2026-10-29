@@ -1,0 +1,323 @@
+% Rozdział 5: Wyniki eksperymentów (dołączany do LZSI_projekt_1.tex)
+% Liczby pochodzą z docs/generated/wyniki.tex, tabele z docs/generated/*.tex, wykresy z docs/data/*.csv.
+
+\subsection{Najkrótsza trasa}
+Przegląd zupełny wszystkich \OptCount{} tras zaczynających się w~Krakowie pokazuje, że najkrótsza trasa drogowa ma \textbf{\km{\OptRoad}} i~zajmuje \OptRoadTime{} jazdy:
+\begin{center}
+\OptRoadRoute.
+\end{center}
+Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~każdym z~\NumConfirmRuns{} kontrolnych uruchomień (tab.~\ref{tab:confirm}). Odcinki trasy zestawia tab.~\ref{tab:trasa}, a~rys.~\ref{fig:optimum} pokazuje ją na mapie aplikacji. Dla porównania: średnia długość wszystkich tras to \km{\MeanRoad}, a~najdłuższa ma \km{\WorstRoad}, czyli optymalna kolejność oszczędza ponad 1100~km względem najgorszej.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Odcinki optymalnej trasy drogowej. Czas przejazdu według OSRM; w~ostatniej kolumnie ta sama para obiektów w~linii prostej.}
+\label{tab:trasa}
+\begin{tabular}{@{}clrrr@{}}
+\toprule
+\# & Odcinek & Droga [km] & Czas & Linia prosta [km] \\
+\midrule
+\tabinput{generated/trasa.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/optimum_road.png}
+\caption{Optymalna trasa drogowa w~aplikacji (pokolenie 100, ziarno 1). Lewy panel: wskaźniki (\km{\OptRoad}, ranga 1 z~120, czyli optimum globalne) i~plan podróży; prawy: ,,tok myśli'' algorytmu; na dole: wykres zbieżności. Adres: \adres{/?seed=1\&gen=last}.}
+\label{fig:optimum}
+\end{figure}
+
+\paragraph{Ranking tras.} Sześć najkrótszych tras zawiera tab.~\ref{tab:top}. Druga w~rankingu to \emph{ta sama} trasa przejechana w~przeciwną stronę --- jest o~3,3~km dłuższa, bo macierz drogowa jest niesymetryczna. Między miejscem 4 a~5 jest wyraźna przerwa (ponad 180~km): w~czterech najkrótszych trasach sąsiadami Krakowa są Wrocław i~Zamość, a~Toruń, Malbork i~Warszawa tworzą środek trasy. Rozkład długości wszystkich 120 tras pokazuje rys.~\ref{fig:hist}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Sześć najkrótszych tras drogowych (przegląd zupełny).}
+\label{tab:top}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clrr@{}}
+\toprule
+\# & Trasa & Długość [km] & Różnica [km] \\
+\midrule
+\tabinput{generated/top.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth, height=5.2cm, ybar interval, xlabel={długość trasy [km]}, ylabel={liczba tras},
+  ymin=0, xmin=1600, xmax=2860, xtick={1600,1800,...,2800}, xticklabel={\pgfmathprintnumber[fixed,1000 sep={}]{\tick}},
+  grid=none, ymajorgrids]
+\addplot+[fill=akcent!35, draw=akcent!80, hist={bins=24, data min=1600, data max=2860}]
+  table[y=length, col sep=comma] {data/lengths_road.csv};
+\end{axis}
+\begin{axis}[width=0.9\textwidth, height=5.2cm, xmin=1600, xmax=2860, ymin=0, ymax=1, axis lines=none, grid=none]
+\draw[zielony!70!black, very thick, dashed] (axis cs:1680.89,0) -- (axis cs:1680.89,0.9) node[above, font=\footnotesize] {optimum};
+\end{axis}
+\end{tikzpicture}
+\caption{Histogram długości wszystkich \OptCount{} tras drogowych ze startem w~Krakowie. Optimum leży na samym skraju rozkładu --- trasa losowa jest średnio o~\km{630} dłuższa.}
+\label{fig:hist}
+\end{figure}
+
+\paragraph{Linia prosta.} Dla odległości po kole wielkim najkrótsza trasa ma \km{\OptHav}: \OptHavRoute{} (rys.~\ref{fig:haversine}). Jest to ten sam cykl co w~wariancie drogowym, tylko przejechany w~odwrotnym kierunku --- przy symetrycznej macierzy oba kierunki mają tę samą długość, więc optymalne są \HavOptimalCount{} trasy. Wariant drogowy wybiera kierunek Kraków~$\to$~Wrocław, bo dzięki niesymetrii dróg jest on o~3,3~km krótszy.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/optimum_haversine.png}
+\caption{Optymalna trasa dla odległości w~linii prostej (\km{\OptHav}), rysowana po łukach kół wielkich. Adres: \adres{/?metric=haversine\&seed=1\&gen=last}.}
+\label{fig:haversine}
+\end{figure}
+
+\paragraph{Wybór startu.} Długość optymalnego cyklu nie zależy od tego, w~którym obiekcie się zaczyna (tab.~\ref{tab:start}) --- zmienia się tylko miejsce ,,przecięcia'' tego samego cyklu. Macierze odległości użyte w~obliczeniach są w~tab.~\ref{tab:macierz}.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{minipage}[t]{0.36\textwidth}
+\centering
+\caption{Długość optymalnej trasy [km] przy różnych obiektach startowych.}
+\label{tab:start}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Start & Droga & Linia prosta \\
+\midrule
+\tabinput{generated/start.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.6\textwidth}
+\centering
+\caption{Odległości drogowe $d_{ij}$ [km] (wiersz: skąd, kolumna: dokąd). Macierz nie jest symetryczna, np. Malbork$\to$Toruń 153,7~km, a~Toruń$\to$Malbork 152,7~km.}
+\label{tab:macierz}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\tabinput{generated/macierz_road.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\subsection{Przebieg ewolucji}
+Rysunek~\ref{fig:gen0} pokazuje stan algorytmu w~pokoleniu 0: 14 losowych, różnych tras (szare linie), z~których najlepsza ma \km{1933,1} i~zajmuje 8.~miejsce w~rankingu. Już w~pokoleniu 2 krzyżowanie OX z~mutacją przez inwersję daje optimum (rys.~\ref{fig:optimum}): ,,tok myśli'' opisuje, z~których rodziców i~jakim operatorem ta trasa powstała, a~zakładka ,,Rodowód'' pokazuje cały łańcuch przodków (rys.~\ref{fig:rodowod}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/gen0_road.png}
+\caption{Pokolenie 0 (ziarno 1): najlepsza z~14 losowych tras ma \km{1933,1} (+252,2~km do optimum); szare linie to trasy pozostałych osobników. Adres: \adres{/?seed=1\&gen=0}.}
+\label{fig:gen0}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/lineage.png}
+\caption{Rodowód optymalnego osobnika: oś przodków (zawsze przez lepszego rodzica) i~karta osobnika z~chromosomami rodziców --- niebieski odcinek pochodzi z~rodzica A, fioletowy zmieniła mutacja. Adres: \adres{/?seed=1\&gen=last\&tab=tree}.}
+\label{fig:rodowod}
+\end{figure}
+
+Uśrednione przebiegi (100 ziaren, rys.~\ref{fig:zbieznosc}) pokazują, że najlepsza trasa populacji spada do optimum w~ciągu kilku pokoleń, a~średnia długość w~populacji pozostaje wysoko --- to efekt eliminacji duplikatów, która utrzymuje różnorodność. Przy parametrach domyślnych średnia długość w~populacji po 30 pokoleniach wciąż wynosi około \km{\DefFinalMean}. Bez mutacji i~bez eliminacji duplikatów (linia pomarańczowa) populacja w~ciągu kilku pokoleń wypełnia się kopiami jednej trasy: średnia zrównuje się z~najlepszą i~poszukiwanie staje. Średnio kończy się to na \km{\NoMutFinal}, a~w~\NoMutMiss{} ze 100 przebiegów optimum nie zostaje znalezione.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\textwidth, height=6.2cm, xlabel={pokolenie}, ylabel={długość [km]}, xmin=0, xmax=30, ymin=1650, ymax=2350,
+  legend pos=north east, legend cell align=left, legend columns=2, y tick label style={/pgf/number format/.cd, fixed, 1000 sep={}}]
+\addplot[akcent, very thick] table[x=gen, y=default_best, col sep=comma] {data/convergence.csv};
+\addlegendentry{domyślne --- najlepsza}
+\addplot[akcent, dashed] table[x=gen, y=default_mean, col sep=comma] {data/convergence.csv};
+\addlegendentry{domyślne --- średnia}
+\addplot[zielony!70!black, very thick] table[x=gen, y=best_best, col sep=comma] {data/convergence.csv};
+\addlegendentry{najtańsze --- najlepsza}
+\addplot[zielony!70!black, dashed] table[x=gen, y=best_mean, col sep=comma] {data/convergence.csv};
+\addlegendentry{najtańsze --- średnia}
+\addplot[pomarancz, very thick] table[x=gen, y=no_mutation_best, col sep=comma] {data/convergence.csv};
+\addlegendentry{bez mutacji --- najlepsza}
+\addplot[pomarancz, dashed] table[x=gen, y=no_mutation_mean, col sep=comma] {data/convergence.csv};
+\addlegendentry{bez mutacji --- średnia}
+\addplot[gray, densely dotted, thick, domain=0:30] {1680.89};
+\addlegendentry{optimum}
+\end{axis}
+\end{tikzpicture}
+\caption{Zbieżność, średnio ze 100 ziaren: najlepsza znaleziona dotąd trasa (linia ciągła) i~średnia długość w~populacji (przerywana). ,,Domyślne'' --- parametry aplikacji ($N=14$); ,,najtańsze'' --- najlepsza konfiguracja z~siatki ($N=\BestPop$, $k=\BestT$, $e=\BestE$); ,,bez mutacji'' --- $p_m=0$ i~bez eliminacji duplikatów. Na osi poziomej są pokolenia, a~nie oceny: przy $N=4$ pokolenie kosztuje czterokrotnie mniej ocen niż przy $N=14$.}
+\label{fig:zbieznosc}
+\end{figure}
+
+\subsection{Metodyka badania parametrów}
+Na tak małej przestrzeni (120 tras) prawie każde rozsądne ustawienie w~końcu znajduje optimum, więc o~jakości parametrów świadczy \emph{koszt} jego znalezienia. Dla każdej konfiguracji algorytm uruchomiono wielokrotnie, z~kolejnymi ziarnami generatora, i~mierzono:
+\begin{itemize}
+  \item \textbf{skuteczność} --- odsetek przebiegów, które znalazły optimum w~limicie 100 pokoleń;
+  \item \textbf{koszt} --- liczbę ocen funkcji celu (nowo utworzonych tras) do pojawienia się optimum: średnią, medianę i~90.~percentyl; to uczciwa miara niezależna od wielkości populacji (pokolenie z~$N=50$ kosztuje 12,5 razy więcej niż z~$N=4$);
+  \item \textbf{P($\le$30)}, \textbf{P($\le$60)} --- szansę na optimum przy budżecie 30 lub 60 ocen, czyli ¼ lub ½ przestrzeni rozwiązań.
+\end{itemize}
+\paragraph{Punkt odniesienia.} Przeszukiwanie losowe, które ocenia trasy w~losowej kolejności bez powtórzeń, potrzebuje średnio $\frac{120+1}{2}=60{,}5$ oceny; zmierzono \RandNoMean{} (5000 prób), P($\le$30)~=~\RandNoPThirty. Losowanie z~powtórzeniami potrzebuje średnio 120 ocen (zmierzono \RandRepMean). Algorytm ewolucyjny ma sens tylko wtedy, gdy jest wyraźnie tańszy od losowania.
+
+\subsection{Wpływ pojedynczych parametrów}
+Najpierw zmieniano jeden parametr naraz, pozostawiając pozostałe domyślne ($N=14$, $p_c=0{,}85$, $p_m=0{,}35$, $k=3$, $e=1$, OX, inwersja, eliminacja duplikatów); każde ustawienie uruchomiono \NumSweepRuns{} razy. \textbf{Wszystkie} ustawienia z~tego przeglądu znalazły optimum w~100\,\% przebiegów, różnią się więc tylko kosztem (rys.~\ref{fig:sweeps}, tab.~\ref{tab:sweep}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 2, horizontal sep=1.25cm, vertical sep=1.7cm},
+  width=0.335\textwidth, height=4.6cm, ymin=0, ymax=120, ylabel={śr. liczba ocen}, title style={font=\small\bfseries}]
+\nextgroupplot[title={populacja $N$}, xmode=log, log basis x=2, xtick={4,8,16,32}, xticklabels={4,8,16,32}]
+  \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_population.csv};
+  \addplot[gray, dashed, domain=3.5:55] {60.41};
+\nextgroupplot[title={p-stwo krzyżowania $p_c$}, ylabel={}]
+  \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_crossover_rate.csv};
+  \addplot[gray, dashed, domain=0:1] {60.41};
+\nextgroupplot[title={p-stwo mutacji $p_m$}, ylabel={}]
+  \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_mutation_rate.csv};
+  \addplot[gray, dashed, domain=0:1] {60.41};
+\nextgroupplot[title={rozmiar turnieju $k$}]
+  \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_tournament.csv};
+  \addplot[gray, dashed, domain=1:7] {60.41};
+\nextgroupplot[title={elita $e$}, ylabel={}]
+  \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_elite.csv};
+  \addplot[gray, dashed, domain=0:4] {60.41};
+\nextgroupplot[title={P(optimum po $\le$30 ocenach)}, ylabel={}, ymax=0.7, xmode=log, log basis x=2, xtick={4,8,16,32}, xticklabels={4,8,16,32},
+  yticklabel={\pgfmathparse{100*\tick}\pgfmathprintnumber{\pgfmathresult}\,\%}, xlabel={populacja $N$}]
+  \addplot[zielony!70!black, very thick, mark=*] table[x=value, y=p_le_30, col sep=comma] {data/sweep_population.csv};
+  \addplot[gray, dashed, domain=3.5:55] {0.252};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Średni koszt znalezienia optimum przy zmianie jednego parametru (\NumSweepRuns{} uruchomień na punkt). Linia przerywana --- przeszukiwanie losowe (\RandNoMean{} oceny; na ostatnim wykresie P($\le$30)~=~\RandNoPThirty). Im niżej, tym lepiej (z~wyjątkiem ostatniego wykresu).}
+\label{fig:sweeps}
+\end{figure}
+
+\newcommand{\sweephead}{Ustawienie & Skuteczność & Śr. & Med. & P90 & Pokolenie & P($\le$30) & P($\le$60) \\}
+\newcommand{\sweepnote}{\par\footnotesize Śr./Med./P90 --- średnia, mediana i~90.~percentyl liczby ocen do optimum; Pokolenie --- średni numer pokolenia, w~którym pojawiło się optimum. Pogrubiono wartość domyślną.}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Wpływ pojedynczych parametrów (\NumSweepRuns{} uruchomień na wiersz; pozostałe parametry domyślne).}
+\label{tab:sweep}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\sweephead
+\midrule
+\multicolumn{8}{@{}l}{\emph{wielkość populacji $N$}} \\
+\tabinput{generated/sweep_population.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{rozmiar turnieju $k$}} \\
+\tabinput{generated/sweep_tournament.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{elita $e$}} \\
+\tabinput{generated/sweep_elite.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{p-stwo krzyżowania $p_c$}} \\
+\tabinput{generated/sweep_crossover_rate.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{p-stwo mutacji $p_m$}} \\
+\tabinput{generated/sweep_mutation_rate.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{operatory krzyżowania i~mutacji}} \\
+\tabinput{generated/sweep_operators.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{eliminacja duplikatów}} \\
+\tabinput{generated/sweep_unique.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{metryka odległości}} \\
+\tabinput{generated/sweep_metric.tex}
+\bottomrule
+\end{tabular}
+\sweepnote
+\end{table}
+
+\paragraph{Wnioski z~przeglądu.}
+\begin{itemize}
+  \item \textbf{Populacja.} Im mniejsza, tym taniej: $N=4$ potrzebuje średnio \swE{population}{4} ocen, a~$N=50$ aż \swE{population}{50} --- więcej niż przeszukiwanie losowe. Duża populacja początkowa to w~praktyce losowanie tras: przy $N=50$ optimum zwykle pojawia się już w~pokoleniu 0 lub 1 (średnio w~pokoleniu \swG{population}{50}), ale kosztem 50 ocen na pokolenie.
+  \item \textbf{Selekcja.} Silniejsza presja selekcyjna wyraźnie pomaga. Turniej $k=1$ (wybór rodziców na ślepo) kosztuje \swE{tournament}{1} ocen, czyli prawie dwa razy więcej niż losowanie, bo algorytm nie korzysta z~informacji o~jakości tras; przy $k=7$ koszt spada do \swE{tournament}{7}. Podobnie działa elitaryzm: bez elity \swE{elite}{0}, z~$e=4$ --- \swE{elite}{4}.
+  \item \textbf{Krzyżowanie} na tym problemie raczej przeszkadza: $p_c=0$ daje \swE{crossover_rate}{0.0}, a~$p_c=1$ --- \swE{crossover_rate}{1.0} oceny. Chromosom ma tylko 5 genów, więc potomek OX/PMX często jest kopią któregoś rodzica albo trasą ,,przypadkową''; lepiej sprawdza się lokalna zmiana dobrej trasy.
+  \item \textbf{Mutacja.} P-stwo mutacji ma mały wpływ (\swE{mutation_rate}{0.1}--\swE{mutation_rate}{1.0}), bo eliminacja duplikatów i~tak wymusza mutację każdej kopii. Ważny jest natomiast \emph{rodzaj} mutacji: inwersja (ruch 2-opt) jest wyraźnie lepsza od zamiany --- OX z~inwersją \swE{operators}{OX+inversion}, OX z~zamianą \swE{operators}{OX+swap} oceny. PMX jest nieznacznie tańszy od OX (\swE{operators}{PMX+inversion}).
+  \item \textbf{Eliminacja duplikatów} obniża koszt z~\swE{unique}{0} do \swE{unique}{1} ocen.
+  \item \textbf{Metryka.} Wariant w~linii prostej jest łatwiejszy (\swE{metric}{haversine} ocen), bo optymalne są dwie trasy (oba kierunki cyklu).
+\end{itemize}
+
+\subsection{Przeszukanie siatki parametrów}
+Ponieważ parametry działają łącznie, przeszukano też pełną siatkę \NumGridConfigs{} kombinacji:
+\begin{itemize}
+  \item $N\in\{4,6,8,10,14,20\}$, $k\in\{2,3,4\}$ (tylko $k\le N$), $e\in\{1,2\}$,
+  \item $p_c\in\{0{,}5;\ 0{,}7;\ 0{,}85;\ 1\}$, $p_m\in\{0{,}2;\ 0{,}35;\ 0{,}5;\ 0{,}75\}$,
+  \item krzyżowanie OX lub PMX, mutacja przez inwersję lub zamianę, zawsze z~eliminacją duplikatów;
+\end{itemize}
+każdą kombinację uruchomiono \NumGridRuns{} razy (łącznie ponad 460~tys. przebiegów). Optimum we wszystkich przebiegach znalazło \NumGridPerfect{} konfiguracji. Spośród \NumGridFailing{} pozostałych aż \NumGridFailingSwap{} używa mutacji przez zamianę, a~\NumGridFailingSmall{} ma populację $N\le6$. Najsłabsza (\WorstGridDesc) znajduje optimum tylko w~\WorstGridSuccess{} przebiegów. Przy małej populacji i~silnej selekcji algorytm przeszukuje lokalnie i~utyka w~trasie, której nie da się poprawić pojedynczą zamianą dwóch obiektów, choć da się ją poprawić inwersją. Przykład takiego przebiegu pokazuje rys.~\ref{fig:bad}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/bad_params.png}
+\caption{Złe parametry: $N=4$, 15 pokoleń, bez krzyżowania, $p_m=0{,}2$, bez eliminacji duplikatów (ziarno 22). Już w~pokoleniu 1 zostały tylko 2 różne trasy; algorytm kończy na trasie \km{2098,1} (ranga 25 z~120, +24,8\,\%), na której jedzie się z~Zamościa przez cały kraj do Wrocławia (591,9~km). Adres: \adres{/?population=4\&generations=15\&crossover\_rate=0\&mutation\_rate=0.2\&unique=0\&seed=22\&gen=last}.}
+\label{fig:bad}
+\end{figure}
+
+\paragraph{Potwierdzenie na nowych ziarnach.} Wybór najlepszej konfiguracji na tych samych 200 ziarnach, na których ją oceniono, zawyżałby jej wynik. Dlatego najlepsze konfiguracje każdego rodzaju uruchomiono ponownie \NumConfirmRuns{} razy na nowych ziarnach (tab.~\ref{tab:confirm}). Rozkład kosztu porównuje rys.~\ref{fig:ecdf}.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Najlepsze konfiguracje z~siatki, sprawdzone na \NumConfirmRuns{} nowych ziarnach (100\,001--102\,000), na tle konfiguracji domyślnej i~przeszukiwania losowego.}
+\label{tab:confirm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrllrrrrrr@{}}
+\toprule
+Konfiguracja & $N$ & $p_c$ & $p_m$ & $k$ & $e$ & krzyż. & mutacja & Skut. & Śr. & Med. & P90 & P($\le$30) & P($\le$60) \\
+\midrule
+\tabinput{generated/confirm.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth, height=6cm, xlabel={liczba ocen funkcji celu}, ylabel={P(optimum znalezione)}, xmin=0, xmax=150, ymin=0, ymax=1.02,
+  legend pos=south east, legend cell align=left, yticklabel={\pgfmathparse{100*\tick}\pgfmathprintnumber{\pgfmathresult}\,\%}]
+\addplot[zielony!70!black, very thick] table[x=k, y=best, col sep=comma] {data/ecdf.csv};
+\addlegendentry{najtańsza ($N=\BestPop$, $k=\BestT$, $e=\BestE$)}
+\addplot[fiolet, very thick, dashed] table[x=k, y=best_ga, col sep=comma] {data/ecdf.csv};
+\addlegendentry{najtańsza z~$k<N$ ($N=\GaPop$, $k=\GaT$, \GaCx)}
+\addplot[akcent, very thick] table[x=k, y=default, col sep=comma] {data/ecdf.csv};
+\addlegendentry{domyślna ($N=14$, $k=3$, OX)}
+\addplot[gray, very thick, densely dotted] table[x=k, y=random, col sep=comma] {data/ecdf.csv};
+\addlegendentry{przeszukiwanie losowe}
+\draw[gray!60, dashed] (axis cs:30,0) -- (axis cs:30,1.02);
+\draw[gray!60, dashed] (axis cs:60,0) -- (axis cs:60,1.02);
+\end{axis}
+\end{tikzpicture}
+\caption{Dystrybuanta kosztu: odsetek przebiegów (z~\NumConfirmRuns), które znalazły optimum po co najwyżej danej liczbie ocen. Krzywa bardziej w~lewo i~w~górę oznacza tańsze poszukiwanie. Przeszukiwanie losowe bez powtórzeń rośnie liniowo aż do 120.}
+\label{fig:ecdf}
+\end{figure}
+
+\paragraph{Interpretacja najlepszej konfiguracji.} Najtańsza konfiguracja ma turniej równy całej populacji ($k=N=\BestPop$). Turniej zawsze wybiera wtedy najlepszego osobnika, więc obaj ,,rodzice'' są tym samym osobnikiem, a~krzyżowanie daje jego kopię. Kopia jest zawsze mutowana: losowo, a~jeśli nie, to wymusza to eliminacja duplikatów. W~efekcie każdy potomek to inwersja odcinka najlepszej trasy, a~dwa najlepsze osobniki są zachowywane ($e=2$). Algorytm działa więc jak \emph{stochastyczne przeszukiwanie lokalne} z~ruchami 2-opt. Dlatego OX i~PMX oraz różne $p_m$ dają tu identyczne wyniki (w~tab.~\ref{tab:confirm} widać tylko jedną z~tych równoważnych wersji). Na przestrzeni 120 tras, w~której z~każdej trasy jedną inwersją można dojść do 10 innych, takie przeszukiwanie jest najtańsze. Najtańszy ,,prawdziwy'' algorytm genetyczny, w~którym krzyżowanie łączy dwóch różnych rodziców ($k<N$), jest niewiele droższy: $N=\GaPop$, $k=\GaT$, $e=\GaE$, \GaCx, inwersja, średnio \GaEvals{} oceny.
+
+\subsection{Przy jakich parametrach trasa jest najlepsza}
+\begin{enumerate}
+  \item \textbf{Najlepsza trasa jest jedna i~nie zależy od parametrów:} to optimum globalne \km{\OptRoad} (\OptRoadTime), potwierdzone przeglądem zupełnym. Znajdują je wszystkie ustawienia z~przeglądu pojedynczych parametrów i~\NumGridPerfect{} z~\NumGridConfigs{} konfiguracji siatki w~100\,\% przebiegów. Parametry decydują o~tym, \emph{jak szybko i~jak pewnie} algorytm do niej dochodzi.
+  \item \textbf{Najmniejszym kosztem} optimum znajduje konfiguracja $N=\BestPop$, $p_c=\BestPc$, $p_m=\BestPm$, $k=\BestT$, $e=\BestE$, \BestCx{} + \BestMut{} z~eliminacją duplikatów (rys.~\ref{fig:best}). Potrzebuje średnio \BestEvals{} ocen (mediana \BestMedian, 90\,\% przebiegów w~$\le$\BestPNinety{} ocenach), czyli o~\BestVsRandom{} mniej niż przeszukiwanie losowe. W~\BestPThirty{} przebiegów optimum pojawia się po co najwyżej 30 ocenach, a~w~\BestPSixty{} --- po co najwyżej 60. Skuteczność wynosi \BestSuccess.
+  \item \textbf{Najlepszy algorytm genetyczny z~krzyżowaniem dwóch różnych rodziców:} $N=\GaPop$, $p_c=\GaPc$, $p_m=\GaPm$, $k=\GaT$, $e=\GaE$, \GaCx{} + \GaMut{} --- średnio \GaEvals{} oceny (o~\GaVsRandom{} mniej niż losowanie), skuteczność 100\,\%.
+  \item \textbf{Parametry domyślne aplikacji} ($N=14$, $p_c=0{,}85$, $p_m=0{,}35$, $k=3$, $e=1$, OX, inwersja) również zawsze znajdują optimum, ale potrzebują średnio \DefEvals{} ocen (o~\DefVsRandom{} mniej niż losowanie). Celowo są ustawione z~myślą o~wizualizacji: większa populacja daje na mapie czytelny ,,rój'' tras i~ciekawszy rodowód.
+  \item \textbf{Czego unikać:} mutacji przez zamianę przy małej populacji (algorytm utyka w~optimum lokalnym), turnieju $k=1$ (brak presji selekcyjnej, koszt prawie dwukrotnie większy niż losowania), pracy bez elity i~bez eliminacji duplikatów oraz dużych populacji, które zamieniają algorytm w~losowanie.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/best_params.png}
+\caption{Najtańsza konfiguracja ($N=4$, $p_c=1$, $p_m=0{,}2$, $k=4$, $e=2$, OX + inwersja, ziarno 1): optimum \km{\OptRoad}. Na mapie widać tylko kilka tras populacji, a~wykres zbieżności pokazuje szybki spadek najlepszej długości przy bardzo małym koszcie pokolenia. Adres: \adres{/?population=4\&crossover\_rate=1\&mutation\_rate=0.2\&tournament=4\&elite=2\&seed=1\&gen=last}.}
+\label{fig:best}
+\end{figure}
+
+\subsection{Dowód optymalności i dane AI w aplikacji}
+Zakładka ,,Dowód'' (rys.~\ref{fig:dowod}) zestawia wynik AE z~przeglądem zupełnym: rangę znalezionej trasy, histogram długości wszystkich 120 tras, dziesięć najkrótszych tras (najechanie myszą rysuje trasę na mapie) i~test wielu uruchomień. Zakładka ,,Dane AI'' (rys.~\ref{fig:ai}) pokazuje źródło danych, wynik weryfikacji każdego obiektu, historię rozmów z~modelem i~pozwala pobrać dane ponownie z~wybranego modelu Gemini.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/verify.png}
+\caption{Zakładka ,,Dowód'': trasa znaleziona przez AE ma rangę 1 z~120 --- jest optimum globalnym. Adres: \adres{/?seed=1\&gen=last\&tab=verify}.}
+\label{fig:dowod}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{img/ai_data.png}
+\caption{Zakładka ,,Dane AI'': dane pochodzą z~rozmowy z~Gemini~3.8~Flash i~zostały zweryfikowane (6/6) w~Wikidata i~OpenStreetMap. Adres: \adres{/?seed=1\&gen=last\&tab=ai}.}
+\label{fig:ai}
+\end{figure}

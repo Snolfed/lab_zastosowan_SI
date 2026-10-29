@@ -29,6 +29,15 @@ const app = {
 
 hydrateIcons();
 
+// Parametry w adresie, np. ?seed=7&population=6&generations=20&gen=last&tab=tree —
+// każdy przebieg i widok da się odtworzyć (z tego powstają zrzuty w dokumentacji).
+const URL_PARAMS = new URLSearchParams(location.search);
+const FORM_KEYS = ["population", "generations", "crossover_rate", "mutation_rate", "tournament", "elite", "crossover", "mutation", "seed"];
+for (const k of FORM_KEYS) if (URL_PARAMS.has(k)) $(`#params-form [name=${k}]`).value = URL_PARAMS.get(k);
+if (URL_PARAMS.has("unique")) $("#params-form [name=unique]").checked = URL_PARAMS.get("unique") !== "0";
+if (URL_PARAMS.get("metric") === "haversine") app.metric = "haversine";
+let urlGen = URL_PARAMS.get("gen"); // numer pokolenia albo „last”; tylko dla pierwszego przebiegu
+
 // ---------- segmented control z przesuwanym wskaźnikiem ----------
 
 const segments = [];
@@ -136,7 +145,7 @@ async function loadState(rerun = false) {
   pick(metricSeg, $(`#metric [data-metric="${app.metric}"]`));
 
   const startSel = $("#start-select");
-  const previous = startSel.value || "krakow";
+  const previous = startSel.value || URL_PARAMS.get("start") || "krakow";
   startSel.innerHTML = state.sites.map((s) => `<option value="${s.id}">${esc(s.city)}</option>`).join("");
   startSel.value = state.sites.some((s) => s.id === previous) ? previous : state.sites[0].id;
   app.start = state.sites.findIndex((s) => s.id === startSel.value);
@@ -186,8 +195,14 @@ async function runGA() {
   map.drawPreview(null, null);
   chart.setRun(app.run);
   if (!$("#tab-verify").hidden) verifyPanel.render(app.run, app.state);
-  showGen(0);
-  play();
+  if (urlGen != null) {
+    const last = app.run.generations.length - 1;
+    showGen(urlGen === "last" ? last : Math.max(0, Math.min(last, Number(urlGen) || 0)));
+    urlGen = null;
+  } else {
+    showGen(0);
+    play();
+  }
 }
 
 // ---------- jedno pokolenie ----------
@@ -470,4 +485,4 @@ window.addEventListener("resize", () => {
 });
 document.fonts?.ready.then(placeSegments);
 
-loadState();
+loadState().then(() => URL_PARAMS.has("tab") && switchTab(URL_PARAMS.get("tab")));

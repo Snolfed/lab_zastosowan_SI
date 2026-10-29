@@ -129,6 +129,17 @@ class TestEvolution(unittest.TestCase):
             hits += evolve(d, 0, Params(seed=seed), record=False)["best"]["length"] <= opt + 1e-9
         self.assertGreaterEqual(hits, 95)
 
+    def test_stop_at_optimum_and_evaluations_to_best(self):
+        d = random_matrix(6, 11)
+        opt = exhaustive(d, 0)["optimum"]["length"]
+        full = evolve(d, 0, Params(seed=3))
+        short = evolve(d, 0, Params(seed=3), stop_at=opt)
+        self.assertAlmostEqual(short["best"]["length"], opt)
+        self.assertEqual(len(short["generations"]) - 1, short["best_found_at"], "przebieg kończy się w pokoleniu z optimum")
+        self.assertEqual(short["evaluations_to_best"], full["evaluations_to_best"], "to samo ziarno — ta sama ścieżka do optimum")
+        self.assertEqual(short["individuals"][str(full["best"]["id"])]["length"], opt)
+        self.assertLessEqual(short["evaluations_to_best"], short["evaluations"])
+
     def test_duplicate_elimination_keeps_population_unique(self):
         run = evolve(random_matrix(6, 9), 0, Params(seed=1, population=20))
         self.assertTrue(all(g["unique"] == 20 for g in run["generations"][1:]))

@@ -62,6 +62,9 @@ Mapa zajmuje cały ekran, a sterowanie leży na półprzezroczystych, rozmytych 
 
 Skróty klawiszowe: spacja (odtwórz/pauza), ← → (pokolenie), Home / End.
 
+Każdy widok da się otworzyć adresem z parametrami, np. `/?seed=7&population=6&generations=20&gen=last&tab=tree&theme=light`
+(parametry algorytmu jak w formularzu, `metric=haversine`, `start=wroclaw`, `gen=` numer lub `last`, `tab=route|tree|ai|verify`, `theme=light|dark`).
+
 ## Wybrane obiekty
 
 | # | Obiekt | Nr UNESCO | Rok |
@@ -109,6 +112,21 @@ Odpowiedzi OSRM są zapisywane w `data/osrm_cache.json`.
 
 Wyniki dla danych z Gemini 3.8 Flash. Optymalność potwierdza przegląd zupełny wszystkich 120 tras; w benchmarku AE trafił w optimum w 300/300 uruchomień dla obu metryk.
 
+## Dokumentacja i eksperymenty
+
+Dokumentacja projektu: [`docs/LZSI_projekt_1.pdf`](docs/LZSI_projekt_1.pdf) (źródło LaTeX w `docs/`; sprawdzone w Tectonic/XeLaTeX, preambuła przygotowana też pod pdfLaTeX, np. na Overleaf).
+Wszystkie liczby, tabele, wykresy i zrzuty ekranu w niej są generowane skryptami:
+
+```bash
+.venv/bin/python scripts/experiments.py      # przeglądy parametrów, siatka 2304 konfiguracji → docs/data/*.csv (~12 min)
+.venv/bin/python scripts/tex_tables.py       # tabele i liczby do LaTeX-a → docs/generated/*.tex
+.venv/bin/python scripts/screenshots.py      # zrzuty ekranu (wymaga działającej aplikacji i Brave/Chromium) → docs/img/
+cd docs && tectonic -X compile LZSI_projekt_1.tex
+```
+
+Najważniejszy wynik: optimum 1680,9 km znajdują wszystkie badane ustawienia pojedynczych parametrów; najtaniej (średnio 22,1 oceny trasy zamiast 60,4 przy losowaniu)
+konfiguracja N=4, p_c=1, p_m=0,2, turniej 4, elita 2, OX + inwersja.
+
 ## Struktura
 
 ```
@@ -125,4 +143,6 @@ data/               sites.json (aktualne dane) + cache
 logs/               pełne zapisy rozmów z AI
 static/             interfejs (Leaflet, D3): mapa, panele, motywy, animacje
 tests/              testy jednostkowe
+scripts/            eksperymenty, tabele do dokumentacji, zrzuty ekranu
+docs/               dokumentacja LaTeX/PDF, wyniki eksperymentów (CSV), zrzuty
 ```

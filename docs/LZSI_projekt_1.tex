@@ -1,0 +1,426 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[OT4]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec} % XeLaTeX / LuaLaTeX / Tectonic
+\fi
+\usepackage[polish]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath,amssymb}
+\usepackage{icomma} % przecinek dziesiętny w trybie matematycznym bez odstępu
+\usepackage{booktabs,tabularx,multirow}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage{caption,subcaption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{algorithm,algpseudocode}
+\usepackage{pgfplots,pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\usepackage{seqsplit}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+
+\pgfplotsset{compat=1.18}
+\pgfplotsset{every axis/.append style={
+  /pgf/number format/use comma, /pgf/number format/1000 sep={\,},
+  tick label style={font=\small}, label style={font=\small}, legend style={font=\small},
+  grid=major, grid style={gray!25}, axis lines=left}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\definecolor{akcent}{HTML}{007AFF}
+\definecolor{zielony}{HTML}{34C759}
+\definecolor{pomarancz}{HTML}{FF9500}
+\definecolor{fiolet}{HTML}{AF52DE}
+\definecolor{czerwony}{HTML}{FF3B30}
+\definecolor{kodtlo}{HTML}{F6F8FA}
+
+\lstdefinestyle{py}{
+  language=Python, basicstyle=\ttfamily\footnotesize, keywordstyle=\color{akcent}\bfseries,
+  commentstyle=\color{gray}\itshape, stringstyle=\color{fiolet}, backgroundcolor=\color{kodtlo},
+  frame=single, rulecolor=\color{gray!30}, breaklines=true, columns=fullflexible, keepspaces=true,
+  numbers=left, numberstyle=\tiny\color{gray}, xleftmargin=1.6em, framexleftmargin=1.4em,
+  showstringspaces=false, upquote=true, escapeinside={(*}{*)},
+}
+\lstset{style=py}
+% komentarze/napisy z polskimi literami są składane przez LaTeX (listings pod XeLaTeX przestawia litery spoza Latin-1)
+\newcommand{\pyc}[1]{{\color{gray}\itshape #1}}
+\newcommand{\pys}[1]{{\color{fiolet}#1}}
+% pdfLaTeX nie zna znaków UTF-8 w listingach — zamiana na polecenia LaTeX-a (XeLaTeX/Tectonic obsługuje je sam)
+\ifPDFTeX
+\lstset{
+  literate={ą}{{\k{a}}}1 {ć}{{\'c}}1 {ę}{{\k{e}}}1 {ł}{{\l{}}}1 {ń}{{\'n}}1 {ó}{{\'o}}1
+           {ś}{{\'s}}1 {ź}{{\'z}}1 {ż}{{\.z}}1 {Ą}{{\k{A}}}1 {Ć}{{\'C}}1 {Ę}{{\k{E}}}1
+           {Ł}{{\L{}}}1 {Ń}{{\'N}}1 {Ó}{{\'O}}1 {Ś}{{\'S}}1 {Ź}{{\'Z}}1 {Ż}{{\.Z}}1
+           {→}{{$\rightarrow$}}1 {—}{{---}}1 {–}{{--}}1 {„}{{,,}}1 {”}{{''}}1 {…}{{...}}1
+           {≤}{{$\le$}}1 {×}{{$\times$}}1 {↔}{{$\leftrightarrow$}}1 {≈}{{$\approx$}}1
+}
+\else
+% XeLaTeX: każda polska litera jako osobny znak o szerokości 1 (inaczej listings przestawia je na początek słowa)
+\lstset{literate={ą}{{ą}}1 {ć}{{ć}}1 {ę}{{ę}}1 {ł}{{ł}}1 {ń}{{ń}}1 {ó}{{ó}}1 {ś}{{ś}}1 {ź}{{ź}}1 {ż}{{ż}}1 {Ą}{{Ą}}1 {Ć}{{Ć}}1 {Ę}{{Ę}}1 {Ł}{{Ł}}1 {Ń}{{Ń}}1 {Ó}{{Ó}}1 {Ś}{{Ś}}1 {Ź}{{Ź}}1 {Ż}{{Ż}}1}
+\fi
+
+\floatname{algorithm}{Algorytm}
+\renewcommand{\listalgorithmname}{Spis algorytmów}
+\algrenewcommand\algorithmicrequire{\textbf{Wejście:}}
+\algrenewcommand\algorithmicensure{\textbf{Wyjście:}}
+\algrenewcommand\algorithmicfor{\textbf{dla}}
+\algrenewcommand\algorithmicdo{\textbf{wykonuj}}
+\algrenewcommand\algorithmicwhile{\textbf{dopóki}}
+\algrenewcommand\algorithmicif{\textbf{jeżeli}}
+\algrenewcommand\algorithmicthen{\textbf{to}}
+\algrenewcommand\algorithmicreturn{\textbf{zwróć}}
+\algrenewcommand\algorithmicend{\textbf{koniec}}
+
+\newcommand{\km}[1]{\mbox{#1~km}}
+% wiersze tabel z plików: prymitywny \input (zwykły \input w tabeli psuje następne \midrule/\bottomrule)
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+% adres widoku aplikacji, łamany w dowolnym miejscu
+\DeclareRobustCommand{\adres}[1]{\texttt{\seqsplit{#1}}}
+\input{generated/wyniki.tex} % liczby z eksperymentów (scripts/tex_tables.py)
+
+\title{Projekt nr 1 z przedmiotu Laboratorium zastosowań sztucznej inteligencji: \\ \textbf{Wykorzystanie algorytmu ewolucyjnego do znalezienia optymalnej trasy objazdowej sześciu wybranych polskich obiektów wpisanych na Listę światowego dziedzictwa UNESCO}}
+\author{Jerzy Czernych (numer albumu: 164584)}
+\date{Rok akademicki 2026/2027}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+Projekt dotyczy znalezienia najkrótszej zamkniętej trasy objazdowej przez sześć polskich obiektów z~Listy światowego dziedzictwa UNESCO. Dane obiektów (nazwy, numery wpisów, lata, współrzędne) pozyskano od konwersacyjnej AI --- modelu Google \emph{Gemini~3.8~Flash} --- i~niezależnie zweryfikowano w~Wikidata oraz OpenStreetMap. Odległości to rzeczywiste odległości drogowe z~serwisu OSRM (oraz, dla porównania, odległości po kole wielkim). Trasę wyznacza algorytm ewolucyjny z~krzyżowaniem OX/PMX i~mutacją przez inwersję/zamianę; jego wynik potwierdza przegląd zupełny wszystkich \OptCount{} tras. Najkrótsza trasa ma \km{\OptRoad} (\OptRoadTime{} jazdy): \OptRoadRoute. Aplikacja internetowa pokazuje na mapie, jak populacja tras ewoluuje pokolenie po pokoleniu, wraz z~rodowodem osobników i~opisem decyzji algorytmu. W~eksperymentach zbadano wpływ każdego parametru algorytmu (\NumSweepRuns{} uruchomień na ustawienie) oraz przeszukano siatkę \NumGridConfigs{} konfiguracji.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================================
+\section{Zadanie projektowe}
+
+\paragraph{Temat.} \emph{Wykorzystując algorytm ewolucyjny znajdź optymalną trasę objazdową sześciu wybranych polskich obiektów wpisanych na listę UNESCO.}
+
+\paragraph{Zakres projektu.}
+\begin{enumerate}
+  \item Dane obiektów (nazwy, numery i~lata wpisu, kryteria, współrzędne) pozyskano od konwersacyjnej AI --- modelu \emph{Gemini~3.8~Flash}, z~którym aplikacja rozmawia przez API. Każda rozmowa (prompt, odpowiedź, podsumowanie rozumowania modelu, zużycie tokenów) jest zapisywana w~katalogu \texttt{logs/}. Dane przed użyciem przechodzą walidację i~weryfikację w~dwóch niezależnych źródłach, a~następnie są zapisywane w~pliku \texttt{data/sites.json}, z~którego aplikacja je wczytuje.
+  \item Trasę wyznacza algorytm ewolucyjny, a~jej optymalność potwierdza przegląd zupełny wszystkich tras.
+  \item Najlepsza trasa jest rysowana na mapie po rzeczywistych drogach. Interfejs pokazuje też przebieg ewolucji: trasy całej populacji, wykres zbieżności, rodowód osobników i~opis kolejnych kroków algorytmu.
+  \item Zbadano, przy jakich parametrach algorytm najszybciej i~najpewniej znajduje najlepszą trasę.
+\end{enumerate}
+
+\paragraph{Wybrane obiekty.} Wybrano sześć obiektów rozrzuconych po całej Polsce --- od Pomorza po Lubelszczyznę i~Dolny Śląsk --- tak, by kolejność odwiedzin nie była oczywista (tab.~\ref{tab:obiekty}).
+
+\begin{table}[H]
+\centering\small
+\caption{Obiekty UNESCO użyte w~projekcie (dane od Gemini~3.8~Flash, zweryfikowane).}
+\label{tab:obiekty}
+\begin{tabularx}{\textwidth}{@{}clXcccc@{}}
+\toprule
+\# & Miasto & Wpis na Listę UNESCO & Nr & Rok & Kryteria & $\varphi,\ \lambda$ [°] \\
+\midrule
+\tabinput{generated/obiekty.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Sformułowanie problemu.} Szukamy zamkniętej trasy, która zaczyna się i~kończy w~Krakowie i~odwiedza każdy z~pozostałych pięciu obiektów dokładnie raz, minimalizując łączną długość przejazdu. Podstawową miarą jest \textbf{odległość drogowa} (samochodem, sieć dróg OpenStreetMap, serwis OSRM); dodatkowo rozwiązano wariant z~odległością \textbf{w~linii prostej} (po kole wielkim). Ponieważ trasa jest zamknięta, wybór obiektu startowego nie zmienia długości optymalnego cyklu (sprawdzono to dla wszystkich sześciu startów, tab.~\ref{tab:start}); Kraków wybrano jako start ze względu na dobre połączenia drogowe.
+
+% =====================================================================================
+\section{Wprowadzenie teoretyczne}
+
+\subsection{Problem komiwojażera}
+Niech $V=\{0,1,\dots,n-1\}$ będzie zbiorem obiektów, a~$d_{ij}\ge 0$ odległością przejazdu z~$i$ do $j$. Problem komiwojażera (TSP, \emph{Travelling Salesman Problem}) polega na znalezieniu permutacji $\pi$ zbioru $V$ minimalizującej długość cyklu
+\begin{equation}
+  L(\pi) = \sum_{k=0}^{n-1} d_{\pi(k)\,\pi(k+1 \bmod n)} .
+  \label{eq:L}
+\end{equation}
+Jeżeli $d_{ij}=d_{ji}$, problem jest \emph{symetryczny}; odległości drogowe zwykle nie są symetryczne (ulice jednokierunkowe, zjazdy i~wjazdy na drogi ekspresowe), więc trasa i~ta sama trasa przejechana w~przeciwną stronę mogą mieć różne długości. W~naszych danych optymalny cykl ma \km{\OptRoad}, a~jego odwrócenie \km{\OptRoadReverse}.
+
+Po ustaleniu obiektu startowego $s$ rozwiązanie wyznacza permutacja pozostałych $n-1$ obiektów, więc przestrzeń rozwiązań liczy $(n-1)!$ tras. Dla $n=6$ jest to zaledwie $5!=120$ tras --- na tyle mało, że wynik algorytmu ewolucyjnego można porównać z~\emph{przeglądem zupełnym} i~udowodnić, że jest optymalny. Liczba tras rośnie jednak wykładniczo (dla $n=16$ jest to już $15!\approx 1{,}3\cdot10^{12}$), a~TSP jest problemem NP-trudnym, dlatego w~praktyce stosuje się heurystyki, takie jak algorytmy ewolucyjne.
+
+\subsection{Algorytm ewolucyjny}
+Algorytm ewolucyjny (genetyczny) naśladuje dobór naturalny: utrzymuje \emph{populację} rozwiązań (osobników), ocenia je \emph{funkcją przystosowania}, a~następnie tworzy kolejne pokolenia przez \emph{selekcję} lepszych osobników, \emph{krzyżowanie} (łączenie cech dwóch rodziców) i~\emph{mutację} (losowe drobne zmiany) \cite{goldberg,michalewicz}. W~projekcie zastosowano następujące elementy:
+
+\begin{description}[style=nextline,leftmargin=1.2em]
+  \item[Reprezentacja (chromosom)] Permutacja pięciu obiektów różnych od startu; trasa to $s \to \text{chromosom} \to s$. Taka reprezentacja z~definicji daje tylko poprawne trasy.
+  \item[Funkcja przystosowania] Długość trasy $L$ ze wzoru~(\ref{eq:L}) liczona z~macierzy odległości \emph{z~zachowaniem kierunku}; im krótsza trasa, tym lepszy osobnik (minimalizacja).
+  \item[Selekcja turniejowa] Z~populacji losuje się bez zwracania $k$ osobników, a~rodzicem zostaje najlepszy z~nich. Parametr $k$ steruje \emph{presją selekcyjną}: $k=1$ to wybór losowy, duże $k$ szybko faworyzuje najlepszych.
+  \item[Krzyżowanie OX (\emph{order crossover})] \cite{davis} Z~rodzica A kopiowany jest losowy odcinek $[i,j]$, a~pozostałe miejsca, zaczynając za odcinkiem, wypełniane są brakującymi genami w~kolejności, w~jakiej występują w~rodzicu B. Zachowuje względną kolejność obiektów.
+  \item[Krzyżowanie PMX (\emph{partially mapped crossover})] \cite{pmx} Odcinek $[i,j]$ pochodzi z~A; geny B z~tego odcinka trafiają na pozycje wyznaczone odwzorowaniem A$\leftrightarrow$B, a~reszta pozycji jest przepisywana z~B. Zachowuje bezwzględne pozycje genów.
+  \item[Mutacja przez inwersję] Odwrócenie kolejności genów na losowym odcinku $[i,j]$. W~TSP odpowiada to ruchowi 2-opt: usuwa dwa odcinki trasy i~łączy ją ,,na krzyż'', co dobrze usuwa przecięcia.
+  \item[Mutacja przez zamianę] Zamiana miejscami dwóch losowych genów.
+  \item[Elitaryzm] $e$ najlepszych osobników przechodzi do następnego pokolenia bez zmian, więc najlepsza znaleziona trasa nigdy nie zostaje utracona.
+  \item[Eliminacja duplikatów] Potomek identyczny z~osobnikiem już obecnym w~nowym pokoleniu jest dodatkowo mutowany. Przy 120 możliwych trasach mała populacja bardzo szybko wypełnia się kopiami jednej trasy (przedwczesna zbieżność) --- ten mechanizm utrzymuje różnorodność.
+\end{description}
+
+\paragraph{Przykład krzyżowania.} Niech $P_1=(1,2,3,4,5,6,7,8,9)$, $P_2=(4,5,2,1,8,7,6,9,3)$, a~odcinek obejmuje pozycje $3..6$ (numerując od zera). OX z~$A=P_1$, $B=P_2$ zachowuje odcinek $(4,5,6,7)$ i~dopisuje resztę w~kolejności z~$P_2$, zaczynając za odcinkiem: $(2,1,8,\mathbf{4,5,6,7},9,3)$. PMX z~$A=P_2$, $B=P_1$ zachowuje odcinek $(1,8,7,6)$ i~rozwiązuje konflikty odwzorowaniem $1\leftrightarrow4$, $8\leftrightarrow5$: $(4,2,3,\mathbf{1,8,7,6},5,9)$. Oba przykłady podręcznikowe są sprawdzane w~testach jednostkowych projektu.
+
+\subsection{Odległości}
+\paragraph{Odległość po kole wielkim.} Dla punktów o~szerokościach $\varphi_1,\varphi_2$ i~długościach $\lambda_1,\lambda_2$ geograficznych odległość na kuli o~promieniu $R=6371{,}0088$~km (średni promień Ziemi wg IUGG) wynosi (wzór haversine)
+\begin{equation}
+  d = 2R\arcsin\sqrt{\sin^2\frac{\varphi_2-\varphi_1}{2}+\cos\varphi_1\cos\varphi_2\sin^2\frac{\lambda_2-\lambda_1}{2}} .
+\end{equation}
+\paragraph{Odległość drogowa.} OSRM (\emph{Open Source Routing Machine}) \cite{osrm} wyznacza najkrótsze w~sensie czasu przejazdu trasy samochodowe w~sieci dróg OpenStreetMap. Zapytanie \texttt{table} zwraca od razu pełną macierz $6\times6$ odległości i~czasów, a~zapytanie \texttt{route} --- geometrię każdego odcinka do narysowania na mapie.
+
+% =====================================================================================
+\section{Wykorzystane metody i narzędzia}
+
+\begin{table}[H]
+\centering\small
+\caption{Narzędzia i~usługi użyte w~projekcie.}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Element & Rozwiązanie \\
+\midrule
+Język, środowisko & Python~3.14, środowisko wirtualne \texttt{.venv} \\
+Serwer aplikacji & FastAPI + uvicorn (REST API: dane, uruchomienie AE, test skuteczności, AI) \\
+Konwersacyjna AI & Google Gemini~3.8~Flash przez REST API \texttt{generateContent}: odpowiedź w~JSON wymuszona schematem (\emph{structured output}), temperatura 0,1, podsumowanie rozumowania modelu (\emph{thinking}) \\
+Weryfikacja danych & Wikidata (SPARQL: numer UNESCO P757, rok wpisu, współrzędne) oraz Nominatim/OpenStreetMap (geokodowanie punktu reprezentatywnego) \\
+Odległości & OSRM (drogi, macierz kierunkowa i~geometria), wzór haversine (linia prosta) \\
+Algorytm ewolucyjny & własna implementacja (\texttt{evo/ga.py}), bez bibliotek zewnętrznych \\
+Interfejs & HTML/CSS/JavaScript (moduły ES), Leaflet~1.9 (mapa), D3~7.9 (wykresy), mapa OpenStreetMap, zdjęcia satelitarne Esri \\
+Testy & \texttt{unittest} --- 21 testów (operatory, funkcja celu, przegląd zupełny, powtarzalność, skuteczność, walidacja danych AI) \\
+Dokumentacja & \LaTeX{} (Tectonic), wykresy \texttt{pgfplots} z~plików CSV, zrzuty ekranu z~przeglądarki Brave w~trybie \emph{headless} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pozyskanie danych od konwersacyjnej AI}
+Schemat przepływu danych pokazuje rys.~\ref{fig:przeplyw}. Aplikacja wysyła do Gemini wiadomość systemową (rola eksperta od UNESCO, wymóg współrzędnych WGS84 z~dokładnością co najmniej 4~miejsc po przecinku) oraz prompt z~listą sześciu wpisów i~opisem wymaganych pól: identyfikator, nazwa polska i~angielska, miasto, punkt reprezentatywny, numer wpisu UNESCO, rok, kryteria, współrzędne i~krótki opis. Odpowiedź musi być zgodna ze schematem JSON przekazanym w~polu \texttt{responseSchema}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm, every node/.style={font=\small},
+  box/.style={draw=akcent!70, fill=akcent!6, rounded corners=3pt, align=center, minimum height=11mm, text width=26mm},
+  chk/.style={box, draw=zielony!70!black, fill=zielony!8},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, gray!70}]
+\node[box] (ai) {Gemini 3.8 Flash\\[-1pt]\footnotesize prompt + schemat};
+\node[chk, right=of ai] (val) {Walidacja\\[-1pt]\footnotesize pola, typy, granice};
+\node[chk, right=of val] (ver) {Weryfikacja\\[-1pt]\footnotesize Wikidata, Nominatim};
+\node[box, right=of ver] (file) {\texttt{sites.json}\\[-1pt]\footnotesize + log rozmowy};
+\node[box, below=9mm of file] (osrm) {OSRM\\[-1pt]\footnotesize macierz $6\times6$};
+\node[box, left=of osrm] (ga) {Algorytm\\ewolucyjny};
+\node[chk, left=of ga] (ex) {Przegląd zupełny\\[-1pt]\footnotesize 120 tras};
+\node[box, left=of ex] (map) {Mapa\\[-1pt]\footnotesize Leaflet};
+\draw[arr] (ai) -- (val); \draw[arr] (val) -- (ver); \draw[arr] (ver) -- (file);
+\draw[arr] (file) -- (osrm); \draw[arr] (osrm) -- (ga); \draw[arr] (ga) -- (ex); \draw[arr] (ex) -- (map);
+\end{tikzpicture}
+\caption{Przepływ danych: od rozmowy z~AI do trasy na mapie. Na zielono --- etapy kontroli poprawności.}
+\label{fig:przeplyw}
+\end{figure}
+
+\paragraph{Walidacja} sprawdza, czy odpowiedź zawiera dokładnie sześć obiektów, czy wszystkie pola mają poprawne typy, czy współrzędne leżą w~granicach Polski i~czy rok wpisu jest nie wcześniejszy niż 1978 (pierwszy rok wpisów na Listę).
+
+\paragraph{Weryfikacja} porównuje dane AI z~dwoma niezależnymi źródłami: (1)~w~Wikidata wyszukiwany jest wpis o~podanym numerze UNESCO i~porównywane są rok wpisu i~położenie (próg OK: 2~km); (2)~Nominatim geokoduje podany punkt reprezentatywny (np. ,,Rynek Główny, Kraków'') i~sprawdza, czy leży pod współrzędnymi podanymi przez AI (próg OK: 1~km). Wynik dla danych użytych w~projekcie zawiera tab.~\ref{tab:weryfikacja}: wszystkie sześć obiektów przeszło obie kontrole. Punkty reprezentatywne leżą w~odległości kilkudziesięciu metrów od miejsc znalezionych w~OpenStreetMap; większe odchylenie względem Wikidata dla Zamościa (ok.~0,6~km) wynika z~tego, że Wikidata podaje środek całego osiedla Stare Miasto, a~nie Rynek Wielki.
+
+\begin{table}[H]
+\centering\small
+\caption{Weryfikacja danych od AI. Odchylenie = odległość punktu podanego przez AI od punktu ze źródła.}
+\label{tab:weryfikacja}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Wikidata} & \multicolumn{2}{c}{Nominatim (OSM)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Obiekt & nr i~rok wpisu & odchylenie & punkt reprezentatywny & odchylenie \\
+\midrule
+\tabinput{generated/weryfikacja.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Rozmowa z~modelem trwała \GeminiSeconds~s i~zużyła \GeminiTokens{} tokenów (w~tym \GeminiThoughtTokens{} na rozumowanie). Pełny zapis --- łącznie z~podsumowaniem rozumowania modelu --- jest w~pliku \texttt{logs/\allowbreak\GeminiLog}, a~w~aplikacji w~zakładce ,,Dane AI'' (rys.~\ref{fig:ai}).
+
+\subsection{Aplikacja i wizualizacja}
+Aplikacja działa w~przeglądarce (\texttt{.venv/bin/python app.py}, adres \texttt{http://127.0.0.1:8000}). Mapa zajmuje cały ekran, a~na niej leżą panele (rys.~\ref{fig:optimum}):
+\begin{itemize}
+  \item \textbf{lewy panel} --- wskaźniki bieżącego pokolenia (numer, najlepsza trasa, jej miejsce w~rankingu wszystkich 120 tras, liczba odkrytych tras), wybór metryki i~startu, parametry algorytmu, plan podróży z~długością i~czasem każdego odcinka, a~w~kolejnych zakładkach: rodowód osobnika, dane AI i~dowód optymalności (przegląd zupełny, histogram długości, test wielu uruchomień);
+  \item \textbf{mapa} --- najlepsza trasa pokolenia rysowana po rzeczywistych drogach z~animacją, cienkie szare linie tras całej populacji (im więcej osobników ma daną trasę, tym linia jest wyraźniejsza), numery kolejności na znacznikach i~długości odcinków;
+  \item \textbf{,,Tok myśli''} --- opis decyzji algorytmu słowami: nowe rekordy, z~jakich rodziców i~jakim operatorem powstał lepszy osobnik, stagnacja, potwierdzenie optimum;
+  \item \textbf{dolny panel} --- odtwarzanie ewolucji pokolenie po pokoleniu i~wykres zbieżności (najlepsza, średnia i~najgorsza długość w~populacji oraz optimum).
+\end{itemize}
+Każdy widok można odtworzyć adresem z~parametrami, np. \adres{/?seed=1\&population=6\&gen=last\&tab=tree}; tak powstały wszystkie zrzuty ekranu w~tej dokumentacji (skrypt \texttt{scripts/\allowbreak screenshots.py}).
+
+% =====================================================================================
+\section{Implementacja skryptu w języku Python}
+
+\subsection{Struktura projektu}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Plik & Zawartość \\
+\midrule
+\texttt{app.py} & serwer FastAPI: endpointy \texttt{/api/state}, \texttt{/api/run}, \texttt{/api/benchmark}, \texttt{/api/ai/*} \\
+\texttt{evo/ga.py} & algorytm ewolucyjny: parametry, operatory, pętla ewolucyjna, zapis rodowodu \\
+\texttt{evo/analysis.py} & przegląd zupełny, ranking trasy, test wielu uruchomień \\
+\texttt{evo/geo.py} & haversine, pobieranie i~buforowanie danych OSRM, upraszczanie geometrii (Douglas--Peucker) \\
+\texttt{evo/narrator.py} & ,,tok myśli'' --- opis przebiegu ewolucji po polsku \\
+\texttt{ai/gemini.py}, \texttt{ai/prompt.py} & klient REST Gemini, prompt, schemat odpowiedzi, walidacja \\
+\texttt{ai/verify.py}, \texttt{ai/store.py} & weryfikacja (Wikidata, Nominatim), zapis danych i~logów rozmów \\
+\texttt{static/} & interfejs (HTML, CSS, moduły JavaScript) \\
+\texttt{tests/test\_core.py} & testy jednostkowe \\
+\texttt{scripts/} & eksperymenty (\texttt{experiments.py}), tabele do dokumentacji, zrzuty ekranu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Algorytm ewolucyjny}
+Parametry algorytmu opisuje niemodyfikowalna klasa danych; wartości domyślne to te, z~którymi startuje aplikacja:
+\begin{lstlisting}
+@dataclass(frozen=True)
+class Params:
+    population: int = 14        # liczba osobników
+    generations: int = 100      (*\pyc{\# liczba pokoleń}*)
+    crossover_rate: float = 0.85
+    mutation_rate: float = 0.35
+    tournament: int = 3         # rozmiar turnieju
+    elite: int = 1              (*\pyc{\# osobniki przechodzące bez zmian}*)
+    crossover: str = "OX"       # OX | PMX
+    mutation: str = "inversion" # inversion | swap
+    unique: bool = True         # eliminacja duplikatów
+    seed: int | None = None     (*\pyc{\# ziarno generatora (powtarzalność)}*)
+\end{lstlisting}
+
+Funkcja przystosowania i~krzyżowanie OX:
+\begin{lstlisting}
+def route_length(start, genes, dist):
+    route = (start, *genes, start)
+    return sum(dist[a][b] for a, b in zip(route, route[1:]))   # macierz kierunkowa
+
+def order_crossover(a, b, rng):
+    (*\pys{\textquotedbl{}\textquotedbl{}\textquotedbl{}OX (Davis): odcinek [i..j] z rodzica A, reszta w kolejności z B, zaczynając za odcinkiem.\textquotedbl{}\textquotedbl{}\textquotedbl{}}*)
+    n = len(a)
+    i, j = sorted(rng.sample(range(n), 2))
+    segment = a[i : j + 1]
+    child = [None] * n
+    child[i : j + 1] = segment
+    order = [b[(j + 1 + k) % n] for k in range(n)]
+    fill = iter(g for g in order if g not in segment)
+    for k in range(n):
+        pos = (j + 1 + k) % n
+        if child[pos] is None:
+            child[pos] = next(fill)
+    return tuple(child), {"cut": [i, j], "segment": list(segment)}
+
+def inversion_mutation(genes, rng):
+    i, j = sorted(rng.sample(range(len(genes)), 2))
+    return genes[:i] + genes[i : j + 1][::-1] + genes[j + 1 :], {"positions": [i, j]}
+\end{lstlisting}
+
+Każdy operator zwraca oprócz potomka opis tego, co zrobił (punkty cięcia, odwrócony odcinek). Dzięki temu każdy osobnik ma pełny zapis pochodzenia --- numery rodziców, uczestników turniejów i~użyte operatory --- z~którego interfejs buduje rodowód (rys.~\ref{fig:rodowod}), a~narrator opisuje przebieg ewolucji.
+
+\begin{algorithm}[H]
+\caption{Pętla ewolucyjna (\texttt{evolve} w~\texttt{evo/ga.py})}
+\begin{algorithmic}[1]
+\Require macierz odległości $d$, start $s$, parametry $N, G, p_c, p_m, k, e$
+\State $P \gets N$ losowych, \emph{różnych} permutacji obiektów $\ne s$
+\For{$g = 1, \dots, G$}
+  \State $P' \gets e$ najlepszych osobników z~$P$ \Comment{elitaryzm}
+  \While{$|P'| < N$}
+    \State $A \gets \text{turniej}_k(P)$,\quad $B \gets \text{turniej}_k(P)$, $B\ne A$
+    \State $C \gets A$; \textbf{z~p-stwem} $p_c$: $C \gets \text{krzyżowanie}(A, B)$ \Comment{OX lub PMX}
+    \If{z~p-stwem $p_m$ \textbf{lub} ($C \in P'$ i~eliminacja duplikatów)}
+      \State $C \gets \text{mutacja}(C)$, do 10 prób, aż $C \notin P'$ \Comment{inwersja lub zamiana}
+    \EndIf
+    \State $P' \gets P' \cup \{C\}$
+  \EndWhile
+  \State $P \gets P'$; zapamiętaj najlepszego, średnią, najgorszego i~liczbę odkrytych tras
+\EndFor
+\Ensure najlepsza znaleziona trasa, numer pokolenia, w~którym ją znaleziono, liczba ocen funkcji celu
+\end{algorithmic}
+\end{algorithm}
+
+Fragment pętli tworzący nowe pokolenie:
+\begin{lstlisting}
+ranked = sorted(pop, key=lambda ind: ind.length)
+nxt = ranked[: params.elite]                     # elitaryzm
+taken = {ind.genes for ind in nxt}
+while len(nxt) < params.population:
+    pa, ta = tournament(pop)
+    pb, tb = tournament(pop)
+    genes, op, parents = pa.genes, [], [pa.id]
+    if rng.random() < params.crossover_rate:
+        genes, cx = CROSSOVER_FN[params.crossover](pa.genes, pb.genes, rng)
+        op.append(params.crossover); parents.append(pb.id)
+    mutate = rng.random() < params.mutation_rate
+    (*\pyc{\# eliminacja duplikatów: kopia trasy już obecnej w nowym pokoleniu musi zostać zmutowana}*)
+    forced = params.unique and not mutate and genes in taken
+    if mutate or forced:
+        before = genes
+        for _ in range(10):
+            genes, mx = MUTATION_FN[params.mutation](before, rng)
+            if not params.unique or genes not in taken:
+                break
+        op.append(params.mutation)
+    (*\pyc{\# bez krzyżowania i mutacji osobnik przechodzi dalej bez zmian (ten sam numer)}*)
+    child = make(genes, gen + 1, "+".join(op), tuple(parents)) if op else pa
+    nxt.append(child)
+    taken.add(child.genes)
+pop = nxt
+\end{lstlisting}
+
+\subsection{Przegląd zupełny}
+Wynik AE jest sprawdzany przez wygenerowanie wszystkich $(n-1)!$ permutacji:
+\begin{lstlisting}
+def exhaustive(dist, start):
+    others = [k for k in range(len(dist)) if k != start]
+    tours = sorted(({"genes": list(p), "length": route_length(start, p, dist)}
+                    for p in itertools.permutations(others)), key=lambda t: t["length"])
+    return {"count": len(tours), "optimum": tours[0], "worst": tours[-1], "top": tours[:10],
+            "lengths": [t["length"] for t in tours]}
+\end{lstlisting}
+
+\subsection{Rozmowa z Gemini}
+Klient korzysta bezpośrednio z~REST API (bez SDK). Odpowiedź w~formacie JSON jest wymuszona schematem, a~modele z~trybem rozumowania zwracają dodatkowo jego podsumowanie, które trafia do logu:
+\begin{lstlisting}
+body = {
+    "systemInstruction": {"parts": [{"text": system}]},
+    "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+    "generationConfig": {
+        "temperature": 0.1,
+        "responseMimeType": "application/json",
+        "responseSchema": schema,
+        "thinkingConfig": {"includeThoughts": True},
+    },
+}
+resp = client.post(f"{API_URL}/models/{model}:generateContent", json=body)
+\end{lstlisting}
+
+\subsection{Skrypt eksperymentów}
+Skrypt \texttt{scripts/experiments.py} uruchamia AE wielokrotnie dla każdej konfiguracji, z~kolejnymi ziarnami generatora (wyniki są w~pełni powtarzalne), równolegle na wszystkich rdzeniach procesora. Przebieg jest przerywany w~pokoleniu, w~którym pojawiło się optimum (znane z~przeglądu zupełnego); funkcja \texttt{evolve} zwraca wtedy liczbę ocen funkcji celu potrzebnych do jego znalezienia:
+\begin{lstlisting}
+def _runs(args):
+    dist, params, seeds, optimum = args
+    out = []
+    for seed in seeds:
+        r = evolve(dist, START, replace(params, seed=seed), record=False, stop_at=optimum)
+        hit = r["best"]["length"] <= optimum + 1e-6
+        out.append((hit, r["evaluations_to_best"] if hit else r["evaluations"], r["best_found_at"]))
+    return out
+\end{lstlisting}
+Wyniki trafiają do plików CSV w~\texttt{docs/\allowbreak data/}, z~których \LaTeX{} rysuje wykresy, a~skrypt \texttt{scripts/\allowbreak tex\_tables.py} generuje tabele i~liczby użyte w~tekście.
+
+% =====================================================================================
+\section{Wyniki eksperymentów}
+\input{wyniki_sekcja.tex}
+
+% =====================================================================================
+\section{Podsumowanie}
+\input{podsumowanie.tex}
+
+\begin{thebibliography}{9}
+\bibitem{goldberg} D.~E. Goldberg, \emph{Genetic Algorithms in Search, Optimization and Machine Learning}, Addison-Wesley, 1989.
+\bibitem{michalewicz} Z.~Michalewicz, \emph{Algorytmy genetyczne + struktury danych = programy ewolucyjne}, WNT, Warszawa 1996.
+\bibitem{davis} L.~Davis, \enquote{Applying adaptive algorithms to epistatic domains}, \emph{Proc. IJCAI}, 1985, s.~162--164.
+\bibitem{pmx} D.~E. Goldberg, R.~Lingle, \enquote{Alleles, loci, and the traveling salesman problem}, \emph{Proc. 1st ICGA}, 1985, s.~154--159.
+\bibitem{osrm} D.~Luxen, C.~Vetter, \enquote{Real-time routing with OpenStreetMap data}, \emph{Proc. 19th ACM SIGSPATIAL}, 2011, s.~513--516.
+\bibitem{unesco} UNESCO World Heritage Centre, \emph{World Heritage List}, \url{https://whc.unesco.org/en/list/}.
+\end{thebibliography}
+
+\end{document}
