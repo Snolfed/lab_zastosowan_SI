@@ -23,7 +23,7 @@ Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~k
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/optimum_road.png}
+\includegraphics[width=\textwidth]{img/optimum_road.jpg}
 \caption{Optymalna trasa drogowa w~aplikacji (pokolenie 100, ziarno 1). Lewy panel: wskaźniki (\km{\OptRoad}, ranga 1 z~120, czyli optimum globalne) i~plan podróży; prawy: ,,tok myśli'' algorytmu; na dole: wykres zbieżności. Adres: \adres{/?seed=1\&gen=last}.}
 \label{fig:optimum}
 \end{figure}
@@ -65,7 +65,7 @@ Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~k
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/optimum_haversine.png}
+\includegraphics[width=\textwidth]{img/optimum_haversine.jpg}
 \caption{Optymalna trasa dla odległości w~linii prostej (\km{\OptHav}), rysowana po łukach kół wielkich. Adres: \adres{/?metric=haversine\&seed=1\&gen=last}.}
 \label{fig:haversine}
 \end{figure}
@@ -104,14 +104,14 @@ Rysunek~\ref{fig:gen0} pokazuje stan algorytmu w~pokoleniu 0: 14 losowych, róż
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/gen0_road.png}
+\includegraphics[width=\textwidth]{img/gen0_road.jpg}
 \caption{Pokolenie 0 (ziarno 1): najlepsza z~14 losowych tras ma \km{1933,1} (+252,2~km do optimum); szare linie to trasy pozostałych osobników. Adres: \adres{/?seed=1\&gen=0}.}
 \label{fig:gen0}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/lineage.png}
+\includegraphics[width=\textwidth]{img/lineage.jpg}
 \caption{Rodowód optymalnego osobnika: oś przodków (zawsze przez lepszego rodzica) i~karta osobnika z~chromosomami rodziców --- niebieski odcinek pochodzi z~rodzica A, fioletowy zmieniła mutacja. Adres: \adres{/?seed=1\&gen=last\&tab=tree}.}
 \label{fig:rodowod}
 \end{figure}
@@ -245,7 +245,7 @@ każdą kombinację uruchomiono \NumGridRuns{} razy (łącznie ponad 460~tys. pr
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/bad_params.png}
+\includegraphics[width=\textwidth]{img/bad_params.jpg}
 \caption{Złe parametry: $N=4$, 15 pokoleń, bez krzyżowania, $p_m=0{,}2$, bez eliminacji duplikatów (ziarno 22). Już w~pokoleniu 1 zostały tylko 2 różne trasy; algorytm kończy na trasie \km{2098,1} (ranga 25 z~120, +24,8\,\%), na której jedzie się z~Zamościa przez cały kraj do Wrocławia (591,9~km). Adres: \adres{/?population=4\&generations=15\&crossover\_rate=0\&mutation\_rate=0.2\&unique=0\&seed=22\&gen=last}.}
 \label{fig:bad}
 \end{figure}
@@ -300,7 +300,7 @@ Konfiguracja & $N$ & $p_c$ & $p_m$ & $k$ & $e$ & krzyż. & mutacja & Skut. & Śr
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/best_params.png}
+\includegraphics[width=\textwidth]{img/best_params.jpg}
 \caption{Najtańsza konfiguracja ($N=4$, $p_c=1$, $p_m=0{,}2$, $k=4$, $e=2$, OX + inwersja, ziarno 1): optimum \km{\OptRoad}. Na mapie widać tylko kilka tras populacji, a~wykres zbieżności pokazuje szybki spadek najlepszej długości przy bardzo małym koszcie pokolenia. Adres: \adres{/?population=4\&crossover\_rate=1\&mutation\_rate=0.2\&tournament=4\&elite=2\&seed=1\&gen=last}.}
 \label{fig:best}
 \end{figure}
@@ -310,14 +310,14 @@ Zakładka ,,Dowód'' (rys.~\ref{fig:dowod}) zestawia wynik AE z~przeglądem zupe
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/verify.png}
+\includegraphics[width=\textwidth]{img/verify.jpg}
 \caption{Zakładka ,,Dowód'': trasa znaleziona przez AE ma rangę 1 z~120 --- jest optimum globalnym. Adres: \adres{/?seed=1\&gen=last\&tab=verify}.}
 \label{fig:dowod}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{img/ai_data.png}
+\includegraphics[width=\textwidth]{img/ai_data.jpg}
 \caption{Zakładka ,,Dane AI'': dane pochodzą z~rozmowy z~Gemini~3.8~Flash i~zostały zweryfikowane (6/6) w~Wikidata i~OpenStreetMap. Adres: \adres{/?seed=1\&gen=last\&tab=ai}.}
 \label{fig:ai}
 \end{figure}

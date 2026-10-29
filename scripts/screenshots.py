@@ -171,9 +171,10 @@ def main() -> None:
                 time.sleep(0.5)
             else:
                 print(f"  uwaga: {name} nie ustabilizował się: {state}")
-            shot = dt.call("Page.captureScreenshot", format="png")
-            (OUT / f"{name}.png").write_bytes(base64.b64decode(shot["data"]))
-            print(f"{name}.png  ←  {url}   ({state['tiles']} kafelków)")
+            # JPEG: kilka razy mniejszy od PNG, a pdfLaTeX (np. Overleaf) wkleja go bez przeliczania
+            shot = dt.call("Page.captureScreenshot", format="jpeg", quality=88)
+            (OUT / f"{name}.jpg").write_bytes(base64.b64decode(shot["data"]))
+            print(f"{name}.jpg  ←  {url}   ({state['tiles']} kafelków)")
     finally:
         proc.terminate()
         proc.wait(timeout=20)
