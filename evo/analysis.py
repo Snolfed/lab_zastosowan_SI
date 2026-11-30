@@ -47,6 +47,7 @@ def benchmark(dist: list[list[float]], start: int, params: Params, runs: int, op
         "mean_gap_pct": statistics.fmean(gaps),
         "max_gap_pct": max(gaps),
         "mean_found_at": statistics.fmean(r["best_found_at"] for r in hits) if hits else None,
+        "mean_evals_to_best": statistics.fmean(r["evaluations_to_best"] for r in hits) if hits else None,
         "mean_explored": statistics.fmean(r["explored"] for r in results),
         "mean_evaluations": statistics.fmean(r["evaluations"] for r in results),
     }

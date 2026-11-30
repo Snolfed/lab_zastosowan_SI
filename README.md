@@ -21,7 +21,7 @@ Dodatkowo:
 - **niezależna weryfikacja danych AI** w Wikidata (numer UNESCO, rok wpisu, położenie) i Nominatim/OpenStreetMap (czy współrzędne wskazują podany obiekt); dane z błędem weryfikacji nie są zapisywane jako aktualne,
 - **genealogia**: rysunki tras kolejnych przodków (co po rodzicach, co nowe) i geny z zaznaczonym odcinkiem krzyżowania i miejscem mutacji w chromosomie,
 - **tok myśli** algorytmu po polsku: nowe rekordy z wyjaśnieniem, jak powstały, stagnacja, zbieżność populacji,
-- **testy jednostkowe** (33), m.in. operatorów OX/PMX na przykładach podręcznikowych oraz zapisu danych z AI.
+- **testy jednostkowe** (37), m.in. operatorów OX/PMX na przykładach podręcznikowych, zapisu danych z AI i fragmentów kodu z pokazu.
 
 ## Uruchomienie
 
@@ -57,9 +57,10 @@ Mapa zajmuje cały ekran, a sterowanie leży na małych wyspach z lekkiego szkł
 - **pasek po prawej** otwiera i zamyka panel z jednym z pięciu widoków:
   - *Trasa*: ranga, odkryte trasy i lista przystanków; długość każdego odcinka listy jest proporcjonalna do kilometrów, a kliknięcie przenosi do niego mapę,
   - *Tok myśli*: opis przebiegu; kliknięcie rekordu pokazuje go w rodowodzie,
-  - *Rodowód*: każdy osobnik to rysunek swojej trasy. Duży rysunek pokazuje odcinki po rodzicach (linia ciągła) i nowe (kropki), a miniatury prowadzą od pierwszego przodka do wyniku, zawsze przez lepszego z rodziców. Pod spodem geny krok po kroku,
+  - *Rodowód*: każdy osobnik to rysunek swojej trasy. Duży rysunek pokazuje odcinki po rodzicach (linia ciągła) i nowe (kropki), a miniatury prowadzą od pierwszego przodka do wyniku, zawsze przez lepszego z rodziców. Drugi pasek pokazuje pozostałych przodków. Pod spodem geny krok po kroku,
   - *Dane AI* i *Dowód*,
 - **odtwarzacz na dole**: pokolenia, wykres zbieżności (kliknięcie przenosi do pokolenia), prędkość, ustawienia przebiegu (odległości, start, parametry algorytmu) i przycisk *Uruchom*. Nad nim widać ostatni komunikat algorytmu,
+- **pokaz** (przycisk *Pokaz* u góry, nie na telefonie): 10 minut w 7 częściach. Kroki na mapie ustawiają parametry i otwierają widoki, a plansze pokazują porównanie parametrów (3 × 200 uruchomień na żywo) i fragmenty kodu czytane z plików. Kroki zmieniają przyciski, klawisze ← → albo pilot. Po zakończeniu wracają poprzednie ustawienia, widok i przebieg,
 - **telefon**: wynik na górze, pasek widoków na dole i wysuwany panel (uchwyt: w górę powiększa, w dół zamyka),
 - **motyw jasny / ciemny**: domyślnie według systemu, przycisk przełącza tryb automatyczny → jasny → ciemny,
 - **dostępność**: pełna obsługa z klawiatury, układ rośnie razem z tekstem, a ruch i przezroczystość słuchają ustawień systemu,
@@ -139,6 +140,7 @@ app.py              serwer FastAPI (API + frontend)
 evo/ga.py           algorytm ewolucyjny z genealogią
 evo/analysis.py     przegląd zupełny i benchmark
 evo/narrator.py     „tok myśli”: opis przebiegu po polsku
+snippets.py         fragmenty kodu na plansze pokazu
 evo/geo.py          haversine + OSRM (z cache)
 evo/jsonio.py       bezpieczny zapis JSON i odczyt cache
 ai/prompt.py        prompt, schemat JSON odpowiedzi, walidacja
