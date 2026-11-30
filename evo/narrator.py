@@ -29,7 +29,7 @@ def plural(n: int, one: str, few: str, many: str) -> str:
 
 
 class Narrator:
-    def __init__(self, run: dict, names: list[str], optimum: float | None, total: int):
+    def __init__(self, run: dict, names: list[str], optimum: float, total: int):
         self.run = run
         self.names = names
         self.optimum = optimum
@@ -109,14 +109,14 @@ class Narrator:
                     f"Różnorodność: {g['unique']}/{p['population']} unikalnych tras, odchylenie {km(g['std'])}."
                 )})
 
-            if self.optimum is not None and not optimum_reported and g["best"] <= self.optimum + 1e-6:
+            if not optimum_reported and g["best"] <= self.optimum + 1e-6:
                 optimum_reported = True
                 out.append({"gen": n, "kind": "optimum", "text": (
                     f"To optimum globalne — przegląd zupełny wszystkich tras potwierdza, że krótszej nie ma "
                     f"({km(self.optimum)}). Odwiedziłem dotąd {plural(g['explored'], 'trasę', 'różne trasy', 'różnych tras')}. "
                     "Kolejne pokolenia mogą już tylko to potwierdzić."
                 )})
-            if not collapse_reported and n > 0 and g["unique"] <= max(2, p["population"] // 5):
+            if not collapse_reported and n > 0 and g["unique"] < p["population"] and g["unique"] <= max(2, p["population"] // 5):
                 collapse_reported = True
                 out.append({"gen": n, "kind": "warn", "text": (
                     f"Populacja zbiegła: liczba unikalnych tras spadła do {g['unique']}. "
@@ -129,10 +129,8 @@ class Narrator:
 
         last = gens[-1]
         final = self.run["best"]
-        verdict = ""
-        if self.optimum is not None:
-            gap = final["length"] - self.optimum
-            verdict = " To optimum globalne." if gap <= 1e-6 else f" Do optimum brakuje {km(gap)} ({pct(100 * gap / self.optimum)})."
+        gap = final["length"] - self.optimum
+        verdict = " To optimum globalne." if gap <= 1e-6 else f" Do optimum brakuje {km(gap)} ({pct(100 * gap / self.optimum)})."
         out.append({"gen": last["gen"], "kind": "summary", "text": (
             f"Koniec po {last['gen']} pokoleniach. Najlepsza trasa (#{final['id']}, znaleziona w pokoleniu "
             f"{self.run['best_found_at']}): {self.route(final['genes'])} = {km(final['length'])}.{verdict} "

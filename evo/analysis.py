@@ -12,6 +12,8 @@ TOLERANCE_KM = 1e-6
 
 def exhaustive(dist: list[list[float]], start: int) -> dict:
     """Wszystkie (n-1)! tras z ustalonym startem, posortowane od najkrótszej."""
+    if start not in range(len(dist)):
+        raise ValueError("Niepoprawny obiekt startowy.")
     others = [k for k in range(len(dist)) if k != start]
     tours = sorted(
         ({"genes": list(p), "length": route_length(start, p, dist)} for p in itertools.permutations(others)),

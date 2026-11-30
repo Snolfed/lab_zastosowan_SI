@@ -11,9 +11,8 @@ export function num(x, digits = 1) {
 }
 
 export function hhmm(minutes) {
-  const h = Math.floor(minutes / 60);
-  const m = Math.round(minutes % 60);
-  return `${h}${NBSP}h${NBSP}${String(m).padStart(2, "0")}${NBSP}min`;
+  const total = Math.round(minutes); // najpierw zaokrąglenie, inaczej 119,7 min dawało „1 h 60 min”
+  return `${Math.floor(total / 60)}${NBSP}h${NBSP}${String(total % 60).padStart(2, "0")}${NBSP}min`;
 }
 
 export function esc(s) {

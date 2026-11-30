@@ -8,12 +8,13 @@ offline i żeby nie obciążać publicznego serwera demonstracyjnego.
 """
 from __future__ import annotations
 
-import json
 import math
 import time
 from pathlib import Path
 
 import httpx
+
+from .jsonio import read_cache, write_json
 
 EARTH_RADIUS_KM = 6371.0088  # średni promień Ziemi wg IUGG
 OSRM_URL = "https://router.project-osrm.org"
@@ -38,17 +39,6 @@ def haversine_matrix(points: list[Point]) -> list[list[float]]:
 
 def _signature(points: list[Point]) -> str:
     return ";".join(f"{lon:.6f},{lat:.6f}" for lat, lon in points)
-
-
-def _load_cache() -> dict:
-    if CACHE_PATH.exists():
-        return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
-    return {}
-
-
-def _save_cache(cache: dict) -> None:
-    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
 
 
 def _get(client: httpx.Client, url: str, params: dict) -> dict:
@@ -105,24 +95,19 @@ def osrm_data(points: list[Point]) -> dict:
 
 def _fetch(points: list[Point], sig: str) -> dict:
     """Dane z cache albo z serwera OSRM (w cache zostaje pełna geometria)."""
-    cache = _load_cache()
-    cached = cache.get(sig)
-    if cached and "geometry_full" in cached:
-        return cached
+    cache = read_cache(CACHE_PATH)
+    if sig in cache:
+        return cache[sig]
 
     n = len(points)
     with httpx.Client(timeout=30, headers={"User-Agent": USER_AGENT}) as client:
-        if cached:  # macierz już jest, brakuje tylko pełnej geometrii
-            result = cached
-        else:
-            table = _get(client, f"{OSRM_URL}/table/v1/driving/{sig}", {"annotations": "distance,duration"})
-            result = {
-                "distance_km": [[d / 1000 for d in row] for row in table["distances"]],
-                "duration_min": [[t / 60 for t in row] for row in table["durations"]],
-                # jak daleko (m) OSRM musiał przesunąć punkt, żeby trafić na drogę
-                "snap_m": [round(s["distance"], 1) for s in table["sources"]],
-                "snapped_to": [s.get("name", "") for s in table["sources"]],
-            }
+        table = _get(client, f"{OSRM_URL}/table/v1/driving/{sig}", {"annotations": "distance,duration"})
+        result = {
+            "distance_km": [[d / 1000 for d in row] for row in table["distances"]],
+            "duration_min": [[t / 60 for t in row] for row in table["durations"]],
+            # jak daleko (m) OSRM musiał przesunąć punkt, żeby trafić na drogę
+            "snap_m": [round(s["distance"], 1) for s in table["sources"]],
+        }
         full: dict[str, list[list[float]]] = {}
         for i in range(n):
             for j in range(i + 1, n):
@@ -136,5 +121,5 @@ def _fetch(points: list[Point], sig: str) -> dict:
     result["geometry"] = {k: simplify(v, 0.002) for k, v in full.items()}
     result["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     cache[sig] = result
-    _save_cache(cache)
+    write_json(CACHE_PATH, cache)
     return result

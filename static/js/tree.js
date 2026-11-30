@@ -6,7 +6,7 @@ import { abbr, esc, km, num } from "./util.js";
 const MAX_ROWS = 14;
 
 // Opis operatorów zwykłymi słowami.
-export function describeOp(op) {
+function describeOp(op) {
   if (op === "init") return "wylosowany na starcie";
   const parts = op.split("+");
   const cx = parts.find((p) => p === "OX" || p === "PMX");

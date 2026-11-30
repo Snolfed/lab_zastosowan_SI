@@ -10,6 +10,7 @@ export class VerifyPanel {
   }
 
   render(run, state) {
+    if (run === this.run && state === this.state) return; // ten sam przebieg: zostaje też wynik benchmarku
     this.run = run;
     this.state = state;
     const names = state.sites.map((s) => s.city);

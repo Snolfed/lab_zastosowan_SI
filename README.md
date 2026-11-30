@@ -11,17 +11,17 @@ Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkr
 | Ocena | Wymaganie | Realizacja |
 |---|---|---|
 | 3.0 | dane z uprzednio utworzonego pliku | `data/sites.json` jest wczytywany przy starcie |
-| 4.0 | dane pozyskane za pomocą konwersacyjnej AI | zakładka **Dane AI**: prompt → Gemini (REST API) → walidacja → zapis; pełny zapis każdej rozmowy w `logs/` |
+| 4.0 | dane pozyskane za pomocą konwersacyjnej AI | zakładka **Dane AI**: prompt → Gemini (REST API) → walidacja → weryfikacja → zapis; pełny zapis każdej rozmowy w `logs/` |
 | 5.0 | + wizualizacja najlepszego rozwiązania na mapie | mapa Leaflet z trasą po realnych drogach (OSRM), animacja pokolenie po pokoleniu, motyw jasny i ciemny |
 
 Dodatkowo:
 
 - **przegląd zupełny** wszystkich 5! = 120 tras jako dowód, że wynik AE jest optimum globalnym,
 - **benchmark**: wiele uruchomień z różnymi ziarnami i skuteczność trafienia w optimum,
-- **niezależna weryfikacja danych AI** w Wikidata (numer UNESCO, rok wpisu, położenie) i Nominatim/OpenStreetMap (czy współrzędne wskazują podany obiekt),
+- **niezależna weryfikacja danych AI** w Wikidata (numer UNESCO, rok wpisu, położenie) i Nominatim/OpenStreetMap (czy współrzędne wskazują podany obiekt); dane z błędem weryfikacji nie są zapisywane jako aktualne,
 - **genealogia**: drzewo przodków z zaznaczonym odcinkiem krzyżowania i miejscem mutacji w chromosomie,
 - **tok myśli** algorytmu po polsku: nowe rekordy z wyjaśnieniem, jak powstały, stagnacja, zbieżność populacji,
-- **testy jednostkowe** (20), m.in. operatorów OX/PMX na przykładach podręcznikowych.
+- **testy jednostkowe** (33), m.in. operatorów OX/PMX na przykładach podręcznikowych oraz zapisu danych z AI.
 
 ## Uruchomienie
 
@@ -90,7 +90,7 @@ Obiekty są rozrzucone po całej Polsce, więc kolejność odwiedzin naprawdę m
 | Mutacja | inwersja odcinka lub zamiana dwóch genów; p = 0,35 |
 | Elitaryzm | najlepszy osobnik przechodzi bez zmian |
 | Eliminacja duplikatów | potomek identyczny z osobnikiem już obecnym w nowym pokoleniu jest mutowany |
-| Parametry domyślne | populacja 14, 100 pokoleń |
+| Parametry domyślne | populacja 14, 100 pokoleń (limit: populacja × pokolenia ≤ 20 000) |
 
 **Eliminacja duplikatów** okazała się kluczowa. Bez niej mała populacja w kilka pokoleń zapada się do 2–3 kopii jednej trasy. Na 300 losowych, asymetrycznych macierzach 6×6 skuteczność wzrosła z 58% do 98% (populacja 12), a przy parametrach domyślnych wynosi 99,8% (998/1000). Na danych projektu AE trafia w optimum w 100% uruchomień (1200/1200, obie metryki i różne punkty startu), średnio w 2–4 pokoleniu.
 
@@ -135,6 +135,7 @@ evo/ga.py           algorytm ewolucyjny z genealogią
 evo/analysis.py     przegląd zupełny i benchmark
 evo/narrator.py     „tok myśli”: opis przebiegu po polsku
 evo/geo.py          haversine + OSRM (z cache)
+evo/jsonio.py       bezpieczny zapis JSON i odczyt cache
 ai/prompt.py        prompt, schemat JSON odpowiedzi, walidacja
 ai/gemini.py        klient REST Gemini
 ai/verify.py        weryfikacja w Wikidata i Nominatim

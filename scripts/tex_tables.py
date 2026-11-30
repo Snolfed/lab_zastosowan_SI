@@ -21,7 +21,7 @@ from evo.geo import haversine_matrix, osrm_data  # noqa: E402
 
 DATA = ROOT / "docs" / "data"
 OUT = ROOT / "docs" / "generated"
-START = 4
+START = next(i for i, s in enumerate(load_sites()["sites"]) if s["city"] == "Kraków")  # kolejność obiektów zależy od odpowiedzi AI
 
 PARAM_TEX = {
     "population": "$N$", "crossover_rate": "$p_c$", "mutation_rate": "$p_m$", "tournament": "$k$",
@@ -68,6 +68,8 @@ def main() -> None:
     M = {"road": road["distance_km"], "haversine": haversine_matrix(points)}
     ex = {m: exhaustive(d, START) for m, d in M.items()}
     summary = json.loads((DATA / "summary.json").read_text(encoding="utf-8"))
+    if summary["start"] != START or abs(summary["optimum_by_start"]["haversine"][START] - ex["haversine"]["optimum"]["length"]) > 1e-3:
+        raise SystemExit("docs/data/ policzono dla innych danych. Najpierw uruchom scripts/experiments.py (bez --reuse).")
     log = read_log(dataset["source"]["log"])
     macros: dict[str, str] = {}
 
