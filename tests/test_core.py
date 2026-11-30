@@ -5,9 +5,10 @@ Uruchomienie:  .venv/bin/python -m unittest -v
 import itertools
 import random
 import unittest
+from dataclasses import replace
 
 from ai.prompt import extract_json, validate_sites
-from evo.analysis import exhaustive, rank_of
+from evo.analysis import benchmark, exhaustive, rank_of
 from evo.ga import Params, evolve, inversion_mutation, order_crossover, pmx_crossover, route_length, swap_mutation
 from evo.geo import haversine_km
 from evo.narrator import Narrator, plural
@@ -206,6 +207,20 @@ class TestValidation(unittest.TestCase):
         for message, sites in cases.items():
             _, errors = validate_sites({"sites": sites}, expected=len(sites))
             self.assertTrue(any(message in e for e in errors), message)
+
+
+class TestBenchmark(unittest.TestCase):
+    def test_mean_evals_to_best_counts_only_runs_that_hit_the_optimum(self):
+        d = random_matrix(6, 1)
+        optimum = exhaustive(d, 0)["optimum"]["length"]
+        params = Params(population=4, generations=3, seed=1)
+        runs = [evolve(d, 0, replace(params, seed=s), record=False, stop_at=optimum) for s in range(1, 21)]
+        hits = [r["evaluations_to_best"] for r in runs if r["best"]["length"] <= optimum + 1e-6]
+        result = benchmark(d, 0, params, 20, optimum)
+        self.assertTrue(0 < len(hits) < 20)
+        self.assertEqual(result["success"], len(hits))
+        self.assertAlmostEqual(result["mean_evals_to_best"], sum(hits) / len(hits))
+        self.assertIsNone(benchmark(d, 0, params, 5, optimum - 1)["mean_evals_to_best"])
 
 
 class TestNarrator(unittest.TestCase):

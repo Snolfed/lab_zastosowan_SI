@@ -393,6 +393,49 @@ textarea { width: 100%; min-height: 12rem; font: var(--f-s)/1.5 var(--mono); res
 .caption span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .view-open .caption-row { right: calc(var(--edge) + var(--rail-w) + 1.5rem + var(--panel-w)); }
 
+/* ---------- pokaz: karta kroku i plansze ---------- */
+#show-btn { min-height: 2.25rem; margin-right: -.625rem; padding: 0 .75rem; font-size: var(--f-s); border-radius: var(--r-m); }
+.showing #show-btn, .showing .caption { display: none; }
+.showing .caption-row { z-index: 620; display: flex; }
+.show-card { width: min(40rem, 100%); padding: .75rem .5rem .375rem 1rem; background: var(--solid); pointer-events: auto; animation: fade var(--in) both; }
+.show-info b { font-size: var(--f-l); font-weight: 650; letter-spacing: -.01em; }
+.show-info p { margin: .125rem .5rem .25rem 0; line-height: 1.4; }
+.show-nav { display: flex; align-items: center; gap: .25rem; margin-left: -.5rem; }
+.show-nav .icon-btn:disabled { background: none; opacity: .4; cursor: default; }
+#show-next:disabled { cursor: default; }
+.show-dots { display: flex; }
+.show-dots button { display: grid; place-items: center; width: 1.5rem; height: 2.75rem; padding: 0; border: 0; background: none; }
+.show-dots button::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--text-2); opacity: .4; transition: background-color var(--hover), transform var(--hover); }
+.show-dots .done::before { background: var(--accent); opacity: 1; }
+.show-dots [aria-current]::before { transform: scale(1.5); }
+.show-clock { display: grid; margin-left: auto; padding: 0 .25rem; text-align: right; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.show-clock .late { color: var(--warn); }
+.show-clock small { font-size: var(--f-xs); color: var(--text-2); }
+
+.board { position: fixed; z-index: 610; inset: 0; overflow: auto; padding: 2rem 3rem 7rem; background: var(--opaque); animation: fade 180ms ease-out both; }
+.board > * { max-width: 80rem; margin-inline: auto; }
+.board header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; color: var(--text-2); }
+.board h2 { margin: 0; font-size: var(--f-hero); font-weight: 650; letter-spacing: -.02em; color: var(--text); }
+.board p { margin-block: .25rem 1rem; font-size: var(--f-l); color: var(--text-2); }
+.board > .btn { display: flex; }
+/* pismo tak duże, żeby cały fragment zmieścił się na ekranie */
+.board pre {
+  max-height: none; margin-block: 0; padding: 1rem 0; overflow: auto; border-radius: var(--r-m); background: var(--fill); font-family: var(--mono); line-height: 1.5;
+  font-size: clamp(.75rem, min((100dvh - 17.5rem) / var(--rows) / 1.5, (min(100vw - 6rem, 80rem) - 2.5rem) / var(--cols) / .61), 1.5rem);
+}
+.board pre > * { display: block; width: max-content; min-width: 100%; padding: 0 1.25rem; color: inherit; }
+.board mark { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); font-weight: 600; }
+.show-board .caption-row { right: var(--edge) !important; bottom: var(--foot) !important; }
+.show-board .show-info { position: absolute; clip-path: inset(50%); } /* to samo jest na planszy, zostaje dla czytnika */
+.show-board .show-card { padding-top: .375rem; }
+.table-box { overflow-x: auto; }
+.compare { width: 100%; border-collapse: collapse; font-size: var(--f-l); font-variant-numeric: tabular-nums; }
+.compare th, .compare td { padding: .375rem .75rem; border-top: 1px solid var(--line); text-align: right; font-weight: 400; }
+.compare thead :is(th, td) { border: 0; font-weight: 650; }
+.compare [scope="row"] { padding-left: 0; text-align: left; color: var(--text-2); }
+.compare .results td { font-size: var(--f-xl); font-weight: 650; }
+.compare .results tr:first-child > * { border-top: 2px solid var(--accent); }
+
 /* ---------- odtwarzacz ---------- */
 .player {
   position: fixed; z-index: 500; left: var(--edge); right: calc(var(--edge) + var(--rail-w) + .75rem); bottom: var(--foot); height: var(--player-h);
@@ -503,7 +546,7 @@ ul.err, .setup { margin: .5rem 0 0; padding-left: 1.25rem; font-size: var(--f-s)
 #hist text.h-ae { fill: var(--accent); }
 
 /* ---------- węższe ekrany: najpierw znika to, co jest też gdzie indziej ---------- */
-@media (max-width: 82em) {
+@media (max-width: 85em) {
   .source-chip { display: none; } /* to samo w widoku Dane AI */
 }
 @media (max-width: 70em) {
@@ -511,7 +554,11 @@ ul.err, .setup { margin: .5rem 0 0; padding-left: 1.25rem; font-size: var(--f-s)
 }
 @media (max-width: 62em) {
   .brand h1 { font-size: 0; } /* nazwa zostaje dla czytnika ekranu */
-  .brand { gap: 0; padding: 0 .875rem; }
+  .brand { gap: 0; padding: 0 .125rem; }
+  .brand > .i { display: none; }
+  #show-btn { width: 2.75rem; min-height: 2.75rem; margin: 0; padding: 0; }
+  #show-btn span { position: absolute; clip-path: inset(50%); }
+  .showing .brand { display: none; }
   .result { left: calc(var(--edge) + 3.75rem); transform: none; padding: 0 1rem; gap: .75rem; }
   .player { gap: .75rem; }
   #run-btn { min-width: 0; width: 2.75rem; padding: 0; }
@@ -534,6 +581,10 @@ ul.err, .setup { margin: .5rem 0 0; padding-left: 1.25rem; font-size: var(--f-s)
     --sheet-h: 52dvh;
   }
   .brand { position: absolute; clip-path: inset(50%); }
+  #show-btn { display: none; } /* pokaz jest na większy ekran */
+  .showing.view-open .caption-row { bottom: calc(var(--foot) + var(--sheet-h) + .5rem); }
+  .show-dots, .show-clock small { display: none; }
+  .board { padding: 1rem 1rem 7rem; }
   .result { left: var(--edge); right: var(--edge); justify-content: space-between; }
   .result-km { min-width: 0; text-align: left; }
   .result-side { min-width: 0; }

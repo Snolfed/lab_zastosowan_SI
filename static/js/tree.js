@@ -15,7 +15,7 @@ function describeOp(op) {
   return `mutacja: ${mutName}`;
 }
 
-// Łańcuch przodków: za każdym razem lepszy z rodziców.
+// Łańcuch od osobnika rootId do pierwszego przodka: za każdym razem lepszy z rodziców.
 export function lineage(individuals, rootId) {
   const chain = [];
   let ind = individuals[String(rootId)];
@@ -29,6 +29,14 @@ export function lineage(individuals, rootId) {
 }
 
 const parentsOf = (ind, individuals) => ind.parents.map((p) => individuals[String(p)]).filter(Boolean);
+
+// Przodkowie spoza tego łańcucha, od najstarszych (numery rosną z czasem).
+export function otherAncestors(individuals, rootId) {
+  const all = new Set([individuals[String(rootId)]]);
+  for (const ind of all) parentsOf(ind, individuals).forEach((p) => all.add(p)); // pętla obejmuje też dodanych po drodze
+  for (const ind of lineage(individuals, rootId)) all.delete(ind);
+  return [...all].sort((a, b) => a.id - b.id);
+}
 
 // Odcinki trasy bez kierunku: A–B i B–A to ten sam odcinek na rysunku.
 function edges(ind, start) {
@@ -66,13 +74,12 @@ function shape(ind, individuals, sites, start, big) {
   return `<svg class="shape" viewBox="${-side} ${-PAD} ${w + 2 * side} ${h + 2 * PAD}" ${label}>${lines.join("")}${cities.join("")}</svg>`;
 }
 
-// Pasek miniatur: od pierwszego przodka do osobnika rootId.
-export function renderLineage(el, individuals, sites, start, rootId, focusId, { onFocus, onHover }) {
-  const chain = lineage(individuals, rootId).reverse();
+// Pasek miniatur podanych osobników.
+export function renderStrip(el, shown, individuals, sites, start, focusId, { onFocus, onHover }) {
   const scroll = el.scrollLeft;
   swapHTML(
     el,
-    chain
+    shown
       .map(
         (ind) => `
       <li><button data-id="${ind.id}" aria-pressed="${String(ind.id) === String(focusId)}">

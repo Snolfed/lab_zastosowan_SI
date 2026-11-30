@@ -30,6 +30,7 @@
     <i data-icon="route" data-size="20"></i>
     <h1>Evo-Route</h1>
     <button class="source-chip" id="source-chip" title="Źródło danych, szczegóły w widoku Dane AI">…</button>
+    <button class="btn primary" id="show-btn" title="Uruchom pokaz krok po kroku"><i data-icon="play" data-size="14"></i><span>Pokaz</span></button>
   </header>
 
   <section class="result glass" id="result" aria-label="Najlepsza trasa dotąd">
@@ -83,6 +84,10 @@
           <button class="btn plain" id="tree-follow" title="Wróć do najlepszego dotąd osobnika" hidden>Najlepszy</button>
         </div>
         <ol class="lineage" id="lineage" aria-labelledby="line-title"></ol>
+        <div id="others-box" hidden>
+          <div class="line-head"><h3 id="others-title">Pozostali przodkowie</h3></div>
+          <ol class="lineage" id="others" aria-labelledby="others-title"></ol>
+        </div>
         <details><summary>Geny krok po kroku</summary><div id="ind-genes"></div></details>
       </section>
 
@@ -125,6 +130,16 @@
   <!-- ===== dół: ostatni komunikat algorytmu i odtwarzacz ===== -->
   <div class="caption-row">
     <button class="caption glass" id="caption" title="Otwórz Tok myśli" hidden><span></span></button>
+    <section class="show-card glass" id="show-card" aria-label="Pokaz" hidden>
+      <div class="show-info" aria-live="polite"><b id="show-title"></b><p id="show-text"></p></div>
+      <div class="show-nav">
+        <button class="icon-btn" id="show-prev" aria-label="Poprzedni krok" title="Poprzedni krok (←)"><i data-icon="prev"></i></button>
+        <div class="show-dots" id="show-dots" role="group" aria-label="Części pokazu"></div>
+        <div class="show-clock"><b id="show-time">0:00</b><small id="show-plan"></small></div>
+        <button class="icon-btn" id="show-close" aria-label="Zakończ pokaz" title="Zakończ pokaz"><i data-icon="close"></i></button>
+        <button class="btn primary" id="show-next" title="Następny krok (→)">Dalej<i data-icon="next" data-size="16"></i></button>
+      </div>
+    </section>
   </div>
 
   <footer class="player glass" id="dock">
@@ -151,6 +166,9 @@
       <button class="btn primary" id="run-btn"><i data-icon="refresh" data-size="18"></i><span>Uruchom</span></button>
     </div>
   </footer>
+
+  <!-- ===== plansze pokazu: porównanie parametrów i kod ===== -->
+  <main class="board" id="board" hidden></main>
 
   <div class="toast glass" id="toast" role="status" hidden></div>
 

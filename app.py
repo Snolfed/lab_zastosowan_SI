@@ -24,6 +24,7 @@ from evo.analysis import benchmark, exhaustive, rank_of
 from evo.ga import Params, evolve
 from evo.geo import haversine_matrix, osrm_data
 from evo.narrator import Narrator
+from snippets import load_snippets
 
 ROOT = Path(__file__).resolve().parent
 MAX_BENCHMARK = 3_000_000  # ocen tras w jednym benchmarku (ok. 1,5 min); nie da się go przerwać
@@ -127,6 +128,11 @@ def run_benchmark(req: BenchmarkRequest) -> dict:
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return benchmark(dist, req.start, params, req.runs, optimum) | {"optimum": optimum}
+
+
+@app.get("/api/snippets")
+def snippets() -> list[dict]:
+    return load_snippets()
 
 
 # --- konwersacyjna AI (Gemini) ---------------------------------------------------------------

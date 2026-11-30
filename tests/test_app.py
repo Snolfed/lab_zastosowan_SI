@@ -14,6 +14,7 @@ from starlette.requests import Request
 import app
 from ai import store, verify
 from evo.jsonio import read_cache, write_json
+from snippets import SNIPPETS, load_snippets
 
 SITES = store.load_sites()["sites"]
 OLD = {"source": {"log": "stary.json"}, "sites": SITES, "verification": []}
@@ -42,6 +43,16 @@ class TempData(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         store.save_sites(OLD)
+
+
+class TestSnippets(unittest.TestCase):
+    def test_every_snippet_and_highlight_is_in_the_code(self):
+        snippets = load_snippets()  # brak początku albo końca fragmentu to StopIteration
+        self.assertEqual(len(snippets), len(SNIPPETS))
+        for spec, snippet in zip(SNIPPETS, snippets):
+            lines = [line["text"].lstrip() for line in snippet["code"] if line["mark"]]
+            for mark in spec["mark"]:
+                self.assertEqual(sum(line.startswith(mark) for line in lines), 1, f"{spec['title']}: {mark}")
 
 
 class TestAIFetch(TempData):

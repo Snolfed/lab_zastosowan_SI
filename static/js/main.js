@@ -4,8 +4,9 @@ import { AIPanel, sourceChip } from "./ai-panel.js";
 import { FitnessChart } from "./chart.js";
 import { hydrateIcons, icon } from "./icons.js";
 import { RouteMap } from "./map.js";
+import { Show } from "./show.js";
 import { cycleTheme, onThemeChange, themeMode } from "./theme.js";
-import { renderGenes, renderIndividualCard, renderLineage } from "./tree.js";
+import { lineage, otherAncestors, renderGenes, renderIndividualCard, renderStrip } from "./tree.js";
 import { $, api, esc, hhmm, km, num, REDUCED_MOTION, swapHTML, toast } from "./util.js";
 import { VerifyPanel } from "./verify-panel.js";
 
@@ -37,7 +38,7 @@ const FORM_KEYS = ["population", "generations", "crossover_rate", "mutation_rate
 for (const k of FORM_KEYS) if (URL_PARAMS.has(k)) $(`#params-form [name=${k}]`).value = URL_PARAMS.get(k);
 if (URL_PARAMS.has("unique")) $("#params-form [name=unique]").checked = URL_PARAMS.get("unique") !== "0";
 if (URL_PARAMS.get("metric") === "haversine") app.metric = "haversine";
-let urlGen = URL_PARAMS.get("gen"); // numer pokolenia albo „last”; tylko dla pierwszego przebiegu
+let nextGen = URL_PARAMS.get("gen"); // numer pokolenia albo „last” dla najbliższego przebiegu; null = odtwarzaj od zera
 
 // ---------- moduły ----------
 
@@ -53,7 +54,8 @@ function uiPadding() {
   const captionTop = getComputedStyle(row).display === "none" ? $("#dock").offsetTop : row.offsetTop + row.offsetHeight - 3.75 * rem;
   const top = $("#result").getBoundingClientRect().bottom + g;
   const panel = app.view && $("#panel");
-  const bottomEdge = PHONE.matches && panel ? panel.offsetTop : captionTop;
+  const inShow = document.body.classList.contains("showing"); // karta pokazu jest wyższa niż podpis
+  const bottomEdge = inShow ? row.offsetTop : PHONE.matches && panel ? panel.offsetTop : captionTop;
   const rightEdge = panel ? (PHONE.matches ? window.innerWidth : panel.offsetLeft) : PHONE.matches ? $(".map-tools").offsetLeft : $("#tabs").offsetLeft;
   // + miejsce na podpisy obiektów, które wystają w prawo od pinezek; na telefonie mogą wejść pod przyciski mapy
   const labels = PHONE.matches && !panel ? g : 84;
@@ -131,12 +133,15 @@ function request() {
 
 let lastRunId = 0;
 
+function setBusy(busy) {
+  $("#run-btn").disabled = busy;
+  $("#run-btn span").textContent = busy ? "Liczę…" : "Uruchom";
+}
+
 async function runGA() {
   const runId = ++lastRunId; // starsze uruchomienie może skończyć się później, wtedy jego wynik pomijamy
   pause();
-  const btn = $("#run-btn");
-  btn.disabled = true;
-  btn.querySelector("span").textContent = "Liczę…";
+  setBusy(true);
   let run;
   try {
     run = await api("/api/run", { method: "POST", body: request() });
@@ -144,12 +149,16 @@ async function runGA() {
     if (runId === lastRunId) toast(e.message);
     return;
   } finally {
-    if (runId === lastRunId) {
-      btn.disabled = false;
-      btn.querySelector("span").textContent = "Uruchom";
-    }
+    if (runId === lastRunId) setBusy(false);
   }
   if (runId !== lastRunId) return;
+  const gen = nextGen;
+  nextGen = null;
+  setRun(run, gen);
+}
+
+// Pokazuje przebieg od podanego pokolenia (numer albo „last”), a bez niego odtwarza go od zera.
+function setRun(run, gen) {
   app.run = run;
   app.selectedId = null;
   app.focusId = null;
@@ -161,10 +170,9 @@ async function runGA() {
   map.drawPreview(null, null);
   chart.setRun(app.run);
   if (app.view === "verify") verifyPanel.render(app.run, app.state);
-  if (urlGen != null) {
+  if (gen != null) {
     const last = app.run.generations.length - 1;
-    showGen(urlGen === "last" ? last : Math.max(0, Math.min(last, Number(urlGen) || 0)));
-    urlGen = null;
+    showGen(gen === "last" ? last : Math.max(0, Math.min(last, Number(gen) || 0)));
   } else {
     showGen(0);
     play();
@@ -295,10 +303,16 @@ function renderTree() {
   $("#ind-card").querySelectorAll("[data-id]").forEach((el) => (el.onclick = () => focusIndividual(el.dataset.id)));
   $("#line-title").textContent = individuals[rootId].parents.length ? `Od pierwszego przodka do #${rootId}` : `Linia przodków #${rootId}`;
   $("#tree-follow").hidden = !app.selectedId && focusId === rootId;
-  renderLineage($("#lineage"), individuals, sites, start, rootId, focusId, {
-    onFocus: focusIndividual,
-    onHover: (id) => preview(id ? individuals[id].genes : null),
-  });
+  const others = otherAncestors(individuals, rootId);
+  $("#others-box").hidden = !others.length;
+  $("#others-title").textContent = `Pozostali przodkowie: ${others.length}`;
+  const strip = (el, shown) =>
+    renderStrip(el, shown, individuals, sites, start, focusId, {
+      onFocus: focusIndividual,
+      onHover: (id) => preview(id ? individuals[id].genes : null),
+    });
+  strip($("#lineage"), lineage(individuals, rootId).reverse());
+  strip($("#others"), others);
   renderGenes($("#ind-genes"), individuals[focusId], individuals, sites, start);
 }
 
@@ -487,11 +501,63 @@ $("#source-chip").onclick = () => showView("ai");
 $("#modal-close").onclick = () => $("#modal").close();
 $("#modal").onclick = (e) => e.target.id === "modal" && $("#modal").close();
 
+// ---------- tryb pokazu ----------
+
+const field = (name) => $(`#params-form [name=${name}]`);
+
+function setSettings({ form, metric, start }) {
+  for (const [name, value] of Object.entries(form)) field(name)[field(name).type === "checkbox" ? "checked" : "value"] = value;
+  app.metric = metric;
+  pick($("#metric"), $(`#metric [data-metric="${metric}"]`));
+  app.start = start;
+  $("#start-select").value = app.state.sites[start].id;
+}
+
+// Pokaz zawsze startuje z Krakowa i liczy po drogach, o ile są dostępne.
+const showPlace = () => ({
+  metric: app.state.matrices.road ? "road" : "haversine",
+  start: Math.max(0, app.state.sites.findIndex((s) => s.id === "krakow")),
+});
+
+let beforeShow = null; // ustawienia, widok i przebieg sprzed pokazu
+
+const show = new Show({
+  onBegin() {
+    if (!app.run) return false;
+    pause();
+    const form = Object.fromEntries([...FORM_KEYS, "unique"].map((k) => [k, field(k).type === "checkbox" ? field(k).checked : field(k).value]));
+    beforeShow = { form, metric: app.metric, start: app.start, view: app.view, run: app.run, gen: app.gen, state: app.state };
+    return true;
+  },
+  onStep({ params, gen, view }) {
+    setSettings({ form: params, ...showPlace() });
+    showView(view);
+    map.fitRoute(0.8);
+    nextGen = gen ?? null;
+    runGA();
+  },
+  onBoard: pause,
+  onEnd() {
+    const { state, run, gen, view, ...settings } = beforeShow;
+    pause();
+    lastRunId++; // wynik kroku, który jeszcze się liczy, nie może zastąpić przywróconego przebiegu
+    setBusy(false);
+    nextGen = null;
+    showView(view);
+    map.fitRoute(0.8);
+    if (state !== app.state) return runGA(); // w trakcie pokazu wczytano nowe dane, więc stary przebieg do nich nie pasuje
+    setSettings(settings);
+    setRun(run, gen);
+  },
+  getContext: () => ({ ...showPlace(), count: app.run.exhaustive.count }),
+});
+
 // Po kliknięciu myszą przycisk oddaje fokus, żeby spacja nadal sterowała odtwarzaniem.
 document.addEventListener("click", (e) => e.detail && e.target.closest("button") && document.activeElement.blur());
 
 document.addEventListener("keydown", (e) => {
   if ($("#modal").open || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (show.onKey(e)) return;
   if (e.key === "Escape") return showView(null);
   if (!app.run) return;
   if (e.key === " " && e.target.closest("button, summary, [role=button]")) return; // spacja naciska ten przycisk
