@@ -1,7 +1,7 @@
 // Mapa Leaflet: obiekty, najlepsza trasa (z animacją rysowania), „duchy” populacji,
 // podgląd osobnika i ruchy kamery uwzględniające pływające panele.
 
-import { esc, hhmm, km, num, routeOf } from "./util.js";
+import { esc, hhmm, km, num, REDUCED_MOTION, routeOf } from "./util.js";
 
 const LAYERS = {
   map: {
@@ -16,6 +16,7 @@ const LAYERS = {
   },
 };
 const DRAW_MS = 950;
+const flight = (duration) => ({ duration, easeLinearity: 0.2, animate: !REDUCED_MOTION });
 const DRAW_EASING = "cubic-bezier(.65, 0, .35, 1)";
 
 // Punkty pośrednie na łuku koła wielkiego (dla metryki „linia prosta”).
@@ -46,12 +47,11 @@ function readGhostColor() {
 // „Rysowanie” ścieżki SVG od początku do końca.
 function drawIn(polyline, duration = DRAW_MS) {
   const path = polyline.getElement?.();
-  if (!path || !path.getTotalLength) return null;
+  if (!path || !path.getTotalLength) return;
   const len = path.getTotalLength();
   path.style.strokeDasharray = `${len} ${len}`;
   const anim = path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration, easing: DRAW_EASING });
   anim.onfinish = () => (path.style.strokeDasharray = "");
-  return anim;
 }
 
 // Linia trasy populacji. Zamiast rzutować każdy punkt każdej nowej trasy (to był główny koszt
@@ -124,12 +124,16 @@ export class RouteMap {
     return { paddingTopLeft: [p.left, p.top], paddingBottomRight: [p.right, p.bottom] };
   }
 
+  // Wszystkie drogi między obiektami, nie same miasta: trasa potrafi wyjść daleko poza nie
+  // (np. Wrocław–Toruń), a kadr nie może zależeć od tego, która trasa jest teraz najlepsza.
   bounds() {
-    return L.latLngBounds(this.sites.map((s) => [s.lat, s.lon]));
+    const bounds = L.latLngBounds([]);
+    this.sites.forEach((_, i) => this.sites.slice(0, i).forEach((_, j) => this.leg(j, i, "simple").forEach((p) => bounds.extend(p))));
+    return bounds;
   }
 
   fitRoute(duration = 1.4) {
-    this.map.flyToBounds(this.bounds(), { ...this.padding(), duration, easeLinearity: 0.2 });
+    this.map.flyToBounds(this.bounds(), { ...this.padding(), ...flight(duration) });
   }
 
   // flyTo, które wyśrodkowuje punkt w widocznej części mapy (między panelami)
@@ -137,7 +141,7 @@ export class RouteMap {
     const p = this.safePadding();
     const target = this.map.project(latlng, zoom);
     const shift = L.point((p.left - p.right) / 2, (p.top - p.bottom) / 2);
-    this.map.flyTo(this.map.unproject(target.subtract(shift), zoom), zoom, { duration, easeLinearity: 0.2 });
+    this.map.flyTo(this.map.unproject(target.subtract(shift), zoom), zoom, flight(duration));
   }
 
   flyToSite(i) {
@@ -147,7 +151,7 @@ export class RouteMap {
   }
 
   flyToLeg(i, j) {
-    this.map.flyToBounds(L.latLngBounds(this.leg(i, j)), { ...this.padding(), duration: 1.3, maxZoom: 10.5, easeLinearity: 0.2 });
+    this.map.flyToBounds(L.latLngBounds(this.leg(i, j)), { ...this.padding(), maxZoom: 10.5, ...flight(1.3) });
   }
 
   zoomIn() { this.map.zoomIn(); }
@@ -178,7 +182,7 @@ export class RouteMap {
       m.label = "";
       m.bindTooltip(
         `<b>${esc(s.name)}</b><br><span class="sub">${esc(s.landmark)}, ${esc(s.city)}<br>UNESCO nr ${s.unesco_id} · wpis ${s.year} · kryteria ${esc(s.criteria)}<br>${s.lat.toFixed(4)}° N, ${s.lon.toFixed(4)}° E</span>`,
-        { className: "tip", direction: "top", offset: [0, -18] },
+        { className: "tip", direction: "top", offset: [0, -16] },
       );
       m.on("click", () => this.flyToSite(i));
       m.addTo(this.markerLayer);
@@ -187,12 +191,11 @@ export class RouteMap {
   }
 
   icon(site, label, kind) {
-    const tag = kind === "start" ? '<span class="tag">START</span>' : "";
     return L.divIcon({
       className: "",
-      html: `<div class="stop-marker ${kind}${kind === "start" ? " pulse" : ""}"><div class="pin">${label}</div><div class="label">${tag}${esc(site.city)}</div></div>`,
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
+      html: `<div class="stop-marker ${kind}"><div class="pin">${label}</div><div class="label">${esc(site.city)}</div></div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
     });
   }
 
@@ -230,7 +233,7 @@ export class RouteMap {
     // stara trasa płynnie znika
     const old = this.routeLayer;
     old.eachLayer((l) => l.getElement?.()?.classList.add("fading"));
-    setTimeout(() => old.remove(), 480);
+    setTimeout(() => old.remove(), 240);
     this.pillLayer.clearLayers();
 
     this.routeLayer = L.layerGroup().addTo(this.map);
@@ -239,9 +242,8 @@ export class RouteMap {
     const full = lines.flatMap(({ pts }, k) => (k ? pts.slice(1) : pts));
 
     const opts = { lineCap: "round", lineJoin: "round", interactive: false };
-    const casing = L.polyline(full, { ...opts, className: "route-casing", weight: 10, opacity: 1 }).addTo(this.routeLayer);
-    const main = L.polyline(full, { ...opts, className: "route-main", weight: 6, opacity: 1 }).addTo(this.routeLayer);
-    const flow = L.polyline(full, { ...opts, className: "route-flow", weight: 2.4 }).addTo(this.routeLayer);
+    const casing = L.polyline(full, { ...opts, className: "route-casing", weight: 9, opacity: 1 }).addTo(this.routeLayer);
+    const main = L.polyline(full, { ...opts, className: "route-main", weight: 5, opacity: 1 }).addTo(this.routeLayer);
 
     // szerokie, niewidoczne linie do podpowiedzi nad każdym odcinkiem (wystarczy uproszczona geometria)
     lines.forEach(({ from, to, pts }, k) => {
@@ -254,20 +256,16 @@ export class RouteMap {
       const mid = pts[Math.floor(pts.length / 2)];
       L.marker(mid, {
         interactive: false,
-        icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<span class="leg-pill" style="animation-delay:${animate ? 450 + k * 70 : 0}ms">${num(d, 0)} km</span>` }),
+        icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<span class="leg-pill" style="animation-delay:${animate ? 450 + k * 30 : 0}ms">${num(d, 0)} km</span>` }),
       }).addTo(this.pillLayer);
     });
 
     if (animate) {
       drawIn(casing);
-      const a = drawIn(main);
-      if (a) a.finished.then(() => flow.getElement()?.classList.add("on")).catch(() => {});
-      else flow.getElement()?.classList.add("on");
-    } else {
-      flow.getElement()?.classList.add("on");
+      drawIn(main);
     }
 
-    // numery kolejności — ikonę zmieniamy tylko gdy numer się zmienił (wtedy znacznik „podskakuje”)
+    // numery kolejności — ikonę zmieniamy tylko gdy numer się zmienił (wtedy znacznik pojawia się na nowo)
     route.slice(0, -1).forEach((siteIdx, order) => {
       const label = order === 0 ? "S" : String(order);
       const m = this.markers[siteIdx];
@@ -326,6 +324,6 @@ export class RouteMap {
     if (!genes) return;
     const full = this.routeLines(routeOf(start, genes)).flatMap(({ pts }, k) => (k ? pts.slice(1) : pts));
     const line = L.polyline(full, { className: "preview-route", weight: 4, opacity: 0.95, dashArray: "8 8", lineCap: "round", interactive: false }).addTo(this.previewLayer);
-    line.getElement()?.animate([{ opacity: 0 }, { opacity: 0.95 }], { duration: 250 });
+    line.getElement()?.animate([{ opacity: 0 }, { opacity: 0.95 }], { duration: 160 });
   }
 }

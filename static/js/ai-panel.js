@@ -1,10 +1,10 @@
-// Zakładka „Dane AI”: źródło danych, wyniki weryfikacji, rozmowa z Gemini i historia logów.
+// Widok „Dane AI”: źródło danych, wyniki weryfikacji, rozmowa z Gemini i historia logów.
 
 import { icon } from "./icons.js";
 import { api, esc, modal, num, toast } from "./util.js";
 
-const STATUS_LABEL = { ok: "OK", warn: "UWAGA", fail: "BŁĄD", "n/a": "—" };
-const pill = (s) => `<span class="pill ${s}">${STATUS_LABEL[s] ?? s}</span>`;
+const STATUS_LABEL = { ok: "zgodne", warn: "uwaga", fail: "błąd", "n/a": "niesprawdzone" };
+const pill = (s, text = STATUS_LABEL[s] ?? s) => `<span class="pill ${s}">${s === "ok" ? icon("check", 14) : ""}${text}</span>`;
 const dist = (d) => (d == null ? "—" : d < 1 ? `${Math.round(d * 1000)} m` : `${num(d, 2)} km`);
 
 function providerName(src) {
@@ -14,7 +14,7 @@ function providerName(src) {
 export function sourceChip(state) {
   const v = state.verification ?? [];
   const ok = v.filter((x) => x.status === "ok").length;
-  return `${icon("sparkles", 14)}${esc(providerName(state.source))} · <span class="${ok === v.length ? "ok" : ""}">zweryfikowane ${ok}/${v.length}</span>`;
+  return `${esc(providerName(state.source))}, <span class="${ok === v.length ? "ok" : ""}">zweryfikowane ${ok}/${v.length}</span>`;
 }
 
 export class AIPanel {
@@ -30,47 +30,47 @@ export class AIPanel {
     const ver = Object.fromEntries((state.verification ?? []).map((v) => [v.id, v]));
     this.el.innerHTML = `
       <div class="card">
-        <h4>Źródło danych <button class="btn tiny ghost" data-log="${esc(src.log)}">pokaż rozmowę</button></h4>
+        <h3>Źródło danych</h3>
         <dl class="kv">
           <dt>Model AI</dt><dd>${esc(providerName(src))}</dd>
           <dt>Pozyskano</dt><dd>${esc(src.timestamp)}</dd>
           <dt>Log rozmowy</dt><dd>logs/${esc(src.log)}</dd>
         </dl>
+        <button class="btn plain" data-log="${esc(src.log)}">Pokaż rozmowę</button>
       </div>
 
       <div class="card">
-        <h4>Obiekty i niezależna weryfikacja</h4>
-        <table class="data">
-          <thead><tr><th>Obiekt</th><th>UNESCO</th><th>Wikidata</th><th>Nominatim</th><th></th></tr></thead>
-          <tbody>
-            ${state.sites
-              .map((s) => {
-                const v = ver[s.id] ?? { wikidata: {}, nominatim: {}, status: "n/a" };
-                const wd = v.wikidata, nm = v.nominatim;
-                return `<tr>
-                  <td><div class="site-name">${esc(s.name)}</div>
-                      <div class="site-sub">${esc(s.landmark)} · ${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</div></td>
-                  <td class="num">nr ${s.unesco_id}<br>${s.year} ${esc(s.criteria)}</td>
-                  <td class="num" title="${esc(wd.label ?? wd.note ?? "")}">${wd.qid ? `<a href="https://www.wikidata.org/wiki/${wd.qid}" target="_blank" rel="noopener">${wd.qid}</a>` : "—"}<br>Δ ${dist(wd.distance_km)} ${wd.year_ok === false ? "<br><span class='err'>rok ≠ " + wd.year + "</span>" : ""}</td>
-                  <td class="num" title="${esc(nm.found ?? nm.note ?? "")}">Δ ${dist(nm.distance_km)}</td>
-                  <td>${pill(v.status)}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
+        <h3>Obiekty i niezależna weryfikacja</h3>
+        <ul class="rows">
+          ${state.sites
+            .map((s) => {
+              const v = ver[s.id] ?? { wikidata: {}, nominatim: {}, status: "n/a" };
+              const wd = v.wikidata, nm = v.nominatim;
+              return `<li>
+                <div class="row-top"><span>${esc(s.name)}</span>${pill(v.status)}</div>
+                <div class="row-meta">${esc(s.landmark)}, ${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</div>
+                <div class="row-meta">UNESCO nr ${s.unesco_id}, ${s.year}, kryteria ${esc(s.criteria)}</div>
+                <div class="row-actions row-meta">
+                  <span title="${esc(wd.label ?? wd.note ?? "")}">${wd.qid ? `<a href="https://www.wikidata.org/wiki/${wd.qid}" target="_blank" rel="noopener">Wikidata ${wd.qid}</a>` : "Wikidata"}: ${dist(wd.distance_km)}</span>
+                  <span title="${esc(nm.found ?? nm.note ?? "")}">Nominatim: ${dist(nm.distance_km)}</span>
+                </div>
+                ${wd.year_ok === false ? `<div class="err">Rok w Wikidata: ${esc(wd.year)}</div>` : ""}
+              </li>`;
+            })
+            .join("")}
+        </ul>
         <p class="hint">Wikidata: czy numer wpisu istnieje, czy zgadza się rok wpisu i położenie. Nominatim (OpenStreetMap): odległość
         współrzędnych od AI do wskazanego punktu reprezentatywnego. Progi OK: ≤ 2 km (Wikidata), ≤ 1 km (Nominatim).</p>
       </div>
 
       <div class="card" id="gemini-card">
-        <h4>Zapytaj Gemini</h4>
+        <h3>Zapytaj Gemini</h3>
         ${state.gemini.configured ? this.geminiForm() : this.geminiSetup()}
         <div id="gemini-result"></div>
       </div>
 
       <div class="card">
-        <h4>Historia rozmów z AI</h4>
+        <h3>Historia rozmów z AI</h3>
         <div id="log-list"><span class="spinner"></span></div>
       </div>`;
 
@@ -82,7 +82,7 @@ export class AIPanel {
 
   geminiSetup() {
     return `<p>Klucz API nie jest skonfigurowany. Aby pobrać dane na żywo:</p>
-      <ol style="margin:6px 0 0 18px;padding:0;font-size:12.5px;line-height:1.7">
+      <ol class="setup">
         <li>Wygeneruj darmowy klucz w <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</li>
         <li>Skopiuj <code>.env.example</code> do <code>.env</code> i wklej klucz jako <code>GEMINI_API_KEY</code>.</li>
         <li>Zrestartuj serwer (<code>.venv/bin/python app.py</code>).</li>
@@ -91,11 +91,11 @@ export class AIPanel {
 
   geminiForm() {
     return `<div class="row">
-        <select id="gemini-model"><option>ładowanie modeli…</option></select>
-        <button class="btn magenta" id="gemini-go" disabled>✦ Pobierz dane</button>
+        <select id="gemini-model" aria-label="Model Gemini"><option>ładowanie modeli…</option></select>
+        <button class="btn primary" id="gemini-go" disabled>Pobierz dane</button>
       </div>
       <details><summary>Prompt wysyłany do modelu (można edytować)</summary>
-        <textarea id="gemini-prompt"></textarea>
+        <textarea id="gemini-prompt" aria-label="Prompt wysyłany do modelu"></textarea>
         <details><summary>Instrukcja systemowa i schemat JSON</summary><pre id="gemini-system"></pre></details>
       </details>`;
   }
@@ -162,17 +162,17 @@ export class AIPanel {
     const box = this.el.querySelector("#log-list");
     try {
       const logs = await api("/api/ai/logs");
-      box.innerHTML = `<table class="data"><tbody>${logs
-        .map(
-          (l) => `<tr>
-            <td><div class="site-name">${esc(l.provider)} · ${esc(l.model)}</div><div class="site-sub">${esc(l.timestamp)}</div></td>
-            <td>${l.accepted ? '<span class="pill ok">poprawne</span>' : '<span class="pill fail">odrzucone</span>'}
-                ${l.file === this.state.source.log ? '<span class="pill ok">w użyciu</span>' : ""}</td>
-            <td class="num"><button class="btn tiny ghost" data-show="${esc(l.file)}">pokaż</button>
-              ${l.accepted && l.file !== this.state.source.log ? `<button class="btn tiny" data-apply="${esc(l.file)}">użyj</button>` : ""}</td>
-          </tr>`,
-        )
-        .join("")}</tbody></table>`;
+      box.innerHTML = `<ul class="rows">${logs
+        .map((l) => {
+          const used = l.file === this.state.source.log;
+          return `<li>
+            <div class="row-top"><span>${esc(l.provider)}, ${esc(l.model)}</span>${l.accepted ? pill("ok", used ? "w użyciu" : "poprawne") : pill("fail", "odrzucone")}</div>
+            <div class="row-actions"><span class="row-meta">${esc(l.timestamp)}</span>
+              <button class="btn plain" data-show="${esc(l.file)}">Pokaż</button>
+              ${l.accepted && !used ? `<button class="btn" data-apply="${esc(l.file)}">Użyj</button>` : ""}</div>
+          </li>`;
+        })
+        .join("")}</ul>`;
       box.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => this.showLog(b.dataset.show)));
       box.querySelectorAll("[data-apply]").forEach(
         (b) =>

@@ -24,7 +24,7 @@ Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~k
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/optimum_road.jpg}
-\caption{Optymalna trasa drogowa w~aplikacji (pokolenie 100, ziarno 1). Lewy panel: wskaźniki (\km{\OptRoad}, ranga 1 z~120, czyli optimum globalne) i~plan podróży; prawy: ,,tok myśli'' algorytmu; na dole: wykres zbieżności. Adres: \adres{/?seed=1\&gen=last}.}
+\caption{Optymalna trasa drogowa w~aplikacji (pokolenie 100, ziarno 1). Na górze: wynik (\km{\OptRoad}, optimum globalne) i~czas jazdy; po prawej widok ,,Trasa'': ranga 1 z~120 i~plan podróży; na dole: ostatni komunikat algorytmu i~odtwarzacz z~wykresem zbieżności. Adres: \adres{/?seed=1\&gen=last}.}
 \label{fig:optimum}
 \end{figure}
 
@@ -100,7 +100,7 @@ Start & Droga & Linia prosta \\
 \end{table}
 
 \subsection{Przebieg ewolucji}
-Rysunek~\ref{fig:gen0} pokazuje stan algorytmu w~pokoleniu 0: 14 losowych, różnych tras (szare linie), z~których najlepsza ma \km{1933,1} i~zajmuje 8.~miejsce w~rankingu. Już w~pokoleniu 2 krzyżowanie OX z~mutacją przez inwersję daje optimum (rys.~\ref{fig:optimum}): ,,tok myśli'' opisuje, z~których rodziców i~jakim operatorem ta trasa powstała, a~zakładka ,,Rodowód'' pokazuje cały łańcuch przodków (rys.~\ref{fig:rodowod}).
+Rysunek~\ref{fig:gen0} pokazuje stan algorytmu w~pokoleniu 0: 14 losowych, różnych tras (szare linie), z~których najlepsza ma \km{1933,1} i~zajmuje 8.~miejsce w~rankingu. Już w~pokoleniu 2 krzyżowanie OX z~mutacją przez inwersję daje optimum (rys.~\ref{fig:optimum}): ,,tok myśli'' opisuje, z~których rodziców i~jakim operatorem ta trasa powstała, a~widok ,,Rodowód'' pokazuje trasy przodków, zawsze przez lepszego z~rodziców (rys.~\ref{fig:rodowod}).
 
 \begin{figure}[!htbp]
 \centering
@@ -112,7 +112,7 @@ Rysunek~\ref{fig:gen0} pokazuje stan algorytmu w~pokoleniu 0: 14 losowych, róż
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/lineage.jpg}
-\caption{Rodowód optymalnego osobnika: oś przodków (zawsze przez lepszego rodzica) i~karta osobnika z~chromosomami rodziców --- niebieski odcinek pochodzi z~rodzica A, fioletowy zmieniła mutacja. Adres: \adres{/?seed=1\&gen=last\&tab=tree}.}
+\caption{Rodowód optymalnego osobnika. Na rysunku linia ciągła to odcinki, które ma też któryś z~rodziców (4), a~kropki to odcinki nowe (2). Miniatury prowadzą od pierwszego przodka do wyniku; chromosomy są w~części ,,Geny krok po kroku''. Adres: \adres{/?seed=1\&gen=last\&tab=tree}.}
 \label{fig:rodowod}
 \end{figure}
 
@@ -306,18 +306,18 @@ Konfiguracja & $N$ & $p_c$ & $p_m$ & $k$ & $e$ & krzyż. & mutacja & Skut. & Śr
 \end{figure}
 
 \subsection{Dowód optymalności i dane AI w aplikacji}
-Zakładka ,,Dowód'' (rys.~\ref{fig:dowod}) zestawia wynik AE z~przeglądem zupełnym: rangę znalezionej trasy, histogram długości wszystkich 120 tras, dziesięć najkrótszych tras (najechanie myszą rysuje trasę na mapie) i~test wielu uruchomień. Zakładka ,,Dane AI'' (rys.~\ref{fig:ai}) pokazuje źródło danych, wynik weryfikacji każdego obiektu, historię rozmów z~modelem i~pozwala pobrać dane ponownie z~wybranego modelu Gemini.
+Widok ,,Dowód'' (rys.~\ref{fig:dowod}) zestawia wynik AE z~przeglądem zupełnym: rangę znalezionej trasy, histogram długości wszystkich 120 tras, dziesięć najkrótszych tras (wskazanie myszą lub klawiaturą rysuje trasę na mapie) i~test wielu uruchomień. Widok ,,Dane AI'' (rys.~\ref{fig:ai}) pokazuje źródło danych, wynik weryfikacji każdego obiektu, historię rozmów z~modelem i~pozwala pobrać dane ponownie z~wybranego modelu Gemini.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/verify.jpg}
-\caption{Zakładka ,,Dowód'': trasa znaleziona przez AE ma rangę 1 z~120 --- jest optimum globalnym. Adres: \adres{/?seed=1\&gen=last\&tab=verify}.}
+\caption{Widok ,,Dowód'': trasa znaleziona przez AE ma rangę 1 z~120 --- jest optimum globalnym. Adres: \adres{/?seed=1\&gen=last\&tab=verify}.}
 \label{fig:dowod}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/ai_data.jpg}
-\caption{Zakładka ,,Dane AI'': dane pochodzą z~rozmowy z~Gemini~3.8~Flash i~zostały zweryfikowane (6/6) w~Wikidata i~OpenStreetMap. Adres: \adres{/?seed=1\&gen=last\&tab=ai}.}
+\caption{Widok ,,Dane AI'': dane pochodzą z~rozmowy z~Gemini~3.8~Flash i~zostały zweryfikowane (6/6) w~Wikidata i~OpenStreetMap. Adres: \adres{/?seed=1\&gen=last\&tab=ai}.}
 \label{fig:ai}
 \end{figure}

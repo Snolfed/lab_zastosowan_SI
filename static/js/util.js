@@ -19,6 +19,8 @@ export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+export const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export function $(sel, root = document) {
   return root.querySelector(sel);
 }
@@ -40,16 +42,23 @@ export async function api(path, { method = "GET", body } = {}) {
 let toastTimer;
 export function toast(message, kind = "error", ms = 6000) {
   const el = $("#toast");
-  el.textContent = message;
   el.className = "toast glass" + (kind === "info" ? " info" : "");
   el.hidden = false;
+  el.textContent = message;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
 }
 
 export function modal(html) {
   $("#modal-body").innerHTML = html;
-  $("#modal").hidden = false;
+  $("#modal").showModal();
+}
+
+// Podmienia listę przycisków, nie gubiąc miejsca, w którym jest fokus klawiatury.
+export function swapHTML(el, html) {
+  const at = [...el.querySelectorAll("button")].indexOf(document.activeElement);
+  el.innerHTML = html;
+  if (at >= 0) el.querySelectorAll("button")[at]?.focus({ preventScroll: true });
 }
 
 // Trasa: start → geny → start.

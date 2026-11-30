@@ -235,15 +235,15 @@ Obiekt & nr i~rok wpisu & odchylenie & punkt reprezentatywny & odchylenie \\
 \end{tabular}
 \end{table}
 
-Rozmowa z~modelem trwała \GeminiSeconds~s i~zużyła \GeminiTokens{} tokenów (w~tym \GeminiThoughtTokens{} na rozumowanie). Pełny zapis --- łącznie z~podsumowaniem rozumowania modelu --- jest w~pliku \texttt{logs/\allowbreak\GeminiLog}, a~w~aplikacji w~zakładce ,,Dane AI'' (rys.~\ref{fig:ai}).
+Rozmowa z~modelem trwała \GeminiSeconds~s i~zużyła \GeminiTokens{} tokenów (w~tym \GeminiThoughtTokens{} na rozumowanie). Pełny zapis --- łącznie z~podsumowaniem rozumowania modelu --- jest w~pliku \texttt{logs/\allowbreak\GeminiLog}, a~w~aplikacji w~widoku ,,Dane AI'' (rys.~\ref{fig:ai}).
 
 \subsection{Aplikacja i wizualizacja}
-Aplikacja działa w~przeglądarce (\texttt{.venv/bin/python app.py}, adres \texttt{http://127.0.0.1:8000}). Mapa zajmuje cały ekran, a~na niej leżą panele (rys.~\ref{fig:optimum}):
+Aplikacja działa w~przeglądarce (\texttt{.venv/bin/python app.py}, adres \texttt{http://127.0.0.1:8000}). Mapa zajmuje cały ekran, a~na niej leżą niewielkie, półprzezroczyste elementy (rys.~\ref{fig:optimum}):
 \begin{itemize}
-  \item \textbf{lewy panel} --- wskaźniki bieżącego pokolenia (numer, najlepsza trasa, jej miejsce w~rankingu wszystkich 120 tras, liczba odkrytych tras), wybór metryki i~startu, parametry algorytmu, plan podróży z~długością i~czasem każdego odcinka, a~w~kolejnych zakładkach: rodowód osobnika, dane AI i~dowód optymalności (przegląd zupełny, histogram długości, test wielu uruchomień);
-  \item \textbf{mapa} --- najlepsza dotąd trasa rysowana po rzeczywistych drogach z~animacją, cienkie szare linie tras całej populacji (im więcej osobników ma daną trasę, tym linia jest wyraźniejsza), numery kolejności na znacznikach i~długości odcinków;
-  \item \textbf{,,Tok myśli''} --- opis decyzji algorytmu słowami: nowe rekordy, z~jakich rodziców i~jakim operatorem powstał lepszy osobnik, stagnacja, potwierdzenie optimum;
-  \item \textbf{dolny panel} --- odtwarzanie ewolucji pokolenie po pokoleniu i~wykres zbieżności (najlepsza, średnia i~najgorsza długość w~populacji oraz optimum).
+  \item \textbf{góra ekranu} --- źródło danych z~wynikiem weryfikacji, długość najlepszej dotąd trasy z~informacją, czy jest to optimum globalne (albo ile kilometrów do niego brakuje), czas jazdy oraz przyciski mapy (cała trasa, przybliżanie, zdjęcia satelitarne, motyw);
+  \item \textbf{mapa} --- najlepsza dotąd trasa rysowana po rzeczywistych drogach z~animacją, cienkie szare linie tras całej populacji (im więcej osobników ma daną trasę, tym linia jest wyraźniejsza), numery kolejności na znacznikach (S~oznacza start) i~długości odcinków;
+  \item \textbf{panel po prawej} --- pokazuje jeden z~pięciu widoków wybieranych ikonami: \emph{Trasa} (miejsce w~rankingu 120 tras, liczba odkrytych tras i~plan podróży z~długością i~czasem odcinków), \emph{Tok myśli} (opis decyzji algorytmu: rekordy, rodzice i~operatory, stagnacja, potwierdzenie optimum), \emph{Rodowód} (trasy przodków jako rysunki z~zaznaczonymi nowymi odcinkami), \emph{Dane AI} (źródło, weryfikacja i~rozmowy z~modelem) oraz \emph{Dowód} (przegląd zupełny, histogram długości, test wielu uruchomień);
+  \item \textbf{odtwarzacz na dole} --- ewolucja pokolenie po pokoleniu, wykres zbieżności (najlepsza, średnia i~najgorsza długość w~populacji oraz optimum), prędkość odtwarzania, przycisk uruchomienia i~ustawienia przebiegu: metryka, start i~parametry algorytmu. Nad odtwarzaczem widać ostatni komunikat algorytmu.
 \end{itemize}
 Każdy widok można odtworzyć adresem z~parametrami, np. \adres{/?seed=1\&population=6\&gen=last\&tab=tree}; tak powstały wszystkie zrzuty ekranu w~tej dokumentacji (skrypt \texttt{scripts/\allowbreak screenshots.py}).
 

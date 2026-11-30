@@ -4,14 +4,14 @@
 
 > Wykorzystując algorytm ewolucyjny, znajdź optymalną trasę objazdową sześciu wybranych polskich obiektów wpisanych na listę UNESCO.
 
-Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkrótszej zamkniętej trasy przez 6 obiektów UNESCO. Obok mapy pokazuje drzewo genealogiczne najlepszego osobnika i „tok myśli” algorytmu. Dane o obiektach pochodzą od konwersacyjnej AI (Gemini lub Claude) i są niezależnie weryfikowane.
+Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkrótszej zamkniętej trasy przez 6 obiektów UNESCO. Obok mapy pokazuje rodowód najlepszego osobnika i „tok myśli” algorytmu. Dane o obiektach pochodzą od konwersacyjnej AI (Gemini lub Claude) i są niezależnie weryfikowane.
 
 ## Kryteria oceny
 
 | Ocena | Wymaganie | Realizacja |
 |---|---|---|
 | 3.0 | dane z uprzednio utworzonego pliku | `data/sites.json` jest wczytywany przy starcie |
-| 4.0 | dane pozyskane za pomocą konwersacyjnej AI | zakładka **Dane AI**: prompt → Gemini (REST API) → walidacja → weryfikacja → zapis; pełny zapis każdej rozmowy w `logs/` |
+| 4.0 | dane pozyskane za pomocą konwersacyjnej AI | widok **Dane AI**: prompt → Gemini (REST API) → walidacja → weryfikacja → zapis; pełny zapis każdej rozmowy w `logs/` |
 | 5.0 | + wizualizacja najlepszego rozwiązania na mapie | mapa Leaflet z trasą po realnych drogach (OSRM), animacja pokolenie po pokoleniu, motyw jasny i ciemny |
 
 Dodatkowo:
@@ -19,7 +19,7 @@ Dodatkowo:
 - **przegląd zupełny** wszystkich 5! = 120 tras jako dowód, że wynik AE jest optimum globalnym,
 - **benchmark**: wiele uruchomień z różnymi ziarnami i skuteczność trafienia w optimum,
 - **niezależna weryfikacja danych AI** w Wikidata (numer UNESCO, rok wpisu, położenie) i Nominatim/OpenStreetMap (czy współrzędne wskazują podany obiekt); dane z błędem weryfikacji nie są zapisywane jako aktualne,
-- **genealogia**: drzewo przodków z zaznaczonym odcinkiem krzyżowania i miejscem mutacji w chromosomie,
+- **genealogia**: rysunki tras kolejnych przodków (co po rodzicach, co nowe) i geny z zaznaczonym odcinkiem krzyżowania i miejscem mutacji w chromosomie,
 - **tok myśli** algorytmu po polsku: nowe rekordy z wyjaśnieniem, jak powstały, stagnacja, zbieżność populacji,
 - **testy jednostkowe** (33), m.in. operatorów OX/PMX na przykładach podręcznikowych oraz zapisu danych z AI.
 
@@ -39,7 +39,7 @@ Następnie otwórz <http://127.0.0.1:8000>.
 
 1. Wygeneruj darmowy klucz w [Google AI Studio](https://aistudio.google.com/apikey).
 2. `cp .env.example .env` i wpisz `GEMINI_API_KEY=...` (opcjonalnie `GEMINI_MODEL=...`).
-3. Zrestartuj serwer. W zakładce **Dane AI** wybierz model i kliknij **Pobierz dane**.
+3. Zrestartuj serwer. W widoku **Dane AI** wybierz model i kliknij **Pobierz dane**.
 
 Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne dane pochodzą z modelu **Gemini 3.8 Flash** (log z tokiem myślenia modelu w `logs/`). Wcześniej, tym samym promptem, dane pozyskano w rozmowie z Claude (Anthropic); ten log też jest w `logs/`, a oba zbiory przeszły weryfikację 6/6. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **użyj**.
 
@@ -51,19 +51,24 @@ Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne dane poch
 
 ## Interfejs
 
-Mapa zajmuje cały ekran, a sterowanie leży na półprzezroczystych, rozmytych panelach (styl Apple Maps):
+Mapa zajmuje cały ekran, a sterowanie leży na małych wyspach z lekkiego szkła:
 
-- **lewy panel**: KPI (pokolenie, najlepsza trasa, ranga, odkryte trasy) oraz zakładki *Trasa* (lista przystanków z odległościami i czasami odcinków), *Rodowód* (oś przodków: od wybranego osobnika w dół przez lepszego z rodziców, z opisem operatorów i zmianą długości trasy), *Dane AI* i *Dowód*,
-- **prawy panel**: tok myśli algorytmu na żywo,
-- **dok na dole**: odtwarzanie pokoleń i wykres zbieżności (kliknięcie w wykres przenosi do pokolenia),
-- **motyw jasny / ciemny**: domyślnie według ustawień systemu, przycisk w prawym górnym rogu przełącza tryb automatyczny → jasny → ciemny (mapa zmienia kolory płynnie razem z panelami),
-- **animacje**: rysowanie nowej trasy od startu do mety, lot kamery do obiektu lub odcinka po kliknięciu na liście, sprężyste panele i płynnie odliczające KPI,
-- **przełącznik mapa / satelita**; najlepsza trasa jest rysowana pełną geometrią dróg z OSRM (widać ją dokładnie także po przybliżeniu do ulic).
+- **góra**: źródło danych, wynik (długość najlepszej trasy, optimum albo ile do niego brakuje, czas jazdy) oraz przyciski mapy: cała trasa, zoom, satelita, motyw,
+- **pasek po prawej** otwiera i zamyka panel z jednym z pięciu widoków:
+  - *Trasa*: ranga, odkryte trasy i lista przystanków; długość każdego odcinka listy jest proporcjonalna do kilometrów, a kliknięcie przenosi do niego mapę,
+  - *Tok myśli*: opis przebiegu; kliknięcie rekordu pokazuje go w rodowodzie,
+  - *Rodowód*: każdy osobnik to rysunek swojej trasy. Duży rysunek pokazuje odcinki po rodzicach (linia ciągła) i nowe (kropki), a miniatury prowadzą od pierwszego przodka do wyniku, zawsze przez lepszego z rodziców. Pod spodem geny krok po kroku,
+  - *Dane AI* i *Dowód*,
+- **odtwarzacz na dole**: pokolenia, wykres zbieżności (kliknięcie przenosi do pokolenia), prędkość, ustawienia przebiegu (odległości, start, parametry algorytmu) i przycisk *Uruchom*. Nad nim widać ostatni komunikat algorytmu,
+- **telefon**: wynik na górze, pasek widoków na dole i wysuwany panel (uchwyt: w górę powiększa, w dół zamyka),
+- **motyw jasny / ciemny**: domyślnie według systemu, przycisk przełącza tryb automatyczny → jasny → ciemny,
+- **dostępność**: pełna obsługa z klawiatury, układ rośnie razem z tekstem, a ruch i przezroczystość słuchają ustawień systemu,
+- najlepsza trasa jest rysowana pełną geometrią dróg z OSRM (widać ją dokładnie także po przybliżeniu do ulic).
 
-Skróty klawiszowe: spacja (odtwórz/pauza), ← → (pokolenie), Home / End.
+Skróty klawiszowe: spacja (odtwórz/pauza), ← → (pokolenie), Home / End, Esc (zamknij panel).
 
 Każdy widok da się otworzyć adresem z parametrami, np. `/?seed=7&population=6&generations=20&gen=last&tab=tree&theme=light`
-(parametry algorytmu jak w formularzu, `metric=haversine`, `start=wroclaw`, `gen=` numer lub `last`, `tab=route|tree|ai|verify`, `theme=light|dark`).
+(parametry algorytmu jak w formularzu, `metric=haversine`, `start=wroclaw`, `gen=` numer lub `last`, `tab=route|thoughts|tree|ai|verify|settings`, `theme=light|dark`).
 
 ## Wybrane obiekty
 
