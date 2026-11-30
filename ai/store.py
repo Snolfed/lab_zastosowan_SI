@@ -6,6 +6,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from evo.jsonio import write_json
+
 ROOT = Path(__file__).resolve().parent.parent
 SITES_PATH = ROOT / "data" / "sites.json"
 LOGS_DIR = ROOT / "logs"
@@ -16,17 +18,15 @@ def load_sites() -> dict:
 
 
 def save_sites(dataset: dict) -> None:
-    SITES_PATH.parent.mkdir(parents=True, exist_ok=True)
-    SITES_PATH.write_text(json.dumps(dataset, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(SITES_PATH, dataset, indent=2)
 
 
 def write_log(entry: dict) -> str:
     """Zapisuje pełny zapis rozmowy (prompt, odpowiedź, walidacja). Zwraca nazwę pliku."""
-    LOGS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     model = re.sub(r"[^A-Za-z0-9.-]", "_", entry.get("model", "ai"))
     name = f"{stamp}_{model}.json"
-    (LOGS_DIR / name).write_text(json.dumps(entry, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(LOGS_DIR / name, entry, indent=2)
     return name
 
 

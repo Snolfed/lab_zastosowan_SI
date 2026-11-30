@@ -18,6 +18,7 @@ export class FitnessChart {
   setRun(run) {
     this.run = run;
     this.maxGen = run.generations.length - 1;
+    this.gen = null; // pozycja z poprzedniego przebiegu może wykraczać poza nowy, krótszy
     this.draw(true);
   }
 

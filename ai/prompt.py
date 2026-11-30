@@ -96,21 +96,32 @@ def validate_sites(payload: dict, expected: int = 6) -> tuple[list[dict], list[s
 
     clean: list[dict] = []
     seen_ids: set[str] = set()
+    seen_unesco: set[int] = set()
     for n, site in enumerate(sites, 1):
+        if not isinstance(site, dict):
+            errors.append(f"Obiekt {n}: to nie jest obiekt JSON.")
+            continue
         missing = [k for k in _SITE_FIELDS if k not in site]
         if missing:
             errors.append(f"Obiekt {n}: brak pól {', '.join(missing)}.")
             continue
+        bad_text = [k for k, t in _SITE_FIELDS.items() if t == "STRING" and not (isinstance(site[k], str) and site[k].strip())]
+        if bad_text:
+            errors.append(f"Obiekt {n}: puste lub nietekstowe pola {', '.join(bad_text)}.")
+            continue
         try:
             lat, lon = float(site["lat"]), float(site["lon"])
             unesco_id, year = int(site["unesco_id"]), int(site["year"])
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             errors.append(f"Obiekt {n} ({site.get('name')}): współrzędne, numer lub rok nie są liczbami.")
             continue
         if not (POLAND_BBOX["lat"][0] <= lat <= POLAND_BBOX["lat"][1] and POLAND_BBOX["lon"][0] <= lon <= POLAND_BBOX["lon"][1]):
             errors.append(f"{site['name']}: punkt ({lat}, {lon}) leży poza Polską.")
         if not 1978 <= year <= 2100:
             errors.append(f"{site['name']}: rok wpisu {year} jest niemożliwy (pierwsze wpisy w 1978).")
+        if unesco_id in seen_unesco:
+            errors.append(f"{site['name']}: numer UNESCO {unesco_id} się powtarza.")
+        seen_unesco.add(unesco_id)
         sid = re.sub(r"[^a-z0-9_-]", "", str(site["id"]).lower()) or f"site{n}"
         if sid in seen_ids:
             sid = f"{sid}{n}"

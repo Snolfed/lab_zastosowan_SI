@@ -18,7 +18,7 @@ function stored() {
 
 let mode = stored();
 
-export function resolvedTheme() {
+function resolvedTheme() {
   return mode === "auto" ? (media.matches ? "dark" : "light") : mode;
 }
 

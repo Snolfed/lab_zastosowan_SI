@@ -10,7 +10,7 @@ from ai.prompt import extract_json, validate_sites
 from evo.analysis import exhaustive, rank_of
 from evo.ga import Params, evolve, inversion_mutation, order_crossover, pmx_crossover, route_length, swap_mutation
 from evo.geo import haversine_km
-from evo.narrator import plural
+from evo.narrator import Narrator, plural
 
 
 class FixedCut:
@@ -147,6 +147,21 @@ class TestEvolution(unittest.TestCase):
     def test_invalid_params_rejected(self):
         with self.assertRaises(ValueError):
             evolve(random_matrix(6, 0), 0, Params(tournament=50))
+        with self.assertRaises(ValueError):
+            Params(population=500, generations=2000).check()  # ok. 2 GB RAM
+        with self.assertRaises(ValueError):
+            exhaustive(random_matrix(6, 0), 99)
+
+    def test_best_so_far_survives_without_elite(self):
+        lost = 0
+        for seed in range(20):
+            run = evolve(random_matrix(6, 1), 0, Params(elite=0, seed=seed))
+            ind = run["individuals"]
+            bests = [ind[str(g["best_so_far_id"])]["length"] for g in run["generations"]]
+            self.assertEqual(bests, sorted(bests, reverse=True))
+            self.assertEqual(run["generations"][-1]["best_so_far_id"], run["best"]["id"])
+            lost += run["generations"][-1]["best"] > run["best"]["length"] + 1e-6
+        self.assertGreater(lost, 0, "test ma sens tylko, gdy najlepsza trasa czasem znika z populacji")
 
 
 class TestGeo(unittest.TestCase):
@@ -186,12 +201,25 @@ class TestValidation(unittest.TestCase):
         _, errors = validate_sites({"sites": [{"name": "X"}]}, expected=1)
         self.assertTrue(errors)
 
+    def test_rejects_duplicates_empty_text_and_non_objects(self):
+        cases = {"się powtarza": [SITE] * 6, "puste lub nietekstowe": [{**SITE, "city": None}], "nie jest obiekt": [1, None]}
+        for message, sites in cases.items():
+            _, errors = validate_sites({"sites": sites}, expected=len(sites))
+            self.assertTrue(any(message in e for e in errors), message)
+
 
 class TestNarrator(unittest.TestCase):
     def test_polish_plural(self):
         forms = ("trasa", "trasy", "tras")
         self.assertEqual([plural(n, *forms) for n in (1, 2, 5, 12, 22, 25, 104)],
                          ["1 trasa", "2 trasy", "5 tras", "12 tras", "22 trasy", "25 tras", "104 trasy"])
+
+    def test_two_different_routes_are_not_a_collapse(self):
+        d = random_matrix(6, 1)
+        run = evolve(d, 0, Params(population=2, tournament=2, generations=5, seed=1))
+        self.assertTrue(all(g["unique"] == 2 for g in run["generations"]))
+        messages = Narrator(run, list("ABCDEF"), exhaustive(d, 0)["optimum"]["length"], 120).messages()
+        self.assertNotIn("warn", [m["kind"] for m in messages])
 
 
 if __name__ == "__main__":

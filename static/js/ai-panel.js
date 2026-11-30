@@ -92,7 +92,7 @@ export class AIPanel {
   geminiForm() {
     return `<div class="row">
         <select id="gemini-model"><option>ładowanie modeli…</option></select>
-        <button class="btn magenta" id="gemini-go">✦ Pobierz dane</button>
+        <button class="btn magenta" id="gemini-go" disabled>✦ Pobierz dane</button>
       </div>
       <details><summary>Prompt wysyłany do modelu (można edytować)</summary>
         <textarea id="gemini-prompt"></textarea>
@@ -102,6 +102,7 @@ export class AIPanel {
 
   async wireGemini() {
     const select = this.el.querySelector("#gemini-model");
+    const go = this.el.querySelector("#gemini-go"); // wyłączony, dopóki nie ma listy modeli
     const [models, prompt] = await Promise.all([api("/api/ai/models").catch((e) => ({ error: e.message })), api("/api/ai/prompt")]);
     this.el.querySelector("#gemini-prompt").value = this.promptDraft ?? prompt.prompt;
     this.el.querySelector("#gemini-prompt").oninput = (e) => (this.promptDraft = e.target.value);
@@ -115,7 +116,8 @@ export class AIPanel {
       .map((m) => `<option value="${esc(m.id)}" ${m.id === preferred ? "selected" : ""}>${esc(m.label)} — ${esc(m.id)}</option>`)
       .join("");
     select.onchange = () => (this.modelChoice = select.value);
-    this.el.querySelector("#gemini-go").onclick = () => this.fetchGemini();
+    go.onclick = () => this.fetchGemini();
+    go.disabled = false;
   }
 
   async fetchGemini() {
@@ -191,7 +193,13 @@ export class AIPanel {
   }
 
   async showLog(name) {
-    const log = await api(`/api/ai/logs/${encodeURIComponent(name)}`);
+    let log;
+    try {
+      log = await api(`/api/ai/logs/${encodeURIComponent(name)}`);
+    } catch (e) {
+      toast(e.message);
+      return;
+    }
     modal(`
       <h3>Rozmowa z AI — ${esc(log.provider)} · ${esc(log.model)}</h3>
       <dl class="kv"><dt>Czas</dt><dd>${esc(log.timestamp)}</dd><dt>Plik</dt><dd>logs/${esc(name)}</dd>

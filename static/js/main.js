@@ -10,6 +10,7 @@ import { $, api, esc, hhmm, km, num, toast } from "./util.js";
 import { VerifyPanel } from "./verify-panel.js";
 
 const BASE_DELAY_MS = 380;
+const TABS = ["route", "tree", "ai", "verify"];
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const app = {
@@ -19,7 +20,7 @@ const app = {
   run: null,
   gen: 0,
   timer: null,
-  selectedId: null, // początek osi przodków; null = najlepszy osobnik pokolenia
+  selectedId: null, // początek osi przodków; null = najlepszy dotąd osobnik
   focusId: null, // osobnik pokazany w karcie szczegółów; null = początek osi
   treeKey: null,
   shownThoughts: 0,
@@ -170,20 +171,28 @@ function request() {
   return req;
 }
 
+let lastRunId = 0;
+
 async function runGA() {
+  const runId = ++lastRunId; // starsze uruchomienie może skończyć się później, wtedy jego wynik pomijamy
   pause();
   const btn = $("#run-btn");
   btn.disabled = true;
   btn.querySelector("span").textContent = "Liczę…";
+  let run;
   try {
-    app.run = await api("/api/run", { method: "POST", body: request() });
+    run = await api("/api/run", { method: "POST", body: request() });
   } catch (e) {
-    toast(e.message);
+    if (runId === lastRunId) toast(e.message);
     return;
   } finally {
-    btn.disabled = false;
-    btn.querySelector("span").textContent = "Uruchom ewolucję";
+    if (runId === lastRunId) {
+      btn.disabled = false;
+      btn.querySelector("span").textContent = "Uruchom ewolucję";
+    }
   }
+  if (runId !== lastRunId) return;
+  app.run = run;
   app.selectedId = null;
   app.focusId = null;
   app.treeKey = null;
@@ -213,12 +222,12 @@ function showGen(g) {
   app.gen = g;
   const gen = run.generations[g];
   const ind = run.individuals;
-  const best = ind[gen.best_id];
+  const best = ind[gen.best_so_far_id];
   const ex = run.exhaustive;
   const fast = app.timer && Number(speedSeg.querySelector(".on").dataset.speed) >= 2;
 
   $("#gen-now").textContent = g;
-  map.drawGhosts(run.start, gen.population.filter((id) => id !== gen.best_id).map((id) => ind[id].genes));
+  map.drawGhosts(run.start, gen.population.filter((id) => id !== best.id).map((id) => ind[id].genes));
   const changed = map.drawBest(run.start, best.genes, { animate: !REDUCED_MOTION });
   chart.setGen(g);
 
@@ -317,7 +326,7 @@ function renderThoughts(g) {
 function renderTree() {
   const { run } = app;
   if (!run) return;
-  const rootId = app.selectedId ?? String(run.generations[app.gen].best_id);
+  const rootId = app.selectedId ?? String(run.generations[app.gen].best_so_far_id);
   const focusId = app.focusId ?? rootId;
   $("#tree-root-label").textContent = `#${rootId}` + (app.selectedId ? " · wybrany" : " · najlepszy");
   const key = `${rootId}|${focusId}`;
@@ -384,7 +393,7 @@ const step = (g) => app.run && (pause(), showGen(Math.max(0, Math.min(app.run.ge
 
 function switchTab(name) {
   pick(tabs, $(`#tabs [data-tab="${name}"]`));
-  for (const t of ["route", "tree", "ai", "verify"]) $(`#tab-${t}`).hidden = t !== name;
+  for (const t of TABS) $(`#tab-${t}`).hidden = t !== name;
   requestAnimationFrame(placeSegments);
   if (name === "verify" && app.run) verifyPanel.render(app.run, app.state);
   if (name === "tree" && app.run) {
@@ -406,11 +415,7 @@ $("#theme-btn").onclick = () => {
   updateThemeButton();
   toast(`Motyw: ${{ auto: "automatyczny", light: "jasny", dark: "ciemny" }[mode]}`, "info", 1600);
 };
-onThemeChange(() => {
-  chart.draw();
-  map.refreshTheme();
-  if (!$("#tab-verify").hidden && app.run) verifyPanel.render(app.run, app.state);
-});
+onThemeChange(() => map.refreshTheme());
 updateThemeButton();
 
 $("#layer-btn").onclick = () => {
@@ -485,4 +490,4 @@ window.addEventListener("resize", () => {
 });
 document.fonts?.ready.then(placeSegments);
 
-loadState().then(() => URL_PARAMS.has("tab") && switchTab(URL_PARAMS.get("tab")));
+loadState().then(() => TABS.includes(URL_PARAMS.get("tab")) && switchTab(URL_PARAMS.get("tab")));

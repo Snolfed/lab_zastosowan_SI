@@ -27,6 +27,7 @@ from dataclasses import asdict, dataclass, field
 
 CROSSOVERS = ("OX", "PMX")
 MUTATIONS = ("inversion", "swap")
+MAX_INDIVIDUALS = 20_000  # przebieg trzyma w pamięci każdego osobnika (ok. 2 KB), a laptop ma 4 GB RAM
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,8 @@ class Params:
             raise ValueError("Populacja musi mieć od 2 do 500 osobników.")
         if not 1 <= self.generations <= 2000:
             raise ValueError("Liczba pokoleń musi być z zakresu 1–2000.")
+        if self.population * self.generations > MAX_INDIVIDUALS:
+            raise ValueError(f"Populacja × pokolenia to najwyżej {MAX_INDIVIDUALS}. Zmniejsz jedną z tych wartości.")
         if not (0 <= self.crossover_rate <= 1 and 0 <= self.mutation_rate <= 1):
             raise ValueError("Prawdopodobieństwa muszą być z zakresu 0–1.")
         if not 1 <= self.tournament <= self.population:
@@ -189,6 +192,7 @@ def evolve(dist: list[list[float]], start: int, params: Params, *, record: bool 
                 "gen": gen,
                 "population": [ind.id for ind in pop],
                 "best_id": gen_best.id,
+                "best_so_far_id": best_so_far.id,  # bez elity może go już nie być w populacji
                 "best": gen_best.length,
                 "mean": statistics.fmean(lengths),
                 "worst": max(lengths),

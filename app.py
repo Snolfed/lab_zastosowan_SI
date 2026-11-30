@@ -8,23 +8,25 @@ import os
 import socket
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ai import gemini, store
 from ai.prompt import DEFAULT_PROMPT, RESPONSE_SCHEMA, SYSTEM_PROMPT, extract_json, validate_sites
-from ai.verify import verify_sites
+from ai.verify import verification_errors, verify_sites
 from evo.analysis import benchmark, exhaustive, rank_of
 from evo.ga import Params, evolve
 from evo.geo import haversine_matrix, osrm_data
 from evo.narrator import Narrator
 
 ROOT = Path(__file__).resolve().parent
+MAX_BENCHMARK = 3_000_000  # ocen tras w jednym benchmarku (ok. 1,5 min); nie da się go przerwać
 
 
 def load_env(path: Path) -> None:
@@ -51,12 +53,15 @@ def dataset_with_distances() -> dict:
     try:
         matrices["road"] = osrm_data(points)
         road_error = None
-    except (httpx.HTTPError, RuntimeError) as exc:
+    except (httpx.HTTPError, RuntimeError, ValueError) as exc:
         road_error = f"OSRM niedostępny ({exc}). Dostępna tylko odległość w linii prostej."
     return {**dataset, "matrices": matrices, "road_error": road_error}
 
 
 def distance_matrix(metric: str) -> tuple[dict, list[list[float]]]:
+    if metric == "haversine":  # linia prosta nie czeka na OSRM
+        dataset = store.load_sites()
+        return dataset, haversine_matrix([(s["lat"], s["lon"]) for s in dataset["sites"]])
     data = dataset_with_distances()
     if metric not in data["matrices"]:
         raise HTTPException(503, data["road_error"] or f"Nieznana metryka: {metric}")
@@ -120,9 +125,11 @@ def run_benchmark(req: BenchmarkRequest) -> dict:
     params = _params(req)
     try:
         params.check()
+        if req.runs * params.population * params.generations > MAX_BENCHMARK:
+            raise ValueError(f"Uruchomienia × populacja × pokolenia to najwyżej {MAX_BENCHMARK}. Zmniejsz jedną z tych wartości.")
+        optimum = exhaustive(dist, req.start)["optimum"]["length"]
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    optimum = exhaustive(dist, req.start)["optimum"]["length"]
     return benchmark(dist, req.start, params, req.runs, optimum) | {"optimum": optimum}
 
 
@@ -146,6 +153,8 @@ def ai_models() -> dict:
         return {"models": gemini.list_models(_api_key()), "default": os.environ.get("GEMINI_MODEL", "")}
     except gemini.AIError as exc:
         raise HTTPException(exc.status, str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(502, f"Błąd połączenia z Gemini: {exc}") from exc
 
 
 class FetchRequest(BaseModel):
@@ -169,6 +178,7 @@ def ai_fetch(req: FetchRequest) -> dict:
     except ValueError as exc:
         sites, errors = [], [f"Niepoprawny JSON: {exc}"]
     verification = verify_sites(sites) if sites and not errors else []
+    errors += verification_errors(verification)
     accepted = bool(sites) and not errors
 
     log = {
@@ -222,6 +232,8 @@ def ai_apply_log(name: str) -> dict:
     if not log.get("accepted"):
         raise HTTPException(422, "Ta rozmowa nie przeszła walidacji — jej danych nie można użyć.")
     verification = log.get("verification") or verify_sites(log["sites"])
+    if errors := verification_errors(verification):
+        raise HTTPException(422, " ".join(errors))
     store.save_sites({
         "source": {"provider": log["provider"], "model": log["model"], "log": name, "timestamp": log["timestamp"]},
         "sites": log["sites"],
@@ -233,6 +245,15 @@ def ai_apply_log(name: str) -> dict:
 # --- frontend ------------------------------------------------------------------------------------
 
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+
+@app.middleware("http")
+async def same_origin_posts(request, call_next):
+    """Inna strona otwarta w tej samej przeglądarce nie może zmieniać danych aplikacji (CSRF)."""
+    origin = request.headers.get("origin")
+    if request.method == "POST" and origin and urlsplit(origin).netloc != request.headers.get("host"):
+        return JSONResponse({"detail": "Żądanie z innej strony zostało odrzucone."}, 403)
+    return await call_next(request)
 
 
 @app.middleware("http")

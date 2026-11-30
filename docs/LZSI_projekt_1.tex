@@ -186,7 +186,7 @@ Weryfikacja danych & Wikidata (SPARQL: numer UNESCO P757, rok wpisu, współrzę
 Odległości & OSRM (drogi, macierz kierunkowa i~geometria), wzór haversine (linia prosta) \\
 Algorytm ewolucyjny & własna implementacja (\texttt{evo/ga.py}), bez bibliotek zewnętrznych \\
 Interfejs & HTML/CSS/JavaScript (moduły ES), Leaflet~1.9 (mapa), D3~7.9 (wykresy), mapa OpenStreetMap, zdjęcia satelitarne Esri \\
-Testy & \texttt{unittest} --- 21 testów (operatory, funkcja celu, przegląd zupełny, powtarzalność, skuteczność, walidacja danych AI) \\
+Testy & \texttt{unittest} --- 33 testy (operatory, funkcja celu, przegląd zupełny, powtarzalność, skuteczność, walidacja i~zapis danych AI) \\
 Dokumentacja & \LaTeX{} (Tectonic), wykresy \texttt{pgfplots} z~plików CSV, zrzuty ekranu z~przeglądarki Brave w~trybie \emph{headless} \\
 \bottomrule
 \end{tabularx}
@@ -216,9 +216,9 @@ Schemat przepływu danych pokazuje rys.~\ref{fig:przeplyw}. Aplikacja wysyła do
 \label{fig:przeplyw}
 \end{figure}
 
-\paragraph{Walidacja} sprawdza, czy odpowiedź zawiera dokładnie sześć obiektów, czy wszystkie pola mają poprawne typy, czy współrzędne leżą w~granicach Polski i~czy rok wpisu jest nie wcześniejszy niż 1978 (pierwszy rok wpisów na Listę).
+\paragraph{Walidacja} sprawdza, czy odpowiedź zawiera dokładnie sześć obiektów, czy wszystkie pola są wypełnione i~mają poprawne typy, czy numery UNESCO się nie powtarzają, czy współrzędne leżą w~granicach Polski i~czy rok wpisu jest nie wcześniejszy niż 1978 (pierwszy rok wpisów na Listę).
 
-\paragraph{Weryfikacja} porównuje dane AI z~dwoma niezależnymi źródłami: (1)~w~Wikidata wyszukiwany jest wpis o~podanym numerze UNESCO i~porównywane są rok wpisu i~położenie (próg OK: 2~km); (2)~Nominatim geokoduje podany punkt reprezentatywny (np. ,,Rynek Główny, Kraków'') i~sprawdza, czy leży pod współrzędnymi podanymi przez AI (próg OK: 1~km). Wynik dla danych użytych w~projekcie zawiera tab.~\ref{tab:weryfikacja}: wszystkie sześć obiektów przeszło obie kontrole. Punkty reprezentatywne leżą w~odległości kilkudziesięciu metrów od miejsc znalezionych w~OpenStreetMap; większe odchylenie względem Wikidata dla Zamościa (ok.~0,6~km) wynika z~tego, że Wikidata podaje środek całego osiedla Stare Miasto, a~nie Rynek Wielki.
+\paragraph{Weryfikacja} porównuje dane AI z~dwoma niezależnymi źródłami: (1)~w~Wikidata wyszukiwany jest wpis o~podanym numerze UNESCO i~porównywane są rok wpisu i~położenie (próg OK: 2~km); (2)~Nominatim geokoduje podany punkt reprezentatywny (np. ,,Rynek Główny, Kraków'') i~sprawdza, czy leży pod współrzędnymi podanymi przez AI (próg OK: 1~km). Dane, w~których choć jeden obiekt ma błąd weryfikacji, nie są zapisywane jako aktualne, a~rozmowa i~tak trafia do logu. Wynik dla danych użytych w~projekcie zawiera tab.~\ref{tab:weryfikacja}: wszystkie sześć obiektów przeszło obie kontrole. Punkty reprezentatywne leżą w~odległości kilkudziesięciu metrów od miejsc znalezionych w~OpenStreetMap; większe odchylenie względem Wikidata dla Zamościa (ok.~0,6~km) wynika z~tego, że Wikidata podaje środek całego osiedla Stare Miasto, a~nie Rynek Wielki.
 
 \begin{table}[H]
 \centering\small
@@ -241,7 +241,7 @@ Rozmowa z~modelem trwała \GeminiSeconds~s i~zużyła \GeminiTokens{} tokenów (
 Aplikacja działa w~przeglądarce (\texttt{.venv/bin/python app.py}, adres \texttt{http://127.0.0.1:8000}). Mapa zajmuje cały ekran, a~na niej leżą panele (rys.~\ref{fig:optimum}):
 \begin{itemize}
   \item \textbf{lewy panel} --- wskaźniki bieżącego pokolenia (numer, najlepsza trasa, jej miejsce w~rankingu wszystkich 120 tras, liczba odkrytych tras), wybór metryki i~startu, parametry algorytmu, plan podróży z~długością i~czasem każdego odcinka, a~w~kolejnych zakładkach: rodowód osobnika, dane AI i~dowód optymalności (przegląd zupełny, histogram długości, test wielu uruchomień);
-  \item \textbf{mapa} --- najlepsza trasa pokolenia rysowana po rzeczywistych drogach z~animacją, cienkie szare linie tras całej populacji (im więcej osobników ma daną trasę, tym linia jest wyraźniejsza), numery kolejności na znacznikach i~długości odcinków;
+  \item \textbf{mapa} --- najlepsza dotąd trasa rysowana po rzeczywistych drogach z~animacją, cienkie szare linie tras całej populacji (im więcej osobników ma daną trasę, tym linia jest wyraźniejsza), numery kolejności na znacznikach i~długości odcinków;
   \item \textbf{,,Tok myśli''} --- opis decyzji algorytmu słowami: nowe rekordy, z~jakich rodziców i~jakim operatorem powstał lepszy osobnik, stagnacja, potwierdzenie optimum;
   \item \textbf{dolny panel} --- odtwarzanie ewolucji pokolenie po pokoleniu i~wykres zbieżności (najlepsza, średnia i~najgorsza długość w~populacji oraz optimum).
 \end{itemize}
@@ -260,11 +260,12 @@ Plik & Zawartość \\
 \texttt{evo/ga.py} & algorytm ewolucyjny: parametry, operatory, pętla ewolucyjna, zapis rodowodu \\
 \texttt{evo/analysis.py} & przegląd zupełny, ranking trasy, test wielu uruchomień \\
 \texttt{evo/geo.py} & haversine, pobieranie i~buforowanie danych OSRM, upraszczanie geometrii (Douglas--Peucker) \\
+\texttt{evo/jsonio.py} & bezpieczny zapis plików JSON i~odczyt plików cache \\
 \texttt{evo/narrator.py} & ,,tok myśli'' --- opis przebiegu ewolucji po polsku \\
 \texttt{ai/gemini.py}, \texttt{ai/prompt.py} & klient REST Gemini, prompt, schemat odpowiedzi, walidacja \\
 \texttt{ai/verify.py}, \texttt{ai/store.py} & weryfikacja (Wikidata, Nominatim), zapis danych i~logów rozmów \\
 \texttt{static/} & interfejs (HTML, CSS, moduły JavaScript) \\
-\texttt{tests/test\_core.py} & testy jednostkowe \\
+\texttt{tests/} & testy jednostkowe \\
 \texttt{scripts/} & eksperymenty (\texttt{experiments.py}), tabele do dokumentacji, zrzuty ekranu \\
 \bottomrule
 \end{tabularx}
