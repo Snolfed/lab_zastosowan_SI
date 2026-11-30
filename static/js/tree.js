@@ -147,6 +147,12 @@ export function renderGenes(el, ind, individuals, sites, start) {
     ? `<div class="gene-legend">${d.crossover ? '<span><i class="gene seg">ABC</i>odcinek od rodzica A</span>' : ""}${d.mutation ? '<span><i class="gene mut">ABC</i>zmienione mutacją</span>' : ""}</div>`
     : "";
 
+  // tylko to, czego nie widać na genach
+  const rivals = [...new Set(d.tournament_a)].filter((id) => id !== ind.parents[0]).map((id) => `#${id}`);
+  const notes = [];
+  if (rivals.length) notes.push(`Turniej: #${ind.parents[0]} wygrał z ${new Intl.ListFormat("pl").format(rivals)}`);
+  if (d.mutation?.forced) notes.push("Mutacja wymuszona: wynik był kopią");
+
   el.innerHTML = `
     <div class="chromo">
       ${rows
@@ -157,5 +163,5 @@ export function renderGenes(el, ind, individuals, sites, start) {
         .join("")}
     </div>
     ${legend}
-    <p class="story">${esc(ind.story ?? "")}</p>`;
+    ${notes.map((note) => `<p class="note">${note}</p>`).join("")}`;
 }

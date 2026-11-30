@@ -98,8 +98,7 @@ def _params(req: RunRequest) -> Params:
 
 @app.post("/api/run")
 def run(req: RunRequest) -> dict:
-    data, dist = distance_matrix(req.metric)
-    names = [s["city"] for s in data["sites"]]
+    _, dist = distance_matrix(req.metric)
     try:
         result = evolve(dist, req.start, _params(req))
     except ValueError as exc:
@@ -108,10 +107,7 @@ def run(req: RunRequest) -> dict:
     result["metric"] = req.metric
     result["exhaustive"] = ex
     result["rank"] = rank_of(result["best"]["length"], ex["lengths"])
-    narrator = Narrator(result, names, ex["optimum"]["length"], ex["count"])
-    result["narration"] = narrator.messages()
-    for ind in result["individuals"].values():
-        ind["story"] = narrator.origin(ind)
+    result["narration"] = Narrator(result, ex["optimum"]["length"], ex["count"]).messages()
     return result
 
 

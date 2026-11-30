@@ -328,7 +328,10 @@ textarea { width: 100%; min-height: 12rem; font: var(--f-s)/1.5 var(--mono); res
 #thoughts li > * { display: block; width: calc(100% + 1rem); margin: 0 -.5rem; padding: .625rem .5rem; border: 0; border-radius: var(--r-s); background: none; text-align: left; }
 #thoughts button { transition: background-color var(--hover); }
 #thoughts button:hover { background: var(--fill); }
-#thoughts .g { display: block; font-size: var(--f-s); font-weight: 600; color: var(--text-2); }
+#thoughts .g { display: flex; justify-content: space-between; font-size: var(--f-s); font-weight: 600; color: var(--text-2); }
+#thoughts .g span { color: var(--ok); }
+#thoughts b { display: block; font-weight: 600; }
+#thoughts .d { font-size: var(--f-s); color: var(--text-2); }
 #thoughts .record .g { color: var(--accent); }
 #thoughts .optimum .g { color: var(--ok); }
 #thoughts .stagnation .g, #thoughts .warn .g { color: var(--warn); }
@@ -379,7 +382,7 @@ textarea { width: 100%; min-height: 12rem; font: var(--f-s)/1.5 var(--mono); res
 .gene-legend { font-size: var(--f-s); display: flex; gap: .25rem .75rem; flex-wrap: wrap; color: var(--text-2); }
 .gene-legend span { display: flex; gap: .375rem; align-items: center; }
 .gene-legend .gene { font-style: normal; }
-.story { font-size: var(--f-s); color: var(--text-2); margin: .5rem 0 0; line-height: 1.5; }
+.note { font-size: var(--f-s); color: var(--text-2); margin: .25rem 0 0; }
 
 /* ---------- podpis nad odtwarzaczem ---------- */
 .caption-row {

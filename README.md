@@ -21,7 +21,7 @@ Dodatkowo:
 - **niezależna weryfikacja danych AI** w Wikidata (numer UNESCO, rok wpisu, położenie) i Nominatim/OpenStreetMap (czy współrzędne wskazują podany obiekt); dane z błędem weryfikacji nie są zapisywane jako aktualne,
 - **genealogia**: rysunki tras kolejnych przodków (co po rodzicach, co nowe) i geny z zaznaczonym odcinkiem krzyżowania i miejscem mutacji w chromosomie,
 - **tok myśli** algorytmu po polsku: nowe rekordy z wyjaśnieniem, jak powstały, stagnacja, zbieżność populacji,
-- **testy jednostkowe** (33), m.in. operatorów OX/PMX na przykładach podręcznikowych oraz zapisu danych z AI.
+- **testy jednostkowe** (35), m.in. operatorów OX/PMX na przykładach podręcznikowych oraz zapisu danych z AI.
 
 ## Uruchomienie
 

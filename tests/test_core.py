@@ -218,8 +218,23 @@ class TestNarrator(unittest.TestCase):
         d = random_matrix(6, 1)
         run = evolve(d, 0, Params(population=2, tournament=2, generations=5, seed=1))
         self.assertTrue(all(g["unique"] == 2 for g in run["generations"]))
-        messages = Narrator(run, list("ABCDEF"), exhaustive(d, 0)["optimum"]["length"], 120).messages()
+        messages = Narrator(run, exhaustive(d, 0)["optimum"]["length"], 120).messages()
         self.assertNotIn("warn", [m["kind"] for m in messages])
+
+    def test_messages_are_short(self):
+        d = random_matrix(6, 1)
+        run = evolve(d, 0, Params(seed=1))
+        messages = Narrator(run, exhaustive(d, 0)["optimum"]["length"], 120).messages()
+        self.assertTrue({"init", "record", "optimum", "summary"} <= {m["kind"] for m in messages})
+        for m in messages:
+            if m["kind"] != "gen":
+                self.assertLessEqual(len(f"{m['title']} {m['text']}".split()), 12, m)
+        self.assertIn(f"ziarno {run['seed']}", messages[0]["text"])
+
+    def test_origin_names_parents_and_operators(self):
+        narrator = Narrator({"individuals": {}}, 0, 120)
+        self.assertEqual(narrator.origin({"id": 35, "parents": [24, 10], "op": "OX+inversion"}), "#24 × #10 → #35, OX + inwersja")
+        self.assertEqual(narrator.origin({"id": 7, "parents": [3], "op": "swap"}), "#3 → #7, zamiana")
 
 
 if __name__ == "__main__":

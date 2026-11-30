@@ -258,7 +258,8 @@ function renderThoughts(g) {
     const li = document.createElement("li");
     li.className = m.kind;
     const tag = m.id ? "button" : "div";
-    li.innerHTML = `<${tag}>${m.kind === "gen" ? "" : `<span class="g">Pokolenie ${m.gen}</span>`}${esc(m.text)}</${tag}>`;
+    const head = m.kind === "gen" ? "" : `<span class="g">Pokolenie ${m.gen}${m.gain ? `<span>${m.gain}</span>` : ""}</span><b>${esc(m.title)}</b>`;
+    li.innerHTML = `<${tag}>${head}<span class="d">${esc(m.text)}</span></${tag}>`;
     if (m.id) {
       li.firstChild.title = "Pokaż ten osobnik w rodowodzie";
       li.firstChild.onclick = () => (pause(), selectIndividual(String(m.id)));
@@ -271,7 +272,7 @@ function renderThoughts(g) {
 
   const latest = msgs.slice(0, visible).findLast((m) => m.kind !== "gen");
   $("#caption").hidden = !latest || app.view === "thoughts"; // podpis powtarzałby listę
-  if (latest) $("#caption span").textContent = latest.text;
+  if (latest) $("#caption span").textContent = `${latest.title} · ${latest.text}`;
 }
 
 function showLastThought() {
