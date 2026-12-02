@@ -174,7 +174,7 @@ def main() -> None:
             # JPEG: kilka razy mniejszy od PNG, a pdfLaTeX (np. Overleaf) wkleja go bez przeliczania
             shot = dt.call("Page.captureScreenshot", format="jpeg", quality=88)
             (OUT / f"{name}.jpg").write_bytes(base64.b64decode(shot["data"]))
-            print(f"{name}.jpg  ←  {url}   ({state['tiles']} kafelków)")
+            print(f"{name}.jpg  <-  {url}   ({state['tiles']} kafelków)")
     finally:
         proc.terminate()
         proc.wait(timeout=20)

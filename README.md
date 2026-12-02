@@ -28,18 +28,28 @@ Dodatkowo:
 
 Wymagany Python ≥ 3.11 i dostęp do internetu (kafelki mapy, przy pierwszym uruchomieniu także OSRM).
 
+Linux i macOS:
+
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python app.py
 ```
 
-Następnie otwórz <http://127.0.0.1:8000>.
+Windows (PowerShell albo cmd):
+
+```bat
+py -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python app.py
+```
+
+Następnie otwórz <http://127.0.0.1:8000>. Jeśli port 8000 jest zajęty, aplikacja sama wybierze następny wolny i wypisze jego adres.
 
 ### Gemini (opcjonalnie, dla danych „na żywo”)
 
 1. Wygeneruj darmowy klucz w [Google AI Studio](https://aistudio.google.com/apikey).
-2. `cp .env.example .env` i wpisz `GEMINI_API_KEY=...` (opcjonalnie `GEMINI_MODEL=...`).
+2. Skopiuj `.env.example` do `.env` (Windows: `copy .env.example .env`) i wpisz `GEMINI_API_KEY=...` (opcjonalnie `GEMINI_MODEL=...`).
 3. Zrestartuj serwer. W widoku **Dane AI** wybierz model i kliknij **Pobierz dane**. AI sama wybierze obiekty.
 
 Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne obiekty wybrał i ich dane podał **Gemini 3.5 Flash-Lite**. Ten sam prompt dostał też **Claude Opus** w osobnej rozmowie, bez kontekstu i bez dostępu do Wikidata. Obie rozmowy są w `logs/`, a widok **Dane AI** porównuje odpowiedzi obu modeli. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **Użyj**.
@@ -49,6 +59,8 @@ Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne obiekty w
 ```bash
 .venv/bin/python -m unittest -v
 ```
+
+Na Windows: `.venv\Scripts\python -m unittest -v`.
 
 ## Interfejs
 

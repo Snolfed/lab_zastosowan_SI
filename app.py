@@ -289,7 +289,7 @@ def free_port(host: str, preferred: int, attempts: int = 20) -> int:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             if sock.connect_ex((host, port)) != 0:
                 return port
-    raise SystemExit(f"Porty {preferred}–{preferred + attempts - 1} są zajęte. Ustaw inny: PORT=9000 .venv/bin/python app.py")
+    raise SystemExit(f"Porty {preferred}–{preferred + attempts - 1} są zajęte. Ustaw inny w zmiennej środowiskowej PORT.")
 
 
 if __name__ == "__main__":
@@ -297,6 +297,6 @@ if __name__ == "__main__":
     preferred = int(os.environ.get("PORT", "8000"))
     port = free_port(host, preferred)
     if port != preferred:
-        print(f"Port {preferred} jest zajęty — używam {port}.")
-    print(f"UNESCO EVO-ROUTE → http://{host}:{port}")
+        print(f"Port {preferred} jest zajęty, używam {port}.")
+    print(f"UNESCO EVO-ROUTE: http://{host}:{port}")
     uvicorn.run(app, host=host, port=port)
