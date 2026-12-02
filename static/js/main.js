@@ -225,7 +225,7 @@ function renderRoutePanel(best) {
     ${minutes != null ? `${hhmm(minutes)} jazdy` : "odległość w linii prostej"}`;
   $("#best-id").innerHTML = `<b>#${best.id}</b>, pok. ${best.born}`;
 
-  const shortest = Math.min(...dist.flatMap((row, i) => row.filter((_, j) => j !== i)));
+  const longest = Math.max(...dist.flat());
   const last = route.length - 1;
   const items = [];
   route.forEach((siteIdx, k) => {
@@ -237,11 +237,12 @@ function renderRoutePanel(best) {
         <span><span class="name">${k === last ? "Powrót: " : ""}${esc(s.city)}</span>${k === last ? "" : `<span class="sub">${esc(s.name)}</span>`}</span>
       </button></li>`);
     if (k < last) {
+      // wysokość od 1× do 3× względem najdłuższego odcinka w macierzy, żeby długie dojazdy nie rozciągały panelu
       const to = route[k + 1];
       const d = dist[siteIdx][to];
       const t = road && run.metric === "road" ? `, ${hhmm(road.duration_min[siteIdx][to])}` : "";
       items.push(`
-        <li class="leg" style="--i:${items.length};--len:${(d / shortest).toFixed(3)}"><button data-from="${siteIdx}" data-to="${to}" title="Pokaż odcinek na mapie">
+        <li class="leg" style="--i:${items.length};--len:${Math.max(1, (3 * d) / longest).toFixed(3)}"><button data-from="${siteIdx}" data-to="${to}" title="Pokaż odcinek na mapie">
           <span class="bar"></span><span><b>${num(d, 1)} km</b>${t}</span>
         </button></li>`);
     }

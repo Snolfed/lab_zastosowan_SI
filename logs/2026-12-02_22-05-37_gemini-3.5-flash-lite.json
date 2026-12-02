@@ -1,0 +1,274 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "timestamp": "2026-12-02T22:05:32",
+  "system_prompt": "Jesteś ekspertem od światowego dziedzictwa UNESCO i geografii Polski. Odpowiadasz wyłącznie faktami, które potrafisz potwierdzić. Współrzędne podajesz w układzie WGS84 w stopniach dziesiętnych z dokładnością co najmniej 4 miejsc po przecinku i wskazują one konkretny, rozpoznawalny punkt obiektu (np. rynek, główny budynek).",
+  "prompt": "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. Podaj dane dokładnie tych 6 wpisów, w tej kolejności (numer wpisu, nazwa i miejscowość z Wikidata):\n1. nr 564: Osiedle Stare Miasto (Zamość)\n2. nr 1053: Drewniane kościoły południowej Małopolski (województwo małopolskie)\n3. nr 29: Stare Miasto (Kraków)\n4. nr 1127: Park Mużakowski (Łęknica)\n5. nr 31: Auschwitz-Birkenau (powiat oświęcimski)\n6. nr 905: Sanktuarium pasyjno-maryjne w Kalwarii Zebrzydowskiej (Kalwaria Zebrzydowska)\nJeśli wpis obejmuje kilka miejsc, wybierz jedno z nich w Polsce i podaj jego dane.\n\nDla każdego obiektu podaj:\n- id: krótki identyfikator ASCII małymi literami (np. \"krakow\"),\n- name: oficjalna polska nazwa wpisu UNESCO,\n- name_en: oficjalna angielska nazwa wpisu UNESCO,\n- city: miejscowość,\n- landmark: punkt reprezentatywny, którego dotyczą współrzędne (np. \"Rynek Główny\"),\n- unesco_id: numer referencyjny wpisu na liście UNESCO (liczba całkowita),\n- year: rok wpisu na listę,\n- criteria: kryteria wpisu, np. \"(ii)(iv)\",\n- lat, lon: współrzędne punktu reprezentatywnego (WGS84, stopnie dziesiętne),\n- description: jedno zdanie opisu po polsku.\nZwróć wyłącznie JSON zgodny ze schematem.",
+  "selection": {
+    "method": "random",
+    "seed": 20261202,
+    "pool": 18,
+    "drawn": [
+      564,
+      1053,
+      29,
+      1127,
+      31,
+      905
+    ]
+  },
+  "response_text": "{\n  \"sites\": [\n    {\n      \"id\": \"zamosc\",\n      \"name\": \"Stare Miasto w Zamościu\",\n      \"name_en\": \"Old City of Zamość\",\n      \"city\": \"Zamość\",\n      \"landmark\": \"Rynek Wielki\",\n      \"unesco_id\": 564,\n      \"year\": 1992,\n      \"criteria\": \"(i)(iv)\",\n      \"lat\": 50.7161,\n      \"lon\": 23.2508,\n      \"description\": \"Zamość to renesansowe miasto idealne zaprojektowane przez Bernarda Morando na zlecenie Jana Zamoyskiego.\"\n    },\n    {\n      \"id\": \"malopolska\",\n      \"name\": \"Drewniane kościoły południowej Małopolski\",\n      \"name_en\": \"Wooden Churches of Southern Malopolska\",\n      \"city\": \"Lipnica Murowana\",\n      \"landmark\": \"Kościół św. Leonarda\",\n      \"unesco_id\": 1053,\n      \"year\": 2003,\n      \"criteria\": \"(iii)(iv)\",\n      \"lat\": 49.8547,\n      \"lon\": 20.5367,\n      \"description\": \"Obiekt obejmuje unikalne średniowieczne kościoły drewniane reprezentujące różne style architektoniczne regionu.\"\n    },\n    {\n      \"id\": \"krakow\",\n      \"name\": \"Historyczne centrum Krakowa\",\n      \"name_en\": \"Historic Centre of Kraków\",\n      \"city\": \"Kraków\",\n      \"landmark\": \"Rynek Główny\",\n      \"unesco_id\": 29,\n      \"year\": 1978,\n      \"criteria\": \"(iv)\",\n      \"lat\": 50.0619,\n      \"lon\": 19.9368,\n      \"description\": \"Historyczne centrum Krakowa skupia wybitne zabytki architektury średniowiecznej, renesansowej i barokowej.\"\n    },\n    {\n      \"id\": \"muzakowski\",\n      \"name\": \"Park Mużakowski\",\n      \"name_en\": \"Muskau Park\",\n      \"city\": \"Łęknica\",\n      \"landmark\": \"Zamek w Parku Mużakowskim\",\n      \"unesco_id\": 1127,\n      \"year\": 2004,\n      \"criteria\": \"(i)(iv)\",\n      \"lat\": 51.5647,\n      \"lon\": 14.7178,\n      \"description\": \"Park Mużakowski to rozległy, transgraniczny park krajobrazowy w stylu angielskim położony nad Nysą Łużycką.\"\n    },\n    {\n      \"id\": \"auschwitz\",\n      \"name\": \"Auschwitz-Birkenau. Niemiecki nazistowski obóz koncentracyjny i zagłady (1940-1945)\",\n      \"name_en\": \"Auschwitz Birkenau. German Nazi Concentration and Extermination Camp (1940-1945)\",\n      \"city\": \"Oświęcim\",\n      \"landmark\": \"Brama główna obozu Auschwitz I\",\n      \"unesco_id\": 31,\n      \"year\": 1979,\n      \"criteria\": \"(vi)\",\n      \"lat\": 50.0264,\n      \"lon\": 19.2031,\n      \"description\": \"Były obóz koncentracyjny i zagłady jest globalnym symbolem ludobójstwa i zbrodni popełnionych podczas II wojny światowej.\"\n    },\n    {\n      \"id\": \"kalwaria\",\n      \"name\": \"Mannerystyczny zespół architektoniczno-krajobrazowy i park pielgrzymkowy w Kalwarii Zebrzydowskiej\",\n      \"name_en\": \"Mannerist Architectural and Park Landscape Complex and Pilgrimage Park in Kalwaria Zebrzydowska\",\n      \"city\": \"Kalwaria Zebrzydowska\",\n      \"landmark\": \"Bazylika Matki Bożej Anielskiej\",\n      \"unesco_id\": 905,\n      \"year\": 1999,\n      \"criteria\": \"(ii)(iv)\",\n      \"lat\": 49.8661,\n      \"lon\": 19.6769,\n      \"description\": \"Sanktuarium pasyjno-maryjne z XVII wieku harmonijnie wpisane w malowniczy krajobraz Beskidu Makowskiego.\"\n    }\n  ]\n}",
+  "thoughts": "",
+  "finish_reason": "STOP",
+  "usage": {
+    "promptTokenCount": 523,
+    "candidatesTokenCount": 1109,
+    "totalTokenCount": 1632,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 523
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "elapsed_s": 3.06,
+  "sites": [
+    {
+      "id": "zamosc",
+      "name": "Stare Miasto w Zamościu",
+      "name_en": "Old City of Zamość",
+      "city": "Zamość",
+      "landmark": "Rynek Wielki",
+      "unesco_id": 564,
+      "year": 1992,
+      "criteria": "(i)(iv)",
+      "lat": 50.7161,
+      "lon": 23.2508,
+      "description": "Zamość to renesansowe miasto idealne zaprojektowane przez Bernarda Morando na zlecenie Jana Zamoyskiego."
+    },
+    {
+      "id": "malopolska",
+      "name": "Drewniane kościoły południowej Małopolski",
+      "name_en": "Wooden Churches of Southern Malopolska",
+      "city": "Lipnica Murowana",
+      "landmark": "Kościół św. Leonarda",
+      "unesco_id": 1053,
+      "year": 2003,
+      "criteria": "(iii)(iv)",
+      "lat": 49.8547,
+      "lon": 20.5367,
+      "description": "Obiekt obejmuje unikalne średniowieczne kościoły drewniane reprezentujące różne style architektoniczne regionu."
+    },
+    {
+      "id": "krakow",
+      "name": "Historyczne centrum Krakowa",
+      "name_en": "Historic Centre of Kraków",
+      "city": "Kraków",
+      "landmark": "Rynek Główny",
+      "unesco_id": 29,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 50.0619,
+      "lon": 19.9368,
+      "description": "Historyczne centrum Krakowa skupia wybitne zabytki architektury średniowiecznej, renesansowej i barokowej."
+    },
+    {
+      "id": "muzakowski",
+      "name": "Park Mużakowski",
+      "name_en": "Muskau Park",
+      "city": "Łęknica",
+      "landmark": "Zamek w Parku Mużakowskim",
+      "unesco_id": 1127,
+      "year": 2004,
+      "criteria": "(i)(iv)",
+      "lat": 51.5647,
+      "lon": 14.7178,
+      "description": "Park Mużakowski to rozległy, transgraniczny park krajobrazowy w stylu angielskim położony nad Nysą Łużycką."
+    },
+    {
+      "id": "auschwitz",
+      "name": "Auschwitz-Birkenau. Niemiecki nazistowski obóz koncentracyjny i zagłady (1940-1945)",
+      "name_en": "Auschwitz Birkenau. German Nazi Concentration and Extermination Camp (1940-1945)",
+      "city": "Oświęcim",
+      "landmark": "Brama główna obozu Auschwitz I",
+      "unesco_id": 31,
+      "year": 1979,
+      "criteria": "(vi)",
+      "lat": 50.0264,
+      "lon": 19.2031,
+      "description": "Były obóz koncentracyjny i zagłady jest globalnym symbolem ludobójstwa i zbrodni popełnionych podczas II wojny światowej."
+    },
+    {
+      "id": "kalwaria",
+      "name": "Mannerystyczny zespół architektoniczno-krajobrazowy i park pielgrzymkowy w Kalwarii Zebrzydowskiej",
+      "name_en": "Mannerist Architectural and Park Landscape Complex and Pilgrimage Park in Kalwaria Zebrzydowska",
+      "city": "Kalwaria Zebrzydowska",
+      "landmark": "Bazylika Matki Bożej Anielskiej",
+      "unesco_id": 905,
+      "year": 1999,
+      "criteria": "(ii)(iv)",
+      "lat": 49.8661,
+      "lon": 19.6769,
+      "description": "Sanktuarium pasyjno-maryjne z XVII wieku harmonijnie wpisane w malowniczy krajobraz Beskidu Makowskiego."
+    }
+  ],
+  "validation_errors": [],
+  "verification": [
+    {
+      "id": "zamosc",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q3678597",
+        "label": "Osiedle Stare Miasto",
+        "whs": "564",
+        "year": 1992,
+        "year_ok": true,
+        "distance_km": 0.74
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Wielki, Zamość",
+        "found": "Rynek Wielki, Osiedle Stare Miasto, Zamość, województwo lubelskie, 22-400, Polska",
+        "lat": 50.7170694,
+        "lon": 23.2525879,
+        "distance_km": 0.166
+      },
+      "status": "ok"
+    },
+    {
+      "id": "malopolska",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q854267",
+        "label": "Drewniane kościoły południowej Małopolski",
+        "whs": "1053",
+        "year": 2003,
+        "year_ok": true,
+        "distance_km": 0.77,
+        "nearest": "Kościół św. Leonarda w Lipnicy"
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Kościół św. Leonarda, Lipnica Murowana",
+        "found": "Kościół pw. Świętego Leonarda, 223, Lipnica Dolna, gmina Lipnica Murowana, powiat bocheński, województwo małopolskie, 32-724, Polska",
+        "lat": 49.8604588,
+        "lon": 20.5304143,
+        "distance_km": 0.783
+      },
+      "status": "ok"
+    },
+    {
+      "id": "krakow",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q652634",
+        "label": "Stare Miasto",
+        "whs": "29",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.022
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Główny, Kraków",
+        "found": "Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+        "lat": 50.0614956,
+        "lon": 19.9371133,
+        "distance_km": 0.05
+      },
+      "status": "ok"
+    },
+    {
+      "id": "muzakowski",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q156308",
+        "label": "Park Mużakowski",
+        "whs": "1127",
+        "year": 2004,
+        "year_ok": true,
+        "distance_km": 1.943
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Zamek w Parku Mużakowskim, Łęknica",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "auschwitz",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q7341",
+        "label": "Auschwitz-Birkenau",
+        "whs": "31",
+        "year": 1979,
+        "year_ok": true,
+        "distance_km": 0.134,
+        "nearest": "Auschwitz I"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Brama główna obozu Auschwitz I, Oświęcim",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "kalwaria",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q1280433",
+        "label": "Sanktuarium pasyjno-maryjne w Kalwarii Zebrzydowskiej",
+        "whs": "905",
+        "year": 1999,
+        "year_ok": true,
+        "distance_km": 0.781
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Bazylika Matki Bożej Anielskiej, Kalwaria Zebrzydowska",
+        "found": "Bazylika Matki Bożej Anielskiej, 46, Bernardyńska, Klasztor, Kalwaria Zebrzydowska, gmina Kalwaria Zebrzydowska, powiat wadowicki, województwo małopolskie, 34-130, Polska",
+        "lat": 49.8600865,
+        "lon": 19.6718212,
+        "distance_km": 0.761
+      },
+      "status": "ok"
+    }
+  ],
+  "accepted": true,
+  "raw_response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"sites\": [\n    {\n      \"id\": \"zamosc\",\n      \"name\": \"Stare Miasto w Zamościu\",\n      \"name_en\": \"Old City of Zamość\",\n      \"city\": \"Zamość\",\n      \"landmark\": \"Rynek Wielki\",\n      \"unesco_id\": 564,\n      \"year\": 1992,\n      \"criteria\": \"(i)(iv)\",\n      \"lat\": 50.7161,\n      \"lon\": 23.2508,\n      \"description\": \"Zamość to renesansowe miasto idealne zaprojektowane przez Bernarda Morando na zlecenie Jana Zamoyskiego.\"\n    },\n    {\n      \"id\": \"malopolska\",\n      \"name\": \"Drewniane kościoły południowej Małopolski\",\n      \"name_en\": \"Wooden Churches of Southern Malopolska\",\n      \"city\": \"Lipnica Murowana\",\n      \"landmark\": \"Kościół św. Leonarda\",\n      \"unesco_id\": 1053,\n      \"year\": 2003,\n      \"criteria\": \"(iii)(iv)\",\n      \"lat\": 49.8547,\n      \"lon\": 20.5367,\n      \"description\": \"Obiekt obejmuje unikalne średniowieczne kościoły drewniane reprezentujące różne style architektoniczne regionu.\"\n    },\n    {\n      \"id\": \"krakow\",\n      \"name\": \"Historyczne centrum Krakowa\",\n      \"name_en\": \"Historic Centre of Kraków\",\n      \"city\": \"Kraków\",\n      \"landmark\": \"Rynek Główny\",\n      \"unesco_id\": 29,\n      \"year\": 1978,\n      \"criteria\": \"(iv)\",\n      \"lat\": 50.0619,\n      \"lon\": 19.9368,\n      \"description\": \"Historyczne centrum Krakowa skupia wybitne zabytki architektury średniowiecznej, renesansowej i barokowej.\"\n    },\n    {\n      \"id\": \"muzakowski\",\n      \"name\": \"Park Mużakowski\",\n      \"name_en\": \"Muskau Park\",\n      \"city\": \"Łęknica\",\n      \"landmark\": \"Zamek w Parku Mużakowskim\",\n      \"unesco_id\": 1127,\n      \"year\": 2004,\n      \"criteria\": \"(i)(iv)\",\n      \"lat\": 51.5647,\n      \"lon\": 14.7178,\n      \"description\": \"Park Mużakowski to rozległy, transgraniczny park krajobrazowy w stylu angielskim położony nad Nysą Łużycką.\"\n    },\n    {\n      \"id\": \"auschwitz\",\n      \"name\": \"Auschwitz-Birkenau. Niemiecki nazistowski obóz koncentracyjny i zagłady (1940-1945)\",\n      \"name_en\": \"Auschwitz Birkenau. German Nazi Concentration and Extermination Camp (1940-1945)\",\n      \"city\": \"Oświęcim\",\n      \"landmark\": \"Brama główna obozu Auschwitz I\",\n      \"unesco_id\": 31,\n      \"year\": 1979,\n      \"criteria\": \"(vi)\",\n      \"lat\": 50.0264,\n      \"lon\": 19.2031,\n      \"description\": \"Były obóz koncentracyjny i zagłady jest globalnym symbolem ludobójstwa i zbrodni popełnionych podczas II wojny światowej.\"\n    },\n    {\n      \"id\": \"kalwaria\",\n      \"name\": \"Mannerystyczny zespół architektoniczno-krajobrazowy i park pielgrzymkowy w Kalwarii Zebrzydowskiej\",\n      \"name_en\": \"Mannerist Architectural and Park Landscape Complex and Pilgrimage Park in Kalwaria Zebrzydowska\",\n      \"city\": \"Kalwaria Zebrzydowska\",\n      \"landmark\": \"Bazylika Matki Bożej Anielskiej\",\n      \"unesco_id\": 905,\n      \"year\": 1999,\n      \"criteria\": \"(ii)(iv)\",\n      \"lat\": 49.8661,\n      \"lon\": 19.6769,\n      \"description\": \"Sanktuarium pasyjno-maryjne z XVII wieku harmonijnie wpisane w malowniczy krajobraz Beskidu Makowskiego.\"\n    }\n  ]\n}",
+              "thoughtSignature": "EqQBCqEBAVjVB3sQft35LH/IrljYxpQEJajKRUL0GiV/L7hX5Shs2Jv4yaYkIU06/2YAaipRqH4UG5mk1p0XSsUUw8AiUxasO6I2OE74ZIVVOB/hQf6QUoXlOXwSxbrOH/oymcrBa81+HSNpPLl2SmUQmlrVucWglxnnonNNrovSx9xUckNUWwBaVZ0SUnE16x7ivIdReHnzpbhCk5HmeR3YtIaVebs="
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 523,
+      "candidatesTokenCount": 1109,
+      "totalTokenCount": 1632,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 523
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.5-flash-lite",
+    "responseId": "GYgQa_SnO5CK7M8P_qXI8AU"
+  }
+}

@@ -482,5 +482,15 @@
   "Q854267": "województwo małopolskie",
   "Q9390606": "Toruń",
   "Q9395907": "Gdynia"
+ },
+ "nominatim:Kościół św. Leonarda, Lipnica Murowana": {
+  "name": "Kościół pw. Świętego Leonarda, 223, Lipnica Dolna, gmina Lipnica Murowana, powiat bocheński, województwo małopolskie, 32-724, Polska",
+  "lat": 49.8604588,
+  "lon": 20.5304143
+ },
+ "nominatim:Bazylika Matki Bożej Anielskiej, Kalwaria Zebrzydowska": {
+  "name": "Bazylika Matki Bożej Anielskiej, 46, Bernardyńska, Klasztor, Kalwaria Zebrzydowska, gmina Kalwaria Zebrzydowska, powiat wadowicki, województwo małopolskie, 34-130, Polska",
+  "lat": 49.8600865,
+  "lon": 19.6718212
  }
 }

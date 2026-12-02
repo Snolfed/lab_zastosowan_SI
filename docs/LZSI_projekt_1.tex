@@ -116,7 +116,7 @@ Projekt dotyczy znalezienia najkrótszej zamkniętej trasy objazdowej przez sze�
   \item Zbadano, przy jakich parametrach algorytm najszybciej i~najpewniej znajduje najlepszą trasę.
 \end{enumerate}
 
-\paragraph{Wylosowane obiekty.} Obiektów nie wybieraliśmy sami: program wylosował sześć z~\DrawPool{} polskich wpisów UNESCO, które podaje Wikidata (ziarno \DrawSeed, czyli data losowania, ustalone przed losowaniem). Pierwszy wylosowany obiekt jest startem trasy (tab.~\ref{tab:obiekty}). W~pierwszej wersji projektu sześć obiektów wybraliśmy sami; tamte dane i~rozmowy zostały w~\texttt{logs/} i~są oznaczone jako ,,wybrane przez nas''.
+\paragraph{Wylosowane obiekty.} Obiektów nie wybieraliśmy sami: program wylosował sześć z~\DrawPool{} polskich wpisów UNESCO, które podaje Wikidata (ziarno \DrawSeed, czyli data losowania, ustalone przed losowaniem). Pierwszy wylosowany obiekt jest startem trasy (tab.~\ref{tab:obiekty}).
 
 \begin{table}[H]
 \centering\small
@@ -246,7 +246,7 @@ Obiekt & nr i~rok wpisu & odchylenie & punkt reprezentatywny & odchylenie & wyni
 
 {\sloppy Pełny zapis rozmowy jest w~pliku \texttt{logs/\allowbreak\AILog}, a~w~aplikacji w~widoku ,,Dane AI'' (rys.~\ref{fig:ai}).\par}
 
-\paragraph{Porównanie modeli AI.} Tab.~\ref{tab:porownanie} zestawia odpowiedzi różnych rozmów na ten sam zestaw obiektów: dla każdego obiektu odległość punktu podanego przez model od punktu w~Wikidata i~od miejsca znalezionego w~OpenStreetMap. Na sześć obiektów wybranych w~pierwszej wersji projektu Claude i~Gemini podały niemal te same współrzędne (różnice kilkudziesięciu metrów). Przy wylosowanych obiektach pierwsza odpowiedź Claude została odrzucona: wpis nr~564, który Wikidata nazywa tylko ,,Osiedle Stare Miasto'', model wziął za Toruń, a~weryfikacja wykazała, że punkt leży ponad 400~km od Zamościa. Po dopisaniu do promptu miejscowości z~Wikidata druga rozmowa dała poprawne dane. Ten przypadek pokazuje, po co jest niezależna weryfikacja: model podał pewnie brzmiącą, ale błędną odpowiedź.
+\paragraph{Porównanie modeli AI.} Ten sam prompt z~tymi samymi wylosowanymi obiektami dostał też model Google Gemini~3.5~Flash-Lite. Tab.~\ref{tab:porownanie} zestawia obie odpowiedzi: dla każdego obiektu odległość punktu podanego przez model od punktu w~Wikidata i~od miejsca znalezionego w~OpenStreetMap. Oba modele podały wszystkie sześć wpisów zgodnie z~Wikidata (odchylenia poniżej 2~km). Różnią się wyborem punktu: przy wpisie nr~1053 (drewniane kościoły południowej Małopolski) Gemini wybrał kościół w~Lipnicy Murowanej, a~Claude w~Dębnie, co prompt dopuszcza. OpenStreetMap częściej znajdował punkty podane przez Gemini (4 z~6), bo ten model opisywał je krócej, np. ,,Rynek Wielki'' zamiast ,,Rynek Wielki z~ratuszem''.
 
 \begin{table}[H]
 \centering\small

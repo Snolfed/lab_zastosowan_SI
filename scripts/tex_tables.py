@@ -135,12 +135,18 @@ def main() -> None:
     }
 
     # --- porównanie modeli AI: zestawy obiektów, na które odpowiedziało kilka rozmów ---
-    names = {"gemini": "Gemini", "claude": "Claude"}
+    def model_label(model: str) -> str:  # gemini-3.5-flash-lite → Gemini 3.5 Flash-Lite, claude-opus-5-5 → Claude Opus 5.5
+        name, *rest = model.split("-")
+        if name == "claude":
+            return f"Claude {rest[0].title()} {'.'.join(rest[1:])}"
+        return f"{name.title()} {rest[0]} {'-'.join(r.title() for r in rest[1:])}"
+
+    assert model_label("gemini-3.5-flash-lite") == "Gemini 3.5 Flash-Lite" and model_label("claude-opus-5-5") == "Claude Opus 5.5"
     blocks = []
     for group in compare_logs():
         answers = group["answers"]
         city_of = lambda i: (next((a for a in answers if a["accepted"]), answers[0]))["cells"][str(i)]["city"]
-        head = " & ".join(f"\\makecell{{{names.get(a['provider'], a['provider'])} {a['model'].split('-')[-2] if a['provider'] == 'gemini' else 'Opus'}\\\\"
+        head = " & ".join(f"\\makecell{{{model_label(a['model'])}\\\\"
                           f"\\footnotesize {a['timestamp'][:10]}, {'przyjęta' if a['accepted'] else 'odrzucona'}}}" for a in answers)
         body = []
         for i in group["unesco_ids"]:

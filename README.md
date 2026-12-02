@@ -43,7 +43,7 @@ Następnie otwórz <http://127.0.0.1:8000>.
 2. `cp .env.example .env` i wpisz `GEMINI_API_KEY=...` (opcjonalnie `GEMINI_MODEL=...`).
 3. Zrestartuj serwer. W widoku **Dane AI** zobaczysz wylosowane obiekty (**Losuj inne** losuje nowe), wybierz model i kliknij **Pobierz dane**.
 
-Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne obiekty wylosował program (ziarno 20261202, czyli data losowania), a ich dane podał **Claude Opus** w osobnej rozmowie z tym samym promptem, bo nie było wiadomo, ile zostało limitu API Gemini. Pierwsza odpowiedź Claude pomyliła wpis nr 564 (Zamość) z Toruniem i została odrzucona przez weryfikację; po dopisaniu do promptu miejscowości z Wikidata druga przeszła. W `logs/` są też rozmowy z pierwszej wersji projektu, w której 6 obiektów wybraliśmy sami (oznaczone *wybrane przez nas*). Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **Użyj**.
+Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne obiekty wylosował program (ziarno 20261202, czyli data losowania), a ich dane podał **Claude Opus** w osobnej rozmowie z tym samym promptem, bo nie było wiadomo, ile zostało limitu API Gemini. Ten sam prompt dostał też **Gemini 3.5 Flash-Lite**. Obie rozmowy są w `logs/`, a widok **Dane AI** porównuje odpowiedzi obu modeli. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **Użyj**.
 
 ### Testy
 
