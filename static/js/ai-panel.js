@@ -11,10 +11,36 @@ function providerName(src) {
   return src.provider === "gemini" ? `Gemini (${src.model})` : src.provider === "claude" ? `Claude (${src.model})` : src.model;
 }
 
+// Kto wybrał obiekty: AI sama (prompt z aplikacji) czy prompt zmieniony ręcznie.
+export function selectionName(sel) {
+  return { ai: "losowo wybrała AI", prompt: "prompt zmieniony ręcznie" }[sel?.method] ?? "nieznany";
+}
+
 export function sourceChip(state) {
   const v = state.verification ?? [];
-  const ok = v.filter((x) => x.status === "ok").length;
-  return `${esc(providerName(state.source))}, <span class="${ok === v.length ? "ok" : ""}">zweryfikowane ${ok}/${v.length}</span>`;
+  const ok = (src) => v.filter((x) => x[src]?.status === "ok").length;
+  const part = (label, src) => `<span class="${ok(src) === v.length ? "ok" : ""}">${label} ${ok(src)}/${v.length}</span>`;
+  const name = { gemini: "Gemini", claude: "Claude" }[state.source.provider] ?? state.source.model; // pełna nazwa modelu jest w panelu
+  return `<span>${esc(name)}, ${part("Wikidata", "wikidata")}, ${part("OSM", "nominatim")}</span>`; // jeden element, bo przycisk ma flex z odstępem
+}
+
+// Porównanie rozmów z AI (dane z /api/ai/compare). Każdy model sam wybrał obiekty, więc porównujemy wybór
+// i to, ile podanych punktów potwierdziły Wikidata i OpenStreetMap (Nominatim).
+export function compareAITable(answers) {
+  if (answers.length < 2) return `<p class="hint">Porównanie pojawi się, gdy będą co najmniej dwie rozmowy z AI.</p>`;
+  const ok = (a, key) => a.sites.filter((s) => s[key] === "ok").length;
+  const farthest = (a) => Math.max(...a.sites.map((s) => s.wikidata_km ?? 0));
+  const rows = answers
+    .map((a) => `<tr><th scope="row">${esc(providerName(a))}<span class="row-meta">${esc(a.timestamp.slice(0, 10))}, ${a.accepted ? "przyjęta" : "odrzucona"}</span></th>
+      <td class="cities">${a.sites.map((s) => esc(s.city)).join(", ")}</td>
+      <td>${ok(a, "wikidata")}/${a.sites.length}</td><td>${ok(a, "nominatim")}/${a.sites.length}</td><td>${dist(farthest(a))}</td></tr>`)
+    .join("");
+  const ids = answers.map((a) => new Set(a.sites.map((s) => s.unesco_id)));
+  const common = answers[0].sites.filter((s) => ids.every((set) => set.has(s.unesco_id))).map((s) => s.city);
+  return `<div class="table-box"><table class="compare ai-compare">
+      <thead><tr><td></td><th scope="col">Wybrane obiekty</th><th scope="col">Wikidata</th><th scope="col">OSM</th><th scope="col">Najdalej od Wikidata</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <p class="hint">Wszystkie modele wybrały: ${common.length ? esc(common.join(", ")) : "nic wspólnego"}.</p>`;
 }
 
 export class AIPanel {
@@ -33,6 +59,7 @@ export class AIPanel {
         <h3>Źródło danych</h3>
         <dl class="kv">
           <dt>Model AI</dt><dd>${esc(providerName(src))}</dd>
+          <dt>Wybór obiektów</dt><dd>${esc(selectionName(src.selection))}</dd>
           <dt>Pozyskano</dt><dd>${esc(src.timestamp)}</dd>
           <dt>Log rozmowy</dt><dd>logs/${esc(src.log)}</dd>
         </dl>
@@ -60,7 +87,16 @@ export class AIPanel {
             .join("")}
         </ul>
         <p class="hint">Wikidata: czy numer wpisu istnieje, czy zgadza się rok wpisu i położenie. Nominatim (OpenStreetMap): odległość
-        współrzędnych od AI do wskazanego punktu reprezentatywnego. Progi OK: ≤ 2 km (Wikidata), ≤ 1 km (Nominatim).</p>
+        współrzędnych od AI do wskazanego punktu reprezentatywnego. Progi OK: ≤ 2 km (Wikidata), ≤ 1 km (Nominatim).
+        „Uwaga” przy Nominatim zwykle znaczy, że OpenStreetMap nie znalazł opisowej nazwy punktu (np. „Rynek Wielki z ratuszem”),
+        a nie że dane są błędne. Błędne dane mają status „błąd” i nie są używane.</p>
+      </div>
+
+      <div class="card">
+        <h3>Porównanie modeli AI</h3>
+        <div id="ai-compare"><span class="spinner"></span></div>
+        <p class="hint">Ten sam prompt, różne modele: każdy sam wybrał obiekty. Wikidata i OSM: ile podanych punktów potwierdziło
+        każde źródło. Najdalej: największa odległość punktu od AI od punktu w Wikidata.</p>
       </div>
 
       <div class="card" id="gemini-card">
@@ -78,6 +114,9 @@ export class AIPanel {
     if (state.gemini.configured) this.wireGemini();
     if (this.lastReply) this.showReply(this.lastReply);
     this.renderLogs();
+    api("/api/ai/compare")
+      .then((groups) => (this.el.querySelector("#ai-compare").innerHTML = compareAITable(groups)))
+      .catch((e) => (this.el.querySelector("#ai-compare").innerHTML = `<p class="err">${esc(e.message)}</p>`));
   }
 
   geminiSetup() {
@@ -103,7 +142,11 @@ export class AIPanel {
   async wireGemini() {
     const select = this.el.querySelector("#gemini-model");
     const go = this.el.querySelector("#gemini-go"); // wyłączony, dopóki nie ma listy modeli
-    const [models, prompt] = await Promise.all([api("/api/ai/models").catch((e) => ({ error: e.message })), api("/api/ai/prompt")]);
+    const [models, prompt] = await Promise.all([
+      api("/api/ai/models").catch((e) => ({ error: e.message })),
+      api("/api/ai/prompt").catch((e) => ({ error: e.message })),
+    ]);
+    if (prompt.error) return toast(prompt.error);
     this.el.querySelector("#gemini-prompt").value = this.promptDraft ?? prompt.prompt;
     this.el.querySelector("#gemini-prompt").oninput = (e) => (this.promptDraft = e.target.value);
     this.el.querySelector("#gemini-system").textContent = prompt.system + "\n\n" + JSON.stringify(prompt.schema, null, 2);
@@ -167,6 +210,7 @@ export class AIPanel {
           const used = l.file === this.state.source.log;
           return `<li>
             <div class="row-top"><span>${esc(l.provider)}, ${esc(l.model)}</span>${l.accepted ? pill("ok", used ? "w użyciu" : "poprawne") : pill("fail", "odrzucone")}</div>
+            <div class="row-meta">Obiekty: ${esc(selectionName(l.selection))}</div>
             <div class="row-actions"><span class="row-meta">${esc(l.timestamp)}</span>
               <button class="btn plain" data-show="${esc(l.file)}">Pokaż</button>
               ${l.accepted && !used ? `<button class="btn" data-apply="${esc(l.file)}">Użyj</button>` : ""}</div>
@@ -203,6 +247,7 @@ export class AIPanel {
     modal(`
       <h3>Rozmowa z AI — ${esc(log.provider)} · ${esc(log.model)}</h3>
       <dl class="kv"><dt>Czas</dt><dd>${esc(log.timestamp)}</dd><dt>Plik</dt><dd>logs/${esc(name)}</dd>
+      <dt>Wybór obiektów</dt><dd>${esc(selectionName(log.selection))}${log.selection?.note ? `. ${esc(log.selection.note)}` : ""}</dd>
       ${log.note ? `<dt>Uwagi</dt><dd>${esc(log.note)}</dd>` : ""}</dl>
       <h4 class="muted">Instrukcja systemowa</h4><pre>${esc(log.system_prompt)}</pre>
       <h4 class="muted">Prompt użytkownika</h4><pre>${esc(log.prompt)}</pre>

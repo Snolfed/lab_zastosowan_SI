@@ -58,7 +58,7 @@ class TestSnippets(unittest.TestCase):
 class TestAIFetch(TempData):
     def fetch(self, sites):
         with patch.object(app.gemini, "generate", return_value=reply(sites)):
-            return app.ai_fetch(app.FetchRequest(model="test"))
+            return app.ai_fetch(app.FetchRequest(model="test", prompt="test"))
 
     def test_rejected_reply_is_logged_and_keeps_old_data(self):
         result = self.fetch([SITES[4]] * 6)
@@ -85,6 +85,24 @@ class TestAIFetch(TempData):
             app.ai_apply_log(name)
         self.assertEqual(ctx.exception.status_code, 422)
         self.assertEqual(store.load_sites(), OLD)
+
+
+class TestAIChoice(TempData):
+    def fetch(self, sites, prompt):
+        with patch.object(app.gemini, "generate", return_value=reply(sites)), patch.object(app, "verify_sites", return_value=[]):
+            return app.ai_fetch(app.FetchRequest(model="test", prompt=prompt))
+
+    def test_ai_chooses_five_to_seven_sites_and_first_is_the_start(self):
+        result = self.fetch(list(reversed(SITES)), app.ai_prompt()["prompt"])
+        self.assertTrue(result["accepted"], result["validation_errors"])
+        self.assertEqual(result["selection"], {"method": "ai"})
+        self.assertEqual([s["unesco_id"] for s in store.load_sites()["sites"]], [s["unesco_id"] for s in reversed(SITES)])
+        too_few = self.fetch(SITES[:4], app.PROMPT)
+        self.assertFalse(too_few["accepted"])
+        self.assertIn("od 5 do 7", too_few["validation_errors"][0])
+
+    def test_edited_prompt_is_marked_as_edited(self):
+        self.assertEqual(self.fetch(SITES, "mój prompt")["selection"], {"method": "prompt"})
 
 
 class TestAPI(unittest.TestCase):

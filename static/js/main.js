@@ -106,7 +106,7 @@ async function loadState(rerun = false) {
   pick($("#metric"), $(`#metric [data-metric="${app.metric}"]`));
 
   const startSel = $("#start-select");
-  const previous = startSel.value || URL_PARAMS.get("start") || "krakow";
+  const previous = startSel.value || URL_PARAMS.get("start"); // domyślnie pierwszy obiekt, czyli pierwszy wybrany przez AI
   startSel.innerHTML = state.sites.map((s) => `<option value="${s.id}">${esc(s.city)}</option>`).join("");
   startSel.value = state.sites.some((s) => s.id === previous) ? previous : state.sites[0].id;
   app.start = state.sites.findIndex((s) => s.id === startSel.value);
@@ -225,7 +225,7 @@ function renderRoutePanel(best) {
     ${minutes != null ? `${hhmm(minutes)} jazdy` : "odległość w linii prostej"}`;
   $("#best-id").innerHTML = `<b>#${best.id}</b>, pok. ${best.born}`;
 
-  const shortest = Math.min(...dist.flatMap((row, i) => row.filter((_, j) => j !== i)));
+  const longest = Math.max(...dist.flat());
   const last = route.length - 1;
   const items = [];
   route.forEach((siteIdx, k) => {
@@ -237,11 +237,12 @@ function renderRoutePanel(best) {
         <span><span class="name">${k === last ? "Powrót: " : ""}${esc(s.city)}</span>${k === last ? "" : `<span class="sub">${esc(s.name)}</span>`}</span>
       </button></li>`);
     if (k < last) {
+      // wysokość od 1× do 3× względem najdłuższego odcinka w macierzy, żeby długie dojazdy nie rozciągały panelu
       const to = route[k + 1];
       const d = dist[siteIdx][to];
       const t = road && run.metric === "road" ? `, ${hhmm(road.duration_min[siteIdx][to])}` : "";
       items.push(`
-        <li class="leg" style="--i:${items.length};--len:${(d / shortest).toFixed(3)}"><button data-from="${siteIdx}" data-to="${to}" title="Pokaż odcinek na mapie">
+        <li class="leg" style="--i:${items.length};--len:${Math.max(1, (3 * d) / longest).toFixed(3)}"><button data-from="${siteIdx}" data-to="${to}" title="Pokaż odcinek na mapie">
           <span class="bar"></span><span><b>${num(d, 1)} km</b>${t}</span>
         </button></li>`);
     }
@@ -513,10 +514,10 @@ function setSettings({ form, metric, start }) {
   $("#start-select").value = app.state.sites[start].id;
 }
 
-// Pokaz zawsze startuje z Krakowa i liczy po drogach, o ile są dostępne.
+// Pokaz zawsze startuje z pierwszego obiektu (pierwszego wybranego przez AI) i liczy po drogach, o ile są dostępne.
 const showPlace = () => ({
   metric: app.state.matrices.road ? "road" : "haversine",
-  start: Math.max(0, app.state.sites.findIndex((s) => s.id === "krakow")),
+  start: 0,
 });
 
 let beforeShow = null; // ustawienia, widok i przebieg sprzed pokazu

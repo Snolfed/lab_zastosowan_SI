@@ -1,109 +1,172 @@
 {
   "source": {
     "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "log": "2026-10-22_10-53-38_gemini-3.8-flash.json",
-    "timestamp": "2026-10-22T10:53:35"
+    "model": "gemini-3.5-flash-lite",
+    "log": "2026-12-02_22-20-23_gemini-3.5-flash-lite.json",
+    "timestamp": "2026-12-02T22:20:16",
+    "selection": {
+      "method": "ai"
+    }
   },
   "sites": [
     {
-      "id": "malbork",
-      "name": "Zamek krzyżacki w Malborku",
-      "name_en": "Castle of the Teutonic Order in Malbork",
-      "city": "Malbork",
-      "landmark": "Zamek Wysoki",
-      "unesco_id": 847,
-      "year": 1997,
-      "criteria": "(ii)(iii)(iv)",
-      "lat": 54.0398,
-      "lon": 19.028,
-      "description": "Monumentalna gotycka twierdza ceglana będąca dawną stolicą zakonu krzyżackiego i unikatowym dziełem architektury obronnej."
+      "id": "krakow",
+      "name": "Historyczne centrum Krakowa",
+      "name_en": "Historic Centre of Kraków",
+      "city": "Kraków",
+      "landmark": "Sukiennice",
+      "unesco_id": 29,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 50.0619,
+      "lon": 19.9373,
+      "description": "Historyczne centrum Krakowa zachowało unikalny średniowieczny układ urbanistyczny z największym placem targowym w Europie."
     },
     {
-      "id": "torun",
-      "name": "Średniowieczny zespół miejski Torunia",
-      "name_en": "Medieval Town of Toruń",
-      "city": "Toruń",
-      "landmark": "Rynek Staromiejski",
-      "unesco_id": 835,
-      "year": 1997,
-      "criteria": "(ii)(iv)",
-      "lat": 53.0103,
-      "lon": 18.6048,
-      "description": "Znakomicie zachowany średniowieczny zespół urbanistyczny z bezcennymi zabytkami gotyku ceglanego oraz miejscem narodzin Mikołaja Kopernika."
+      "id": "wieliczka",
+      "name": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+      "name_en": "Wieliczka and Bochnia Royal Salt Mines",
+      "city": "Wieliczka",
+      "landmark": "Szyb Regera",
+      "unesco_id": 32,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 49.9839,
+      "lon": 20.0592,
+      "description": "Kopalnia soli w Wieliczce słynie z podziemnych kaplic, komór i korytarzy wykutych w solnych skałach przez pokolenia górników."
+    },
+    {
+      "id": "auschwitz",
+      "name": "Auschwitz-Birkenau – niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)",
+      "name_en": "Auschwitz Birkenau – German Nazi Concentration and Extermination Camp (1940–1945)",
+      "city": "Oświęcim",
+      "landmark": "Brama główna obozu Auschwitz I",
+      "unesco_id": 31,
+      "year": 1979,
+      "criteria": "(vi)",
+      "lat": 50.0266,
+      "lon": 19.2036,
+      "description": "Ten największy niemiecki obóz koncentracyjny i zagłady pozostaje powszechnym symbolem terroru, ludobójstwa i Holokaustu."
     },
     {
       "id": "warszawa",
       "name": "Historyczne centrum Warszawy",
       "name_en": "Historic Centre of Warsaw",
       "city": "Warszawa",
-      "landmark": "Rynek Starego Miasta",
+      "landmark": "Kolumna Zygmunta",
       "unesco_id": 30,
       "year": 1980,
-      "criteria": "(ii)(vi)",
-      "lat": 52.2497,
-      "lon": 21.0122,
-      "description": "Wyjątkowy przykład niemal całkowitej, skrupulatnej odbudowy historycznego centrum miasta zniszczonego podczas II wojny światowej."
+      "criteria": "(ii)",
+      "lat": 52.2478,
+      "lon": 21.0142,
+      "description": "Stare Miasto w Warszawie zostało niemal całkowicie zrekonstruowane po zniszczeniach wojennych z niezwykłą dbałością o historyczny detal."
     },
     {
-      "id": "zamosc",
-      "name": "Stare Miasto w Zamościu",
-      "name_en": "Old City of Zamość",
-      "city": "Zamość",
-      "landmark": "Rynek Wielki",
-      "unesco_id": 564,
-      "year": 1992,
-      "criteria": "(iv)",
-      "lat": 50.7169,
-      "lon": 23.2526,
-      "description": "Wybitny i spójny przykład renesansowego miasta idealnego założonego pod koniec XVI wieku według koncepcji włoskiego architekta Bernarda Morando."
+      "id": "torun",
+      "name": "Średniowieczny zespół miejski Torunia",
+      "name_en": "Medieval Town of Toruń",
+      "city": "Toruń",
+      "landmark": "Ratusz Staromiejski",
+      "unesco_id": 835,
+      "year": 1997,
+      "criteria": "(ii)(iv)",
+      "lat": 53.0103,
+      "lon": 18.6033,
+      "description": "Toruń zachował oryginalną gotycką strukturę urbanistyczną oraz liczne ceglane zabytki z czasów Hanzy i Zakonu Krzyżackiego."
     },
     {
-      "id": "krakow",
-      "name": "Historyczne centrum Krakowa",
-      "name_en": "Historic Centre of Kraków",
-      "city": "Kraków",
-      "landmark": "Rynek Główny",
-      "unesco_id": 29,
-      "year": 1978,
-      "criteria": "(iv)",
-      "lat": 50.0617,
-      "lon": 19.9373,
-      "description": "Dawna stolica Polski z jednym z największych średniowiecznych rynków miejskich w Europie oraz zespołem wzgórza wawelskiego i dzielnicą Kazimierz."
-    },
-    {
-      "id": "wroclaw",
-      "name": "Hala Stulecia we Wrocławiu",
-      "name_en": "Centennial Hall in Wrocław",
-      "city": "Wrocław",
-      "landmark": "Hala Stulecia",
-      "unesco_id": 1165,
-      "year": 2006,
-      "criteria": "(i)(ii)(iv)",
-      "lat": 51.1069,
-      "lon": 17.0772,
-      "description": "Pionierskie dzieło wczesnego modernizmu i inżynierii budowlanej z monumentalną kopułą ze zbrojonego betonu zaprojektowaną przez Maxa Berga."
+      "id": "malbork",
+      "name": "Zamek w Malborku",
+      "name_en": "Castle of the Teutonic Order in Malbork",
+      "city": "Malbork",
+      "landmark": "Pałac Wielkich Mistrzów",
+      "unesco_id": 847,
+      "year": 1997,
+      "criteria": "(ii)(iii)(iv)",
+      "lat": 54.0392,
+      "lon": 19.0278,
+      "description": "Zamek w Malborku to największa na świecie gotycka twierdza pod względem powierzchni, wzniesiona przez Zakon Krzyżacki."
     }
   ],
   "verification": [
     {
-      "id": "malbork",
+      "id": "krakow",
       "wikidata": {
         "status": "ok",
-        "qid": "Q71279",
-        "label": "Zamek w Malborku",
-        "whs": "847",
-        "year": 1997,
+        "qid": "Q652634",
+        "label": "Stare Miasto",
+        "whs": "29",
+        "year": 1978,
         "year_ok": true,
-        "distance_km": 0.017
+        "distance_km": 0.037
       },
       "nominatim": {
         "status": "ok",
-        "query": "Zamek Wysoki, Malbork",
-        "found": "Zamek Wysoki, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
-        "lat": 54.0395406,
-        "lon": 19.0283263,
-        "distance_km": 0.036
+        "query": "Sukiennice, Kraków",
+        "found": "Sukiennice, 3, Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+        "lat": 50.0617012,
+        "lon": 19.9373511,
+        "distance_km": 0.022
+      },
+      "status": "ok"
+    },
+    {
+      "id": "wieliczka",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q15240748",
+        "label": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+        "whs": "32",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.036,
+        "nearest": "Zamek Żupny"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Szyb Regera, Wieliczka",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "auschwitz",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q7341",
+        "label": "Auschwitz-Birkenau",
+        "whs": "31",
+        "year": 1979,
+        "year_ok": true,
+        "distance_km": 0.118,
+        "nearest": "Auschwitz I"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Brama główna obozu Auschwitz I, Oświęcim",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "warszawa",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q1139084",
+        "label": "Stare Miasto w Warszawie",
+        "whs": "30",
+        "year": 1980,
+        "year_ok": true,
+        "distance_km": 0.253,
+        "nearest": "Stare Miasto w Warszawie"
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Kolumna Zygmunta, Warszawa",
+        "found": "Kolumna Zygmunta, Plac Zamkowy, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-267, Polska",
+        "lat": 52.2472534,
+        "lon": 21.013378,
+        "distance_km": 0.083
       },
       "status": "ok"
     },
@@ -116,99 +179,36 @@
         "whs": "835",
         "year": 1997,
         "year_ok": true,
-        "distance_km": 0.006
+        "distance_km": 0.095
       },
       "nominatim": {
         "status": "ok",
-        "query": "Rynek Staromiejski, Toruń",
-        "found": "Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-114, Polska",
-        "lat": 53.0105442,
-        "lon": 18.6037339,
-        "distance_km": 0.076
+        "query": "Ratusz Staromiejski, Toruń",
+        "found": "Ratusz Staromiejski, 1, Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-100, Polska",
+        "lat": 53.0105224,
+        "lon": 18.6041183,
+        "distance_km": 0.06
       },
       "status": "ok"
     },
     {
-      "id": "warszawa",
+      "id": "malbork",
       "wikidata": {
         "status": "ok",
-        "qid": "Q1139084",
-        "label": "Stare Miasto w Warszawie",
-        "whs": "30",
-        "year": 1980,
+        "qid": "Q71279",
+        "label": "Zamek w Malborku",
+        "whs": "847",
+        "year": 1997,
         "year_ok": true,
-        "distance_km": 0.003
+        "distance_km": 0.058
       },
       "nominatim": {
         "status": "ok",
-        "query": "Rynek Starego Miasta, Warszawa",
-        "found": "Rynek Starego Miasta, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-272, Polska",
-        "lat": 52.2497952,
-        "lon": 21.0117988,
-        "distance_km": 0.029
-      },
-      "status": "ok"
-    },
-    {
-      "id": "zamosc",
-      "wikidata": {
-        "status": "ok",
-        "qid": "Q3678597",
-        "label": "Osiedle Stare Miasto",
-        "whs": "564",
-        "year": 1992,
-        "year_ok": true,
-        "distance_km": 0.587
-      },
-      "nominatim": {
-        "status": "ok",
-        "query": "Rynek Wielki, Zamość",
-        "found": "Rynek Wielki, Osiedle Stare Miasto, Zamość, województwo lubelskie, 22-400, Polska",
-        "lat": 50.7170694,
-        "lon": 23.2525879,
-        "distance_km": 0.019
-      },
-      "status": "ok"
-    },
-    {
-      "id": "krakow",
-      "wikidata": {
-        "status": "ok",
-        "qid": "Q652634",
-        "label": "Stare Miasto",
-        "whs": "29",
-        "year": 1978,
-        "year_ok": true,
-        "distance_km": 0.053
-      },
-      "nominatim": {
-        "status": "ok",
-        "query": "Rynek Główny, Kraków",
-        "found": "Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
-        "lat": 50.0614956,
-        "lon": 19.9371133,
-        "distance_km": 0.026
-      },
-      "status": "ok"
-    },
-    {
-      "id": "wroclaw",
-      "wikidata": {
-        "status": "ok",
-        "qid": "Q155743",
-        "label": "Hala Stulecia",
-        "whs": "1165",
-        "year": 2006,
-        "year_ok": true,
-        "distance_km": 0.005
-      },
-      "nominatim": {
-        "status": "ok",
-        "query": "Hala Stulecia, Wrocław",
-        "found": "Hala Stulecia, 1, Wystawowa, Dąbie, Biskupin-Sępolno-Dąbie-Bartoszowice, Wrocław, województwo dolnośląskie, 51-618, Polska",
-        "lat": 51.1068875,
-        "lon": 17.0773185,
-        "distance_km": 0.008
+        "query": "Pałac Wielkich Mistrzów, Malbork",
+        "found": "Pałac Wielkich Mistrzów, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+        "lat": 54.0403353,
+        "lon": 19.027742,
+        "distance_km": 0.126
       },
       "status": "ok"
     }

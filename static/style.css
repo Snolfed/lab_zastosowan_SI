@@ -435,6 +435,10 @@ textarea { width: 100%; min-height: 12rem; font: var(--f-s)/1.5 var(--mono); res
 .compare [scope="row"] { padding-left: 0; text-align: left; color: var(--text-2); }
 .compare .results td { font-size: var(--f-xl); font-weight: 650; }
 .compare .results tr:first-child > * { border-top: 2px solid var(--accent); }
+.ai-compare .row-meta { display: block; font-size: var(--f-s); }
+.ai-compare caption { text-align: left; font-weight: 650; padding: .75rem 0 .25rem; }
+.ai-compare td.warn { color: var(--warn); }
+.ai-compare td.fail { color: var(--bad); font-weight: 650; }
 
 /* ---------- odtwarzacz ---------- */
 .player {

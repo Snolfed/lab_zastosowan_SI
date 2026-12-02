@@ -23,6 +23,7 @@ export class VerifyPanel {
     let asym = 0;
     matrix.forEach((row, i) => row.forEach((d, j) => (asym = Math.max(asym, Math.abs(d - matrix[j][i])))));
 
+    this.count = ex.count;
     this.el.innerHTML = `
       <div class="card">
         <div class="verdict${isOpt ? "" : " warn"}">${icon(isOpt ? "check" : "flag", 20)}
@@ -32,7 +33,7 @@ export class VerifyPanel {
       </div>
 
       <div class="card">
-        <h3>Przegląd zupełny (${ex.count} tras = 5!)</h3>
+        <h3>Przegląd zupełny (${ex.count} tras = ${matrix.length - 1}!)</h3>
         <dl class="kv">
           <dt>Optimum</dt><dd>${km(ex.optimum.length, 2)}<br>${route(ex.optimum.genes)}</dd>
           <dt>Najgorsza</dt><dd>${km(ex.worst.length, 2)}</dd>
@@ -113,7 +114,7 @@ export class VerifyPanel {
         <dt>Trafienia w optimum</dt><dd><b class="okmsg">${b.success}/${b.runs}</b> (${num(100 * b.success_rate, 1)}%)</dd>
         <dt>Śr. pokolenie trafienia</dt><dd>${b.mean_found_at == null ? "—" : num(b.mean_found_at, 2)}</dd>
         <dt>Śr. / maks. strata</dt><dd>${num(b.mean_gap_pct, 3)}% / ${num(b.max_gap_pct, 2)}%</dd>
-        <dt>Śr. odwiedzone trasy</dt><dd>${num(b.mean_explored, 1)} z 120</dd>
+        <dt>Śr. odwiedzone trasy</dt><dd>${num(b.mean_explored, 1)} z ${this.count}</dd>
         <dt>Śr. ocen funkcji</dt><dd>${num(b.mean_evaluations, 0)}</dd>
         <dt>Ziarna</dt><dd>${b.seeds[0]}–${b.seeds[1]}</dd></dl>`;
     } catch (e) {

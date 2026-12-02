@@ -1,15 +1,16 @@
 // Tryb pokazu: kroki na żywej aplikacji oraz pełnoekranowe plansze z porównaniem i kodem.
 // Zmiana kroku jest ręczna, żeby pytanie w trakcie niczego nie zepsuło; zegar tylko pokazuje plan.
 
+import { compareAITable } from "./ai-panel.js";
 import { $, api, esc, num, toast } from "./util.js";
 
 const RUNS = 200;
 const DEFAULTS = {
   population: 14, generations: 100, crossover_rate: 0.85, mutation_rate: 0.35, tournament: 3, elite: 1,
-  crossover: "OX", mutation: "inversion", unique: true, seed: 1,
+  crossover: "OX", mutation: "inversion", unique: true, seed: 25,
 };
 const PRESETS = [
-  { name: "Słabe", params: { ...DEFAULTS, population: 4, generations: 15, crossover_rate: 0, mutation_rate: 0.2, unique: false, seed: 22 },
+  { name: "Słabe", params: { ...DEFAULTS, population: 4, generations: 15, crossover_rate: 0, mutation_rate: 0.2, unique: false, seed: 4 },
     text: "Mała populacja bez krzyżowania i z kopiami tras szybko traci różnorodność i może utknąć." },
   { name: "Domyślne", params: DEFAULTS,
     text: "Więcej tras, krzyżowanie i usuwanie kopii. Populacja zachowuje różnorodność." },
@@ -21,19 +22,22 @@ const PARAM_ROWS = [
   ["tournament", "Turniej"], ["elite", "Elita"], ["unique", "Bez duplikatów"],
 ];
 
-// Krok z `params` działa na żywej aplikacji (bez `gen` przebieg odtwarza się od zera), pozostałe to plansze.
+// Krok z `params` działa na żywej aplikacji (bez `gen` przebieg odtwarza się od zera), pozostałe to plansze
+// (`board`: "ai" porównanie modeli, "bench" porównanie parametrów, "code" fragment kodu).
 // sec = zaplanowany czas w sekundach.
 const buildSteps = (snippets) => [
-  { section: "Problem i dane z AI", sec: 50, params: DEFAULTS, gen: "0", view: "ai",
-    text: "Jaka jest najkrótsza trasa z Krakowa przez pozostałe obiekty i z powrotem? Dane od AI sprawdzono w Wikidata i OpenStreetMap." },
-  { section: "Jak działa algorytm", sec: 90, params: DEFAULTS, view: "thoughts",
+  { section: "Problem i dane z AI", sec: 45, params: DEFAULTS, gen: "0", view: "ai",
+    text: "Jaka jest najkrótsza trasa przez obiekty UNESCO, które losowo wybrała AI, z powrotem do startu? Dane od AI sprawdzono w Wikidata i OpenStreetMap." },
+  { section: "Problem i dane z AI", title: "Porównanie modeli AI", sec: 40, board: "ai",
+    text: "Ten sam prompt, różne modele. Każdy sam wybrał obiekty, a Wikidata i OpenStreetMap sprawdziły podane punkty." },
+  { section: "Jak działa algorytm", sec: 80, params: DEFAULTS, view: "thoughts",
     text: "Losowe trasy, turniej, krzyżowanie, mutacja i elita. Każdy rekord pokazuje, z których rodziców powstał." },
   { section: "Rodowód", sec: 50, params: DEFAULTS, gen: "last", view: "tree",
     text: "Linia ciągła to odcinki po rodzicach, kropki to nowe. Niżej są geny krok po kroku." },
   ...PRESETS.map((p) => ({ section: "Parametry", title: `Parametry: ${p.name.toLowerCase()}`, sec: 35, params: p.params, view: "settings", text: p.text })),
-  { section: "Porównanie", sec: 50, text: `Każdy zestaw uruchomiony ${RUNS} razy.` },
-  ...snippets.map((s) => ({ section: "Kod", title: s.title, sec: 25, snippet: s, text: s.note })),
-  { section: "Dowód", sec: 55, params: DEFAULTS, gen: "last", view: "verify",
+  { section: "Porównanie", sec: 40, board: "bench", text: `Każdy zestaw uruchomiony ${RUNS} razy.` },
+  ...snippets.map((s) => ({ section: "Kod", title: s.title, sec: 25, board: "code", snippet: s, text: s.note })),
+  { section: "Dowód", sec: 40, params: DEFAULTS, gen: "last", view: "verify",
     text: "Przegląd zupełny sprawdza wszystkie trasy, więc wiadomo, która jest najkrótsza." },
 ];
 
@@ -106,7 +110,8 @@ export class Show {
     if (step.params) this.hooks.onStep(step);
     else {
       this.hooks.onBoard();
-      if (step.snippet) this.renderCode(step);
+      if (step.board === "code") this.renderCode(step);
+      else if (step.board === "ai") this.renderAICompare(step);
       else this.renderCompare();
       $("#board").scrollTop = 0;
     }
@@ -151,6 +156,17 @@ export class Show {
         .join("")}</pre>`;
   }
 
+  async renderAICompare(step) {
+    $("#board").innerHTML = `<header><h2>${esc(step.title)}</h2></header><p>${esc(step.text)}</p><div id="board-ai"><span class="spinner"></span></div>`;
+    let html;
+    try {
+      html = compareAITable(await api("/api/ai/compare"));
+    } catch (e) {
+      html = `<p class="err">${esc(e.message)}</p>`;
+    }
+    if (this.active && this.steps[this.i] === step) $("#board-ai").innerHTML = html; // w międzyczasie mógł być inny krok
+  }
+
   renderCompare() {
     const { results, busy } = this.bench;
     const { count } = this.hooks.getContext();
@@ -179,7 +195,7 @@ export class Show {
     // wynik może przyjść już na innym kroku albo po zakończeniu pokazu
     const refresh = () => {
       const step = this.active && this.bench === bench && this.steps[this.i];
-      if (step && !step.params && !step.snippet) this.renderCompare();
+      if (step?.board === "bench") this.renderCompare();
     };
     refresh();
     try {

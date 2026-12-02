@@ -12,7 +12,7 @@
 \usepackage{graphicx} % Required for inserting images
 \usepackage{amsmath,amssymb}
 \usepackage{icomma} % przecinek dziesiętny w trybie matematycznym bez odstępu
-\usepackage{booktabs,tabularx,multirow}
+\usepackage{booktabs,tabularx,multirow,makecell}
 \usepackage[table]{xcolor}
 \usepackage{float}
 \usepackage{caption,subcaption}
@@ -96,7 +96,7 @@
 
 \begin{abstract}
 \noindent
-Projekt dotyczy znalezienia najkrótszej zamkniętej trasy objazdowej przez sześć polskich obiektów z~Listy światowego dziedzictwa UNESCO. Dane obiektów (nazwy, numery wpisów, lata, współrzędne) pozyskano od konwersacyjnej AI --- modelu Google \emph{Gemini~3.8~Flash} --- i~niezależnie zweryfikowano w~Wikidata oraz OpenStreetMap. Odległości to rzeczywiste odległości drogowe z~serwisu OSRM (oraz, dla porównania, odległości po kole wielkim). Trasę wyznacza algorytm ewolucyjny z~krzyżowaniem OX/PMX i~mutacją przez inwersję/zamianę; jego wynik potwierdza przegląd zupełny wszystkich \OptCount{} tras. Najkrótsza trasa ma \km{\OptRoad} (\OptRoadTime{} jazdy): \OptRoadRoute. Aplikacja internetowa pokazuje na mapie, jak populacja tras ewoluuje pokolenie po pokoleniu, wraz z~rodowodem osobników i~opisem decyzji algorytmu. W~eksperymentach zbadano wpływ każdego parametru algorytmu (\NumSweepRuns{} uruchomień na ustawienie) oraz przeszukano siatkę \NumGridConfigs{} konfiguracji.
+Projekt dotyczy znalezienia najkrótszej zamkniętej trasy objazdowej przez sześć polskich obiektów z~Listy światowego dziedzictwa UNESCO. Obiekty losowo wybrała konwersacyjna AI --- model \emph{Google Gemini~3.5~Flash-Lite} --- i~podała ich dane (nazwy, numery wpisów, lata, współrzędne), które niezależnie zweryfikowano w~Wikidata oraz OpenStreetMap. Ten sam prompt dostał też model Claude~Opus, a~obie odpowiedzi porównano. Odległości to rzeczywiste odległości drogowe z~serwisu OSRM (oraz, dla porównania, odległości po kole wielkim). Trasę wyznacza algorytm ewolucyjny z~krzyżowaniem OX/PMX i~mutacją przez inwersję/zamianę; jego wynik potwierdza przegląd zupełny wszystkich \OptCount{} tras. Najkrótsza trasa ma \km{\OptRoad} (\OptRoadTime{} jazdy): \OptRoadRoute. Aplikacja internetowa pokazuje na mapie, jak populacja tras ewoluuje pokolenie po pokoleniu, wraz z~rodowodem osobników i~opisem decyzji algorytmu. W~eksperymentach zbadano wpływ każdego parametru algorytmu (\NumSweepRuns{} uruchomień na ustawienie) oraz przeszukano siatkę \NumGridConfigs{} konfiguracji.
 \end{abstract}
 
 \tableofcontents
@@ -109,17 +109,18 @@ Projekt dotyczy znalezienia najkrótszej zamkniętej trasy objazdowej przez sze�
 
 \paragraph{Zakres projektu.}
 \begin{enumerate}
-  \item Dane obiektów (nazwy, numery i~lata wpisu, kryteria, współrzędne) pozyskano od konwersacyjnej AI --- modelu \emph{Gemini~3.8~Flash}, z~którym aplikacja rozmawia przez API. Każda rozmowa (prompt, odpowiedź, podsumowanie rozumowania modelu, zużycie tokenów) jest zapisywana w~katalogu \texttt{logs/}. Dane przed użyciem przechodzą walidację i~weryfikację w~dwóch niezależnych źródłach, a~następnie są zapisywane w~pliku \texttt{data/sites.json}, z~którego aplikacja je wczytuje.
+  \item Obiekty wybiera konwersacyjna AI: prompt prosi o~losowy wybór od 5 do 7 polskich wpisów na Listę UNESCO, a~model sam decyduje, ile i~które. Pierwszy wybrany obiekt jest startem trasy.
+  \item Dane wybranych obiektów (nazwy, numery i~lata wpisu, kryteria, współrzędne) pozyskano od tej samej AI. Aplikacja rozmawia przez API z~modelem Google Gemini; dane użyte w~projekcie podał \emph{Gemini~3.5~Flash-Lite}. Każda rozmowa (prompt, odpowiedź, sposób wyboru obiektów, wynik walidacji) jest zapisywana w~katalogu \texttt{logs/}. Dane przed użyciem przechodzą walidację i~weryfikację w~dwóch niezależnych źródłach, a~następnie są zapisywane w~pliku \texttt{data/sites.json}, z~którego aplikacja je wczytuje.
   \item Trasę wyznacza algorytm ewolucyjny, a~jej optymalność potwierdza przegląd zupełny wszystkich tras.
   \item Najlepsza trasa jest rysowana na mapie po rzeczywistych drogach. Interfejs pokazuje też przebieg ewolucji: trasy całej populacji, wykres zbieżności, rodowód osobników i~opis kolejnych kroków algorytmu.
   \item Zbadano, przy jakich parametrach algorytm najszybciej i~najpewniej znajduje najlepszą trasę.
 \end{enumerate}
 
-\paragraph{Wybrane obiekty.} Wybrano sześć obiektów rozrzuconych po całej Polsce --- od Pomorza po Lubelszczyznę i~Dolny Śląsk --- tak, by kolejność odwiedzin nie była oczywista (tab.~\ref{tab:obiekty}).
+\paragraph{Obiekty wybrane przez AI.} Obiektów nie wybieraliśmy sami: prompt prosi model o~losowy wybór od 5 do 7 polskich wpisów UNESCO. Gemini~3.5~Flash-Lite wybrał \SiteCount{} obiektów; pierwszy z~nich jest startem trasy (tab.~\ref{tab:obiekty}).
 
 \begin{table}[H]
 \centering\small
-\caption{Obiekty UNESCO użyte w~projekcie (dane od Gemini~3.8~Flash, zweryfikowane).}
+\caption{Obiekty UNESCO wybrane przez AI (dane od Gemini~3.5~Flash-Lite, zweryfikowane). Obiekt 0 jest startem trasy.}
 \label{tab:obiekty}
 \begin{tabularx}{\textwidth}{@{}clXcccc@{}}
 \toprule
@@ -130,7 +131,7 @@ Projekt dotyczy znalezienia najkrótszej zamkniętej trasy objazdowej przez sze�
 \end{tabularx}
 \end{table}
 
-\paragraph{Sformułowanie problemu.} Szukamy zamkniętej trasy, która zaczyna się i~kończy w~Krakowie i~odwiedza każdy z~pozostałych pięciu obiektów dokładnie raz, minimalizując łączną długość przejazdu. Podstawową miarą jest \textbf{odległość drogowa} (samochodem, sieć dróg OpenStreetMap, serwis OSRM); dodatkowo rozwiązano wariant z~odległością \textbf{w~linii prostej} (po kole wielkim). Ponieważ trasa jest zamknięta, wybór obiektu startowego nie zmienia długości optymalnego cyklu (sprawdzono to dla wszystkich sześciu startów, tab.~\ref{tab:start}); Kraków wybrano jako start ze względu na dobre połączenia drogowe.
+\paragraph{Sformułowanie problemu.} Szukamy zamkniętej trasy, która zaczyna się i~kończy w~pierwszym wybranym obiekcie (\StartCity) i~odwiedza każdy z~pozostałych obiektów dokładnie raz, minimalizując łączną długość przejazdu. Podstawową miarą jest \textbf{odległość drogowa} (samochodem, sieć dróg OpenStreetMap, serwis OSRM); dodatkowo rozwiązano wariant z~odległością \textbf{w~linii prostej} (po kole wielkim). Ponieważ trasa jest zamknięta, wybór obiektu startowego nie zmienia długości optymalnego cyklu (sprawdzono to dla wszystkich sześciu startów, tab.~\ref{tab:start}).
 
 % =====================================================================================
 \section{Wprowadzenie teoretyczne}
@@ -181,19 +182,19 @@ Element & Rozwiązanie \\
 \midrule
 Język, środowisko & Python~3.14, środowisko wirtualne \texttt{.venv} \\
 Serwer aplikacji & FastAPI + uvicorn (REST API: dane, uruchomienie AE, test skuteczności, AI) \\
-Konwersacyjna AI & Google Gemini~3.8~Flash przez REST API \texttt{generateContent}: odpowiedź w~JSON wymuszona schematem (\emph{structured output}), temperatura 0,1, podsumowanie rozumowania modelu (\emph{thinking}) \\
+Konwersacyjna AI & Google Gemini przez REST API \texttt{generateContent}: odpowiedź w~JSON wymuszona schematem (\emph{structured output}), temperatura 0,1, podsumowanie rozumowania modelu (\emph{thinking}); dane użyte w~projekcie: Claude~Opus (Anthropic) w~osobnej rozmowie z~tym samym promptem \\
 Weryfikacja danych & Wikidata (SPARQL: numer UNESCO P757, rok wpisu, współrzędne) oraz Nominatim/OpenStreetMap (geokodowanie punktu reprezentatywnego) \\
 Odległości & OSRM (drogi, macierz kierunkowa i~geometria), wzór haversine (linia prosta) \\
 Algorytm ewolucyjny & własna implementacja (\texttt{evo/ga.py}), bez bibliotek zewnętrznych \\
 Interfejs & HTML/CSS/JavaScript (moduły ES), Leaflet~1.9 (mapa), D3~7.9 (wykresy), mapa OpenStreetMap, zdjęcia satelitarne Esri \\
-Testy & \texttt{unittest} --- 33 testy (operatory, funkcja celu, przegląd zupełny, powtarzalność, skuteczność, walidacja i~zapis danych AI) \\
+Testy & \texttt{unittest} --- 41 testów (operatory, funkcja celu, przegląd zupełny, powtarzalność, skuteczność, wybór obiektów przez AI, walidacja i~zapis danych AI, fragmenty kodu z~pokazu) \\
 Dokumentacja & \LaTeX{} (Tectonic), wykresy \texttt{pgfplots} z~plików CSV, zrzuty ekranu z~przeglądarki Brave w~trybie \emph{headless} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Pozyskanie danych od konwersacyjnej AI}
-Schemat przepływu danych pokazuje rys.~\ref{fig:przeplyw}. Aplikacja wysyła do Gemini wiadomość systemową (rola eksperta od UNESCO, wymóg współrzędnych WGS84 z~dokładnością co najmniej 4~miejsc po przecinku) oraz prompt z~listą sześciu wpisów i~opisem wymaganych pól: identyfikator, nazwa polska i~angielska, miasto, punkt reprezentatywny, numer wpisu UNESCO, rok, kryteria, współrzędne i~krótki opis. Odpowiedź musi być zgodna ze schematem JSON przekazanym w~polu \texttt{responseSchema}.
+\paragraph{Rozmowa z~AI.} Schemat przepływu danych pokazuje rys.~\ref{fig:przeplyw}. Aplikacja wysyła do modelu wiadomość systemową (rola eksperta od UNESCO, wymóg współrzędnych WGS84 z~dokładnością co najmniej 4~miejsc po przecinku) oraz prompt z~prośbą o~losowy wybór od 5 do 7 polskich wpisów (model sam decyduje, ile i~które; pierwszy jest startem) i~opisem wymaganych pól: identyfikator, nazwa polska i~angielska, miasto, punkt reprezentatywny, numer wpisu UNESCO, rok, kryteria, współrzędne i~krótki opis. Odpowiedź musi być zgodna ze schematem JSON przekazanym w~polu \texttt{responseSchema}. Dane użyte w~projekcie podał model Gemini~3.5~Flash-Lite. Dla porównania tę samą wiadomość systemową, prompt i~schemat dostał model Claude~Opus w~osobnej rozmowie, bez wcześniejszego kontekstu i~bez dostępu do Wikidata; jego odpowiedź przeszła tę samą walidację i~weryfikację.
 
 \begin{figure}[H]
 \centering
@@ -201,7 +202,7 @@ Schemat przepływu danych pokazuje rys.~\ref{fig:przeplyw}. Aplikacja wysyła do
   box/.style={draw=akcent!70, fill=akcent!6, rounded corners=3pt, align=center, minimum height=11mm, text width=26mm},
   chk/.style={box, draw=zielony!70!black, fill=zielony!8},
   arr/.style={-{Stealth[length=2.2mm]}, thick, gray!70}]
-\node[box] (ai) {Gemini 3.8 Flash\\[-1pt]\footnotesize prompt + schemat};
+\node[box] (ai) {AI: Claude / Gemini\\[-1pt]\footnotesize prompt + schemat};
 \node[chk, right=of ai] (val) {Walidacja\\[-1pt]\footnotesize pola, typy, granice};
 \node[chk, right=of val] (ver) {Weryfikacja\\[-1pt]\footnotesize Wikidata, Nominatim};
 \node[box, right=of ver] (file) {\texttt{sites.json}\\[-1pt]\footnotesize + log rozmowy};
@@ -216,26 +217,41 @@ Schemat przepływu danych pokazuje rys.~\ref{fig:przeplyw}. Aplikacja wysyła do
 \label{fig:przeplyw}
 \end{figure}
 
-\paragraph{Walidacja} sprawdza, czy odpowiedź zawiera dokładnie sześć obiektów, czy wszystkie pola są wypełnione i~mają poprawne typy, czy numery UNESCO się nie powtarzają, czy współrzędne leżą w~granicach Polski i~czy rok wpisu jest nie wcześniejszy niż 1978 (pierwszy rok wpisów na Listę).
+\paragraph{Walidacja} sprawdza, czy odpowiedź zawiera od 5 do 7 obiektów, czy wszystkie pola są wypełnione i~mają poprawne typy, czy numery UNESCO się nie powtarzają, czy współrzędne leżą w~granicach Polski i~czy rok wpisu jest nie wcześniejszy niż 1978 (pierwszy rok wpisów na Listę).
 
-\paragraph{Weryfikacja} porównuje dane AI z~dwoma niezależnymi źródłami: (1)~w~Wikidata wyszukiwany jest wpis o~podanym numerze UNESCO i~porównywane są rok wpisu i~położenie (próg OK: 2~km); (2)~Nominatim geokoduje podany punkt reprezentatywny (np. ,,Rynek Główny, Kraków'') i~sprawdza, czy leży pod współrzędnymi podanymi przez AI (próg OK: 1~km). Dane, w~których choć jeden obiekt ma błąd weryfikacji, nie są zapisywane jako aktualne, a~rozmowa i~tak trafia do logu. Wynik dla danych użytych w~projekcie zawiera tab.~\ref{tab:weryfikacja}: wszystkie sześć obiektów przeszło obie kontrole. Punkty reprezentatywne leżą w~odległości kilkudziesięciu metrów od miejsc znalezionych w~OpenStreetMap; większe odchylenie względem Wikidata dla Zamościa (ok.~0,6~km) wynika z~tego, że Wikidata podaje środek całego osiedla Stare Miasto, a~nie Rynek Wielki.
+\paragraph{Weryfikacja} porównuje dane AI z~dwoma niezależnymi źródłami: (1)~w~Wikidata wyszukiwany jest wpis o~podanym numerze UNESCO i~porównywane są rok wpisu i~położenie (próg OK: 2~km; dla wpisów złożonych z~kilku miejsc, np. drewnianych kościołów, liczy się najbliższe z~nich); (2)~Nominatim geokoduje podany punkt reprezentatywny (np. ,,Rynek Główny, Kraków'') i~sprawdza, czy leży pod współrzędnymi podanymi przez AI (próg OK: 1~km). Dane, w~których choć jeden obiekt ma błąd weryfikacji, nie są zapisywane jako aktualne, a~rozmowa i~tak trafia do logu. Wynik dla danych użytych w~projekcie zawiera tab.~\ref{tab:weryfikacja}: wszystkie \WikidataOk{} obiektów zgadza się z~Wikidata (numer, rok i~położenie). OpenStreetMap znalazł tylko \OsmOk{} z~podanych punktów reprezentatywnych, bo model opisał je zbyt szczegółowo (np. ,,Rynek Wielki z~ratuszem''); taki wynik ma status ,,uwaga'', a~nie ,,błąd''.
 
 \begin{table}[H]
 \centering\small
 \caption{Weryfikacja danych od AI. Odchylenie = odległość punktu podanego przez AI od punktu ze źródła.}
 \label{tab:weryfikacja}
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lcc>{\raggedright\arraybackslash}p{3.5cm}cc@{}}
 \toprule
-& \multicolumn{2}{c}{Wikidata} & \multicolumn{2}{c}{Nominatim (OSM)} \\
+& \multicolumn{2}{c}{Wikidata} & \multicolumn{2}{c}{Nominatim (OSM)} & \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Obiekt & nr i~rok wpisu & odchylenie & punkt reprezentatywny & odchylenie \\
+Obiekt & nr i~rok wpisu & odchylenie & punkt reprezentatywny & odchylenie & wynik \\
 \midrule
 \tabinput{generated/weryfikacja.tex}
 \bottomrule
 \end{tabular}
 \end{table}
 
-Rozmowa z~modelem trwała \GeminiSeconds~s i~zużyła \GeminiTokens{} tokenów (w~tym \GeminiThoughtTokens{} na rozumowanie). Pełny zapis --- łącznie z~podsumowaniem rozumowania modelu --- jest w~pliku \texttt{logs/\allowbreak\GeminiLog}, a~w~aplikacji w~widoku ,,Dane AI'' (rys.~\ref{fig:ai}).
+Pełny zapis rozmowy jest w~aplikacji w~widoku ,,Dane AI'' (rys.~\ref{fig:ai}) oraz w~pliku:\\ \texttt{logs/\AILog}.
+
+\paragraph{Porównanie modeli AI.} Ten sam prompt dostały dwa modele i~każdy sam wybrał obiekty (tab.~\ref{tab:porownanie}). Wybory częściowo się pokrywają: oba modele wybrały Warszawę, Toruń i~Malbork; Gemini dodał Kraków, Wieliczkę i~Oświęcim, a~Claude Zamość, Świdnicę i~Wrocław. Modele ,,losują'' więc głównie spośród najbardziej znanych wpisów. Obie odpowiedzi zgadzają się z~Wikidata dla wszystkich sześciu obiektów, a~OpenStreetMap potwierdził po cztery punkty z~sześciu.
+
+\begin{table}[H]
+\centering\small
+\caption{Porównanie odpowiedzi modeli AI na ten sam prompt. Wikidata i~OSM: ile podanych punktów potwierdziło każde źródło; ostatnia kolumna: największa odległość punktu od AI od punktu w~Wikidata.}
+\label{tab:porownanie}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+Model & Wybrane obiekty & Wikidata & OSM & Najdalej \\
+\midrule
+\tabinput{generated/porownanie_ai.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Aplikacja i wizualizacja}
 Aplikacja działa w~przeglądarce (\texttt{.venv/bin/python app.py}, adres \texttt{http://127.0.0.1:8000}). Mapa zajmuje cały ekran, a~na niej leżą niewielkie, półprzezroczyste elementy (rys.~\ref{fig:optimum}):
@@ -245,7 +261,7 @@ Aplikacja działa w~przeglądarce (\texttt{.venv/bin/python app.py}, adres \text
   \item \textbf{panel po prawej} --- pokazuje jeden z~pięciu widoków wybieranych ikonami: \emph{Trasa} (miejsce w~rankingu 120 tras, liczba odkrytych tras i~plan podróży z~długością i~czasem odcinków), \emph{Tok myśli} (opis decyzji algorytmu: rekordy, rodzice i~operatory, stagnacja, potwierdzenie optimum), \emph{Rodowód} (trasy przodków jako rysunki z~zaznaczonymi nowymi odcinkami), \emph{Dane AI} (źródło, weryfikacja i~rozmowy z~modelem) oraz \emph{Dowód} (przegląd zupełny, histogram długości, test wielu uruchomień);
   \item \textbf{odtwarzacz na dole} --- ewolucja pokolenie po pokoleniu, wykres zbieżności (najlepsza, średnia i~najgorsza długość w~populacji oraz optimum), prędkość odtwarzania, przycisk uruchomienia i~ustawienia przebiegu: metryka, start i~parametry algorytmu. Nad odtwarzaczem widać ostatni komunikat algorytmu.
 \end{itemize}
-Każdy widok można odtworzyć adresem z~parametrami, np. \adres{/?seed=1\&population=6\&gen=last\&tab=tree}; tak powstały wszystkie zrzuty ekranu w~tej dokumentacji (skrypt \texttt{scripts/\allowbreak screenshots.py}).
+Każdy widok można odtworzyć adresem z~parametrami, np. \adres{/?seed=25\&gen=last\&tab=tree}; tak powstały wszystkie zrzuty ekranu w~tej dokumentacji (skrypt \texttt{scripts/\allowbreak screenshots.py}).
 
 % =====================================================================================
 \section{Implementacja skryptu w języku Python}
@@ -263,7 +279,7 @@ Plik & Zawartość \\
 \texttt{evo/jsonio.py} & bezpieczny zapis plików JSON i~odczyt plików cache \\
 \texttt{evo/narrator.py} & ,,tok myśli'' --- opis przebiegu ewolucji po polsku \\
 \texttt{ai/gemini.py}, \texttt{ai/prompt.py} & klient REST Gemini, prompt, schemat odpowiedzi, walidacja \\
-\texttt{ai/verify.py}, \texttt{ai/store.py} & weryfikacja (Wikidata, Nominatim), zapis danych i~logów rozmów \\
+\texttt{ai/verify.py}, \texttt{ai/store.py} & lista wpisów i~weryfikacja (Wikidata, Nominatim), zapis danych i~logów rozmów, porównanie modeli \\
 \texttt{static/} & interfejs (HTML, CSS, moduły JavaScript) \\
 \texttt{tests/} & testy jednostkowe \\
 \texttt{scripts/} & eksperymenty (\texttt{experiments.py}), tabele do dokumentacji, zrzuty ekranu \\
@@ -377,7 +393,7 @@ def exhaustive(dist, start):
             "lengths": [t["length"] for t in tours]}
 \end{lstlisting}
 
-\subsection{Rozmowa z Gemini}
+\subsection{Rozmowa z~Gemini}
 Klient korzysta bezpośrednio z~REST API (bez SDK). Odpowiedź w~formacie JSON jest wymuszona schematem, a~modele z~trybem rozumowania zwracają dodatkowo jego podsumowanie, które trafia do logu:
 \begin{lstlisting}
 body = {

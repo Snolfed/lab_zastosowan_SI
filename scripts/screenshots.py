@@ -29,17 +29,17 @@ PROFILE = Path.home() / ".cache" / "evo-route-screenshots"
 PORT = 9333
 WIDTH, HEIGHT, SCALE = 1600, 1000, 1.5
 
-BAD = "population=4&generations=15&crossover_rate=0&mutation_rate=0.2&unique=0&seed=22"
-BEST = "population=4&crossover_rate=1&mutation_rate=0.2&tournament=4&elite=2&seed=1"
+BAD = "population=4&generations=15&crossover_rate=0&mutation_rate=0.2&unique=0&seed=4"
+BEST = "population=4&crossover_rate=1&mutation_rate=0.2&tournament=4&elite=2&seed=25"
 SHOTS = {
-    "optimum_road": "seed=1&gen=last",
-    "gen0_road": "seed=1&gen=0",
-    "optimum_haversine": "metric=haversine&seed=1&gen=last",
+    "optimum_road": "seed=25&gen=last",
+    "gen0_road": "seed=25&gen=0",
+    "optimum_haversine": "metric=haversine&seed=25&gen=last",
     "bad_params": f"{BAD}&gen=last",
     "best_params": f"{BEST}&gen=last",
-    "lineage": "seed=1&gen=last&tab=tree",
-    "verify": "seed=1&gen=last&tab=verify",
-    "ai_data": "seed=1&gen=last&tab=ai",
+    "lineage": "seed=25&gen=last&tab=tree",
+    "verify": "seed=25&gen=last&tab=verify",
+    "ai_data": "seed=25&gen=last&tab=ai",
 }
 
 # gotowe = wszystkie kafelki wczytane, żadna skończona animacja w toku, mapa się nie porusza

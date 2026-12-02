@@ -27,6 +27,7 @@ SELECT ?item ?itemLabel ?whs ?coord ?year WHERE {
   OPTIONAL { ?item p:P1435 ?st. ?st ps:P1435 wd:Q9259; pq:P580 ?d. BIND(YEAR(?d) AS ?year) }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "pl,en". }
 }"""
+WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 
 # Progi odchylenia [km]: (ok, ostrzeżenie). Powyżej drugiego progu — błąd.
 WIKIDATA_KM = (2.0, 5.0)
@@ -61,15 +62,41 @@ def _wikidata_sites(client: httpx.Client, cache: dict) -> list[dict]:
     return cache["wikidata"]
 
 
-def _match_wikidata(rows: list[dict], unesco_id: int) -> dict | None:
-    """Dokładny numer ma pierwszeństwo przed rozszerzeniami typu '32bis'."""
-    exact = [r for r in rows if r["whs"] == str(unesco_id)]
-    extended = [r for r in rows if re.fullmatch(rf"{unesco_id}(bis|ter|quater|rev)", r["whs"])]
-    for group in (exact, extended):
-        with_year = [r for r in group if r["year"]]
-        if with_year or group:
-            return (with_year or group)[0]
-    return None
+def _places(client: httpx.Client, cache: dict, qids: list[str]) -> dict[str, str]:
+    """Miejscowość wpisu (P131, pierwsza wartość) ze zwykłego API Wikidata, bo sama etykieta bywa niejasna."""
+    if "wikidata:places" not in cache:
+        def entities(ids: list[str], props: str) -> dict:
+            resp = client.get(WIKIDATA_API, params={"action": "wbgetentities", "ids": "|".join(ids), "props": props,
+                                                    "languages": "pl", "format": "json"})
+            resp.raise_for_status()
+            return resp.json()["entities"]
+        first = {}
+        for q, e in entities(qids, "claims").items():
+            values = [c["mainsnak"]["datavalue"]["value"]["id"] for c in e.get("claims", {}).get("P131", []) if "datavalue" in c["mainsnak"]]
+            if values:
+                first[q] = values[0]
+        labels = entities(sorted(set(first.values())), "labels") if first else {}
+        cache["wikidata:places"] = {q: labels[p]["labels"]["pl"]["value"] for q, p in first.items() if "pl" in labels[p].get("labels", {})}
+    return cache["wikidata:places"]
+
+
+def wikidata_rows() -> list[dict]:
+    """Wszystkie polskie wpisy UNESCO z Wikidata z miejscowością (z pamięci podręcznej, jeśli już były pobrane)."""
+    cache = read_cache(CACHE_PATH)
+    with httpx.Client(timeout=30, headers={"User-Agent": USER_AGENT}) as client:
+        rows = _wikidata_sites(client, cache)
+        places = _places(client, cache, sorted({r["qid"] for r in rows if "-" not in r["whs"]}))
+    write_json(CACHE_PATH, cache, indent=1)
+    return [{**r, "place": places.get(r["qid"])} for r in rows]
+
+
+def _match_wikidata(rows: list[dict], unesco_id: int) -> tuple[dict, list[dict]] | None:
+    """Wiersz całego wpisu (z rokiem) i wszystkie jego wiersze, także części wpisu typu '32ter-001'."""
+    group = [r for r in rows if re.fullmatch(rf"{unesco_id}(bis|ter|quater|rev)?(-\d+)?", r["whs"])]
+    if not group:
+        return None
+    main = min(group, key=lambda r: (not r["year"], "-" in r["whs"], r["whs"] != str(unesco_id)))  # najpierw sam numer z rokiem
+    return main, [r for r in group if r["lat"] is not None]
 
 
 def _nominatim(client: httpx.Client, cache: dict, query: str) -> dict | None:
@@ -102,16 +129,21 @@ def verify_sites(sites: list[dict]) -> list[dict]:
             elif (match := _match_wikidata(rows, site["unesco_id"])) is None:
                 entry["wikidata"] = {"status": "fail", "note": f"Brak wpisu UNESCO nr {site['unesco_id']} w Polsce"}
             else:
-                dist = haversine_km(point, (match["lat"], match["lon"])) if match["lat"] is not None else None
-                year_ok = match["year"] is None or match["year"] == site["year"]
+                main, places = match
+                # wpis z kilku miejsc: liczy się najbliższe z nich
+                nearest = min(places, key=lambda r: haversine_km(point, (r["lat"], r["lon"])), default=None)
+                dist = haversine_km(point, (nearest["lat"], nearest["lon"])) if nearest else None
+                year_ok = main["year"] is None or main["year"] == site["year"]
                 status = _level(dist, WIKIDATA_KM)
                 if not year_ok:
                     status = "fail"
                 entry["wikidata"] = {
-                    "status": status, "qid": match["qid"], "label": match["label"], "whs": match["whs"],
-                    "year": match["year"], "year_ok": year_ok,
+                    "status": status, "qid": main["qid"], "label": main["label"], "whs": main["whs"],
+                    "year": main["year"], "year_ok": year_ok,
                     "distance_km": None if dist is None else round(dist, 3),
                 }
+                if nearest and nearest is not main:
+                    entry["wikidata"]["nearest"] = nearest["label"]
 
             query = f"{site['landmark']}, {site['city']}"
             try:

@@ -4,16 +4,6 @@ from __future__ import annotations
 import json
 import re
 
-# Obiekty wybrane do projektu — rozrzucone po całej Polsce.
-CHOSEN_SITES = [
-    "Zamek krzyżacki w Malborku",
-    "Średniowieczny zespół miejski Torunia",
-    "Historyczne centrum Warszawy",
-    "Stare Miasto w Zamościu",
-    "Historyczne centrum Krakowa",
-    "Hala Stulecia we Wrocławiu",
-]
-
 SYSTEM_PROMPT = (
     "Jesteś ekspertem od światowego dziedzictwa UNESCO i geografii Polski. "
     "Odpowiadasz wyłącznie faktami, które potrafisz potwierdzić. Współrzędne podajesz "
@@ -21,11 +11,10 @@ SYSTEM_PROMPT = (
     "i wskazują one konkretny, rozpoznawalny punkt obiektu (np. rynek, główny budynek)."
 )
 
-DEFAULT_PROMPT = (
-    "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. "
-    "Podaj dane dokładnie tych 6 obiektów:\n"
-    + "\n".join(f"{i}. {name}" for i, name in enumerate(CHOSEN_SITES, 1))
-    + "\n\nDla każdego obiektu podaj:\n"
+SITE_RANGE = (5, 7)  # ile obiektów może wybrać AI
+
+PROMPT_FIELDS = (
+    "\n\nDla każdego obiektu podaj:\n"
     "- id: krótki identyfikator ASCII małymi literami (np. \"krakow\"),\n"
     "- name: oficjalna polska nazwa wpisu UNESCO,\n"
     "- name_en: oficjalna angielska nazwa wpisu UNESCO,\n"
@@ -38,6 +27,16 @@ DEFAULT_PROMPT = (
     "- description: jedno zdanie opisu po polsku.\n"
     "Zwróć wyłącznie JSON zgodny ze schematem."
 )
+
+
+PROMPT = (
+    "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. "
+    f"Wybierz losowo od {SITE_RANGE[0]} do {SITE_RANGE[1]} różnych polskich wpisów z tej listy "
+    "(sam zdecyduj, ile i które) i podaj ich dane. Pierwszy obiekt będzie startem trasy. "
+    "Jeśli wpis obejmuje kilka miejsc, wybierz jedno z nich w Polsce i podaj jego dane."
+    + PROMPT_FIELDS
+)
+
 
 _SITE_FIELDS = {
     "id": "STRING",
@@ -85,14 +84,14 @@ def extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
-def validate_sites(payload: dict, expected: int = 6) -> tuple[list[dict], list[str]]:
+def validate_sites(payload: dict, count: tuple[int, int] = SITE_RANGE) -> tuple[list[dict], list[str]]:
     """Sprawdza strukturę i sensowność danych. Zwraca (obiekty, lista błędów)."""
     errors: list[str] = []
     sites = payload.get("sites")
     if not isinstance(sites, list):
         return [], ["Brak listy 'sites' w odpowiedzi."]
-    if len(sites) != expected:
-        errors.append(f"Oczekiwano {expected} obiektów, otrzymano {len(sites)}.")
+    if not count[0] <= len(sites) <= count[1]:
+        errors.append(f"Oczekiwano od {count[0]} do {count[1]} obiektów, otrzymano {len(sites)}.")
 
     clean: list[dict] = []
     seen_ids: set[str] = set()

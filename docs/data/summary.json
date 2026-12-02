@@ -1,5 +1,5 @@
 {
-  "start": 4,
+  "start": 0,
   "base": {
     "population": 14,
     "generations": 100,
@@ -18,69 +18,69 @@
   ],
   "optimum_by_start": {
     "road": [
-      1680.8868,
-      1680.8868,
-      1680.8868,
-      1680.8868,
-      1680.8868,
-      1680.8868
+      1246.2776,
+      1246.2776,
+      1246.2776,
+      1246.2776,
+      1246.2776,
+      1246.2776
     ],
     "haversine": [
-      1302.3074,
-      1302.3074,
-      1302.3074,
-      1302.3074,
-      1302.3074,
-      1302.3074
+      1016.6021,
+      1016.6021,
+      1016.6021,
+      1016.6021,
+      1016.6021,
+      1016.6021
     ]
   },
   "exhaustive": {
     "road": {
       "optimum": {
         "genes": [
-          5,
-          1,
-          0,
           2,
-          3
+          4,
+          5,
+          3,
+          1
         ],
-        "length": 1680.8868
+        "length": 1246.2776000000001
       },
       "worst": {
         "genes": [
-          0,
           3,
-          5,
           2,
-          1
+          5,
+          1,
+          4
         ],
-        "length": 2806.9485
+        "length": 2651.6352
       },
-      "mean": 2311.14776,
+      "mean": 1917.47284,
       "optimal_count": 1
     },
     "haversine": {
       "optimum": {
         "genes": [
-          3,
-          2,
-          0,
           1,
-          5
+          3,
+          5,
+          4,
+          2
         ],
-        "length": 1302.3073590978381
+        "length": 1016.6021161301979
       },
       "worst": {
         "genes": [
+          4,
           1,
-          2,
           5,
-          3,
-          0
+          2,
+          3
         ],
-        "length": 2172.480859661092
+        "length": 2126.376210308897
       },
-      "mean": 1795.7885821562365,
+      "mean": 1533.7501639891807,
       "optimal_count": 2
     }
   },
@@ -88,22 +88,22 @@
     "without_replacement": {
       "runs": 5000,
       "success": 1.0,
-      "evals_mean": 60.4132,
-      "evals_median": 61.0,
-      "evals_p90": 108.0,
+      "evals_mean": 61.048,
+      "evals_median": 62.0,
+      "evals_p90": 109.0,
       "gens_mean": NaN,
-      "p_le_30": 0.252,
-      "p_le_60": 0.4924
+      "p_le_30": 0.2488,
+      "p_le_60": 0.4882
     },
     "with_replacement": {
       "runs": 5000,
       "success": 1.0,
-      "evals_mean": 119.205,
-      "evals_median": 82.0,
-      "evals_p90": 276.9,
+      "evals_mean": 120.0576,
+      "evals_median": 86.0,
+      "evals_p90": 276.0,
       "gens_mean": NaN,
-      "p_le_30": 0.2216,
-      "p_le_60": 0.3996
+      "p_le_30": 0.221,
+      "p_le_60": 0.3846
     }
   },
   "best_config": {
@@ -117,30 +117,30 @@
     "mutation": "inversion",
     "runs": 2000,
     "success": 1.0,
-    "evals_mean": 22.1,
-    "evals_median": 19.0,
-    "evals_p90": 41.0,
-    "gens_mean": 9.3305,
-    "p_le_30": 0.7725,
-    "p_le_60": 0.981
+    "evals_mean": 24.1975,
+    "evals_median": 22.0,
+    "evals_p90": 42.9,
+    "gens_mean": 10.3585,
+    "p_le_30": 0.703,
+    "p_le_60": 0.9815
   },
   "best_ga_config": {
     "kind": "best_ga",
     "population": 4,
-    "crossover_rate": 1.0,
-    "mutation_rate": 0.2,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.35,
     "tournament": 3,
     "elite": 2,
     "crossover": "PMX",
     "mutation": "inversion",
     "runs": 2000,
     "success": 1.0,
-    "evals_mean": 24.76,
-    "evals_median": 21.0,
-    "evals_p90": 48.0,
-    "gens_mean": 10.657,
-    "p_le_30": 0.7115,
-    "p_le_60": 0.9595
+    "evals_mean": 28.0975,
+    "evals_median": 25.0,
+    "evals_p90": 50.0,
+    "gens_mean": 12.3025,
+    "p_le_30": 0.634,
+    "p_le_60": 0.9525
   },
   "default_config": {
     "kind": "default",
@@ -153,12 +153,12 @@
     "mutation": "inversion",
     "runs": 2000,
     "success": 1.0,
-    "evals_mean": 51.2215,
-    "evals_median": 41.5,
-    "evals_p90": 102.0,
-    "gens_mean": 3.487,
-    "p_le_30": 0.341,
-    "p_le_60": 0.6755
+    "evals_mean": 58.309,
+    "evals_median": 48.0,
+    "evals_p90": 117.0,
+    "gens_mean": 4.0585,
+    "p_le_30": 0.2985,
+    "p_le_60": 0.617
   },
   "curves": {
     "default": {
@@ -188,8 +188,8 @@
     "best_ga": {
       "population": 4,
       "generations": 100,
-      "crossover_rate": 1.0,
-      "mutation_rate": 0.2,
+      "crossover_rate": 0.5,
+      "mutation_rate": 0.35,
       "tournament": 3,
       "elite": 2,
       "crossover": "PMX",
@@ -210,5 +210,5 @@
       "seed": null
     }
   },
-  "elapsed_s": 10.3
+  "elapsed_s": 123.6
 }

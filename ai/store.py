@@ -42,6 +42,7 @@ def list_logs() -> list[dict]:
             "model": data.get("model"),
             "timestamp": data.get("timestamp"),
             "accepted": data.get("accepted", False),
+            "selection": data.get("selection"),
         })
     return items
 
@@ -51,3 +52,26 @@ def read_log(name: str) -> dict:
     if path.parent != LOGS_DIR.resolve() or not path.exists():
         raise FileNotFoundError(name)
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def compare_logs() -> list[dict]:
+    """Odpowiedzi wszystkich rozmów z AI: które obiekty model wybrał i jak daleko od Wikidata i OpenStreetMap był każdy punkt."""
+    answers = []
+    for path in sorted(LOGS_DIR.glob("*.json")) if LOGS_DIR.exists() else []:
+        log = json.loads(path.read_text(encoding="utf-8"))
+        sites, report = log.get("sites") or [], {v["id"]: v for v in log.get("verification") or []}
+        if not sites:
+            continue
+        rows = []
+        for site in sites:
+            v = report.get(site["id"], {})
+            rows.append({
+                "city": site["city"], "unesco_id": site["unesco_id"], "status": v.get("status", "n/a"),
+                "wikidata": v.get("wikidata", {}).get("status", "n/a"), "wikidata_km": v.get("wikidata", {}).get("distance_km"),
+                "nominatim": v.get("nominatim", {}).get("status", "n/a"), "nominatim_km": v.get("nominatim", {}).get("distance_km"),
+            })
+        answers.append({
+            "file": path.name, "provider": log.get("provider"), "model": log.get("model"), "timestamp": log.get("timestamp"),
+            "accepted": log.get("accepted", False), "selection": log.get("selection"), "sites": rows,
+        })
+    return answers

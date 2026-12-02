@@ -456,5 +456,56 @@
   "name": "Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-114, Polska",
   "lat": 53.0105442,
   "lon": 18.6037339
+ },
+ "nominatim:Szyb Daniłowicza, Wieliczka": {
+  "name": "Kopalnia soli Wieliczka, 10, Jana Mikołaja Daniłowicza, Górsko, Osiedle Zdrojowe, Wieliczka, gmina Wieliczka, powiat wielicki, województwo małopolskie, 32-020, Polska",
+  "lat": 49.9830482,
+  "lon": 20.0557077
+ },
+ "wikidata:places": {
+  "Q1139084": "Warszawa",
+  "Q1280433": "Kalwaria Zebrzydowska",
+  "Q15240748": "Wieliczka",
+  "Q155743": "Wrocław",
+  "Q156011": "województwo podkarpackie",
+  "Q156308": "Łęknica",
+  "Q192666": "województwo podlaskie",
+  "Q3678597": "Zamość",
+  "Q48841031": "Tarnowskie Góry",
+  "Q589634": "województwo dolnośląskie",
+  "Q652634": "Kraków",
+  "Q66056891": "Sudół",
+  "Q71279": "Malbork",
+  "Q7341": "powiat oświęcimski",
+  "Q8032604": "województwo małopolskie",
+  "Q819729": "Oświęcim",
+  "Q854267": "województwo małopolskie",
+  "Q9390606": "Toruń",
+  "Q9395907": "Gdynia"
+ },
+ "nominatim:Kościół św. Leonarda, Lipnica Murowana": {
+  "name": "Kościół pw. Świętego Leonarda, 223, Lipnica Dolna, gmina Lipnica Murowana, powiat bocheński, województwo małopolskie, 32-724, Polska",
+  "lat": 49.8604588,
+  "lon": 20.5304143
+ },
+ "nominatim:Bazylika Matki Bożej Anielskiej, Kalwaria Zebrzydowska": {
+  "name": "Bazylika Matki Bożej Anielskiej, 46, Bernardyńska, Klasztor, Kalwaria Zebrzydowska, gmina Kalwaria Zebrzydowska, powiat wadowicki, województwo małopolskie, 34-130, Polska",
+  "lat": 49.8600865,
+  "lon": 19.6718212
+ },
+ "nominatim:Sukiennice, Kraków": {
+  "name": "Sukiennice, 3, Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+  "lat": 50.0617012,
+  "lon": 19.9373511
+ },
+ "nominatim:Kolumna Zygmunta, Warszawa": {
+  "name": "Kolumna Zygmunta, Plac Zamkowy, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-267, Polska",
+  "lat": 52.2472534,
+  "lon": 21.013378
+ },
+ "nominatim:Pałac Wielkich Mistrzów, Malbork": {
+  "name": "Pałac Wielkich Mistrzów, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+  "lat": 54.0403353,
+  "lon": 19.027742
  }
 }
