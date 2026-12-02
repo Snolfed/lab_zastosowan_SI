@@ -14,14 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ai.store import load_sites, read_log  # noqa: E402
+from ai.store import compare_logs, load_sites, read_log  # noqa: E402
 from evo.analysis import exhaustive  # noqa: E402
 from evo.ga import Params, evolve  # noqa: E402
 from evo.geo import haversine_matrix, osrm_data  # noqa: E402
 
 DATA = ROOT / "docs" / "data"
 OUT = ROOT / "docs" / "generated"
-START = next(i for i, s in enumerate(load_sites()["sites"]) if s["city"] == "Kraków")  # kolejność obiektów zależy od odpowiedzi AI
+START = 0  # pierwszy obiekt w danych, czyli pierwszy wylosowany
 
 PARAM_TEX = {
     "population": "$N$", "crossover_rate": "$p_c$", "mutation_rate": "$p_m$", "tournament": "$k$",
@@ -113,20 +113,45 @@ def main() -> None:
     for k, s in enumerate(sites):
         rows.append(f"{k} & {s['city']} & {s['name']} & {s['unesco_id']} & {s['year']} & {s['criteria']} & {num(s['lat'], 4)},\\ {num(s['lon'], 4)} \\\\")
     (OUT / "obiekty.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    def metres(km: float | None) -> str:
+        return "---" if km is None else f"{num(1000 * km, 0)}~m" if km < 1 else f"{num(km)}~km"
+
     rows = []
     for s, v in zip(sites, dataset["verification"]):
         w, n = v["wikidata"], v["nominatim"]
-        ok = "\\checkmark" if v["status"] == "ok" else v["status"]
-        rows.append(f"{s['city']} {ok} & {w['whs']}, {w['year']} & {num(1000 * w['distance_km'], 0)}~m & {s['landmark']} & {num(1000 * n['distance_km'], 0)}~m \\\\")
+        status = {"ok": "\\checkmark", "warn": "uwaga"}.get(v["status"], v["status"])
+        found = "nie znaleziono" if n.get("distance_km") is None else metres(n["distance_km"])
+        rows.append(f"{s['city']} & {s['unesco_id']}, {w['year']} & {metres(w['distance_km'])} & {s['landmark']} & {found} & {status} \\\\")
     (OUT / "weryfikacja.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
-    usage = log["usage"]
+    selection = log.get("selection") or {}
     macros |= {
-        "GeminiSeconds": num(log["elapsed_s"]),
-        "GeminiTokens": num(usage.get("totalTokenCount", 0), 0),
-        "GeminiThoughtTokens": num(usage.get("thoughtsTokenCount", 0), 0),
-        "GeminiLog": dataset["source"]["log"].replace("_", "\\_\\allowbreak "),  # nazwa pliku łamana po „_”
+        "AIModel": log.get("model", "?"),
+        "AILog": dataset["source"]["log"].replace("_", "\\_\\allowbreak "),  # nazwa pliku łamana po „_”
+        "DrawSeed": str(selection.get("seed", "---")),
+        "DrawPool": str(selection.get("pool", "---")),
+        "WikidataOk": str(sum(v["wikidata"]["status"] == "ok" for v in dataset["verification"])),
+        "OsmOk": str(sum(v["nominatim"]["status"] == "ok" for v in dataset["verification"])),
     }
+
+    # --- porównanie modeli AI: zestawy obiektów, na które odpowiedziało kilka rozmów ---
+    names = {"gemini": "Gemini", "claude": "Claude"}
+    blocks = []
+    for group in compare_logs():
+        answers = group["answers"]
+        city_of = lambda i: (next((a for a in answers if a["accepted"]), answers[0]))["cells"][str(i)]["city"]
+        head = " & ".join(f"\\makecell{{{names.get(a['provider'], a['provider'])} {a['model'].split('-')[-2] if a['provider'] == 'gemini' else 'Opus'}\\\\"
+                          f"\\footnotesize {a['timestamp'][:10]}, {'przyjęta' if a['accepted'] else 'odrzucona'}}}" for a in answers)
+        body = []
+        for i in group["unesco_ids"]:
+            cells = []
+            for a in answers:
+                c = a["cells"].get(str(i))
+                cells.append("---" if c is None else ("\\textbf{" + metres(c["wikidata_km"]) + "}" if c["status"] == "fail" else metres(c["wikidata_km"])) + f" / {metres(c['nominatim_km'])}")
+            body.append(f"{city_of(i)} & " + " & ".join(cells) + " \\\\")
+        blocks.append(f"\\begin{{tabular}}{{@{{}}l{'c' * len(answers)}@{{}}}}\n\\toprule\nObiekt & {head} \\\\\n\\midrule\n"
+                      + "\n".join(body) + "\n\\bottomrule\n\\end{tabular}")
+    (OUT / "porownanie_ai.tex").write_text("\n\n\\medskip\n".join(blocks) + "\n", encoding="utf-8")
 
     # --- macierze odległości ---
     for m, d in M.items():

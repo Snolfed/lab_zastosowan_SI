@@ -1,0 +1,269 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash",
+  "model_version": "gemini-3.6-flash",
+  "timestamp": "2026-12-02T19:30:19",
+  "system_prompt": "Jesteś ekspertem od światowego dziedzictwa UNESCO i geografii Polski. Odpowiadasz wyłącznie faktami, które potrafisz potwierdzić. Współrzędne podajesz w układzie WGS84 w stopniach dziesiętnych z dokładnością co najmniej 4 miejsc po przecinku i wskazują one konkretny, rozpoznawalny punkt obiektu (np. rynek, główny budynek).",
+  "prompt": "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. Podaj dane dokładnie 6 obiektów\n\nDla każdego obiektu podaj:\n- id: krótki identyfikator ASCII małymi literami (np. \"krakow\"),\n- name: oficjalna polska nazwa wpisu UNESCO,\n- name_en: oficjalna angielska nazwa wpisu UNESCO,\n- city: miejscowość,\n- landmark: punkt reprezentatywny, którego dotyczą współrzędne (np. \"Rynek Główny\"),\n- unesco_id: numer referencyjny wpisu na liście UNESCO (liczba całkowita),\n- year: rok wpisu na listę,\n- criteria: kryteria wpisu, np. \"(ii)(iv)\",\n- lat, lon: współrzędne punktu reprezentatywnego (WGS84, stopnie dziesiętne),\n- description: jedno zdanie opisu po polsku.\nZwróć wyłącznie JSON zgodny ze schematem.",
+  "selection": {
+    "method": "ai",
+    "note": "Próba: prompt bez listy obiektów, więc model sam wybrał 6 wpisów."
+  },
+  "response_text": "{\"sites\":[{\"id\":\"krakow\",\"name\":\"Stare Miasto w Krakowie\",\"name_en\":\"Historic Centre of Kraków\",\"city\":\"Kraków\",\"landmark\":\"Sukiennice na Rynku Głównym\",\"unesco_id\":29,\"year\":1978,\"criteria\":\"(iv)\",\"lat\":50.0617,\"lon\":19.9373,\"description\":\"Najstarszy zespół urbanistyczny Krakowa obejmujący Rynek Główny, Zamek Królewski na Wawelu oraz dzielnicę Kazimierz.\"},{\"id\":\"wieliczka\",\"name\":\"Królewskie Kopalnie Soli w Wieliczce i Bochni\",\"name_en\":\"Wieliczka and Bochnia Royal Salt Mines\",\"city\":\"Wieliczka\",\"landmark\":\"Szyb Daniłowicza\",\"unesco_id\":32,\"year\":1978,\"criteria\":\"(iv)\",\"lat\":49.9831,\"lon\":20.0557,\"description\":\"Zabytkowa kopalnia soli stanowiąca bezcenny zabytkowy podziemny kompleks komór, podziemnych jezior i kaplic.\"},{\"id\":\"warszawa\",\"name\":\"Stare Miasto w Warszawie\",\"name_en\":\"Historic Centre of Warsaw\",\"city\":\"Warszawa\",\"landmark\":\"Rynek Starego Miasta\",\"unesco_id\":30,\"year\":1980,\"criteria\":\"(ii)(vi)\",\"lat\":52.2497,\"lon\":21.0122,\"description\":\"Wyjątkowy przykład niemal całkowitej odbudowy historycznego centrum miasta po zniszczeniach z czasów II wojny światowej.\"},{\"id\":\"zamosc\",\"name\":\"Stare Miasto w Zamościu\",\"name_en\":\"Old City of Zamość\",\"city\":\"Zamość\",\"landmark\":\"Ratusz na Rynku Wielkim\",\"unesco_id\":564,\"year\":1992,\"criteria\":\"(iv)\",\"lat\":50.7172,\"lon\":23.2519,\"description\":\"Doskonale zachowany przykład renesansowego miasta idealnego, wybudowanego pod koniec XVI wieku.\"},{\"id\":\"malbork\",\"name\":\"Zamek krzyżacki w Malborku\",\"name_en\":\"Castle of the Teutonic Order in Malbork\",\"city\":\"Malbork\",\"landmark\":\"Zamek Wysoki\",\"unesco_id\":847,\"year\":1997,\"criteria\":\"(ii)(iii)(iv)\",\"lat\":54.0397,\"lon\":19.0284,\"description\":\"Największa gotycka twierdza ceglana na świecie, dawna siedziba wielkich mistrzów zakonu krzyżackiego.\"},{\"id\":\"wroclaw\",\"name\":\"Hala Stulecia we Wrocławiu\",\"name_en\":\"Centennial Hall in Wrocław\",\"city\":\"Wrocław\",\"landmark\":\"Hala Stulecia\",\"unesco_id\":1165,\"year\":2006,\"criteria\":\"(i)(ii)(iv)\",\"lat\":51.1069,\"lon\":17.0769,\"description\":\"Przełomowe dzieło w historii architektury żelbetowej wybudowane w latach 1911–1913 według projektu Maxa Berga.\"}]}",
+  "thoughts": "**My Thought Process: Generating the JSON Response**\n\nOkay, I need to create a JSON response containing information on exactly six Polish UNESCO World Heritage Sites. The output *must* be valid JSON and strictly adhere to the provided schema. No markdown formatting, extra text, or control characters are allowed. The system prompt is crystal clear: \"Only generate a valid, parseable JSON... Do not include any extra text outside of the JSON string.\" I'll need to carefully construct the JSON string to meet all these requirements.\n\nI've got the necessary data for six sites: Kraków, Wieliczka, Warsaw, Zamość, Malbork, and Wrocław. Now I will make sure the JSON structure is correct. I have to put all the sites inside a \"sites\" array. I'll need to ensure each site object contains the required fields: `id`, `name`, `name_en`, `city`, `landmark`, `unesco_id`, `year`, `criteria`, `lat`, `lon`, and `description`. All the values for each key need to be enclosed in double quotes. The `unesco_id` and `year` will be integers and the `lat` and `lon` will be numbers, which means no quotes are required.\n\nI need to make sure I get the formatting correct the first time. The output *must* be a single, valid JSON string. No extra characters! Now, let's assemble the JSON and double-check it for validity and adherence to the guidelines. I will be very careful to avoid any hidden newline characters and tabs, as those are specifically forbidden. Let's make sure that I follow all the instructions.\n\n\n",
+  "finish_reason": "STOP",
+  "usage": {
+    "promptTokenCount": 330,
+    "candidatesTokenCount": 740,
+    "totalTokenCount": 2448,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 330
+      }
+    ],
+    "thoughtsTokenCount": 1378,
+    "serviceTier": "standard"
+  },
+  "elapsed_s": 68.96,
+  "sites": [
+    {
+      "id": "krakow",
+      "name": "Stare Miasto w Krakowie",
+      "name_en": "Historic Centre of Kraków",
+      "city": "Kraków",
+      "landmark": "Sukiennice na Rynku Głównym",
+      "unesco_id": 29,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 50.0617,
+      "lon": 19.9373,
+      "description": "Najstarszy zespół urbanistyczny Krakowa obejmujący Rynek Główny, Zamek Królewski na Wawelu oraz dzielnicę Kazimierz."
+    },
+    {
+      "id": "wieliczka",
+      "name": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+      "name_en": "Wieliczka and Bochnia Royal Salt Mines",
+      "city": "Wieliczka",
+      "landmark": "Szyb Daniłowicza",
+      "unesco_id": 32,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 49.9831,
+      "lon": 20.0557,
+      "description": "Zabytkowa kopalnia soli stanowiąca bezcenny zabytkowy podziemny kompleks komór, podziemnych jezior i kaplic."
+    },
+    {
+      "id": "warszawa",
+      "name": "Stare Miasto w Warszawie",
+      "name_en": "Historic Centre of Warsaw",
+      "city": "Warszawa",
+      "landmark": "Rynek Starego Miasta",
+      "unesco_id": 30,
+      "year": 1980,
+      "criteria": "(ii)(vi)",
+      "lat": 52.2497,
+      "lon": 21.0122,
+      "description": "Wyjątkowy przykład niemal całkowitej odbudowy historycznego centrum miasta po zniszczeniach z czasów II wojny światowej."
+    },
+    {
+      "id": "zamosc",
+      "name": "Stare Miasto w Zamościu",
+      "name_en": "Old City of Zamość",
+      "city": "Zamość",
+      "landmark": "Ratusz na Rynku Wielkim",
+      "unesco_id": 564,
+      "year": 1992,
+      "criteria": "(iv)",
+      "lat": 50.7172,
+      "lon": 23.2519,
+      "description": "Doskonale zachowany przykład renesansowego miasta idealnego, wybudowanego pod koniec XVI wieku."
+    },
+    {
+      "id": "malbork",
+      "name": "Zamek krzyżacki w Malborku",
+      "name_en": "Castle of the Teutonic Order in Malbork",
+      "city": "Malbork",
+      "landmark": "Zamek Wysoki",
+      "unesco_id": 847,
+      "year": 1997,
+      "criteria": "(ii)(iii)(iv)",
+      "lat": 54.0397,
+      "lon": 19.0284,
+      "description": "Największa gotycka twierdza ceglana na świecie, dawna siedziba wielkich mistrzów zakonu krzyżackiego."
+    },
+    {
+      "id": "wroclaw",
+      "name": "Hala Stulecia we Wrocławiu",
+      "name_en": "Centennial Hall in Wrocław",
+      "city": "Wrocław",
+      "landmark": "Hala Stulecia",
+      "unesco_id": 1165,
+      "year": 2006,
+      "criteria": "(i)(ii)(iv)",
+      "lat": 51.1069,
+      "lon": 17.0769,
+      "description": "Przełomowe dzieło w historii architektury żelbetowej wybudowane w latach 1911–1913 według projektu Maxa Berga."
+    }
+  ],
+  "validation_errors": [],
+  "verification": [
+    {
+      "id": "krakow",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q652634",
+        "label": "Stare Miasto",
+        "whs": "29",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.053
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Sukiennice na Rynku Głównym, Kraków",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "wieliczka",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q15240748",
+        "label": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+        "whs": "32",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.731
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Szyb Daniłowicza, Wieliczka",
+        "found": "Kopalnia soli Wieliczka, 10, Jana Mikołaja Daniłowicza, Górsko, Osiedle Zdrojowe, Wieliczka, gmina Wieliczka, powiat wielicki, województwo małopolskie, 32-020, Polska",
+        "lat": 49.9830482,
+        "lon": 20.0557077,
+        "distance_km": 0.006
+      },
+      "status": "ok"
+    },
+    {
+      "id": "warszawa",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q1139084",
+        "label": "Stare Miasto w Warszawie",
+        "whs": "30",
+        "year": 1980,
+        "year_ok": true,
+        "distance_km": 0.003
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Starego Miasta, Warszawa",
+        "found": "Rynek Starego Miasta, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-272, Polska",
+        "lat": 52.2497952,
+        "lon": 21.0117988,
+        "distance_km": 0.029
+      },
+      "status": "ok"
+    },
+    {
+      "id": "zamosc",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q3678597",
+        "label": "Osiedle Stare Miasto",
+        "whs": "564",
+        "year": 1992,
+        "year_ok": true,
+        "distance_km": 0.602
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Ratusz na Rynku Wielkim, Zamość",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "malbork",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q71279",
+        "label": "Zamek w Malborku",
+        "whs": "847",
+        "year": 1997,
+        "year_ok": true,
+        "distance_km": 0.041
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Zamek Wysoki, Malbork",
+        "found": "Zamek Wysoki, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+        "lat": 54.0395406,
+        "lon": 19.0283263,
+        "distance_km": 0.018
+      },
+      "status": "ok"
+    },
+    {
+      "id": "wroclaw",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q155743",
+        "label": "Hala Stulecia",
+        "whs": "1165",
+        "year": 2006,
+        "year_ok": true,
+        "distance_km": 0.023
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Hala Stulecia, Wrocław",
+        "found": "Hala Stulecia, 1, Wystawowa, Dąbie, Biskupin-Sępolno-Dąbie-Bartoszowice, Wrocław, województwo dolnośląskie, 51-618, Polska",
+        "lat": 51.1068875,
+        "lon": 17.0773185,
+        "distance_km": 0.029
+      },
+      "status": "ok"
+    }
+  ],
+  "accepted": true,
+  "raw_response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "**My Thought Process: Generating the JSON Response**\n\nOkay, I need to create a JSON response containing information on exactly six Polish UNESCO World Heritage Sites. The output *must* be valid JSON and strictly adhere to the provided schema. No markdown formatting, extra text, or control characters are allowed. The system prompt is crystal clear: \"Only generate a valid, parseable JSON... Do not include any extra text outside of the JSON string.\" I'll need to carefully construct the JSON string to meet all these requirements.\n\nI've got the necessary data for six sites: Kraków, Wieliczka, Warsaw, Zamość, Malbork, and Wrocław. Now I will make sure the JSON structure is correct. I have to put all the sites inside a \"sites\" array. I'll need to ensure each site object contains the required fields: `id`, `name`, `name_en`, `city`, `landmark`, `unesco_id`, `year`, `criteria`, `lat`, `lon`, and `description`. All the values for each key need to be enclosed in double quotes. The `unesco_id` and `year` will be integers and the `lat` and `lon` will be numbers, which means no quotes are required.\n\nI need to make sure I get the formatting correct the first time. The output *must* be a single, valid JSON string. No extra characters! Now, let's assemble the JSON and double-check it for validity and adherence to the guidelines. I will be very careful to avoid any hidden newline characters and tabs, as those are specifically forbidden. Let's make sure that I follow all the instructions.\n\n\n",
+              "thought": true
+            },
+            {
+              "text": "{\"sites\":[{\"id\":\"krakow\",\"name\":\"Stare Miasto w Krakowie\",\"name_en\":\"Historic Centre of Kraków\",\"city\":\"Kraków\",\"landmark\":\"Sukiennice na Rynku Głównym\",\"unesco_id\":29,\"year\":1978,\"criteria\":\"(iv)\",\"lat\":50.0617,\"lon\":19.9373,\"description\":\"Najstarszy zespół urbanistyczny Krakowa obejmujący Rynek Główny, Zamek Królewski na Wawelu oraz dzielnicę Kazimierz.\"},{\"id\":\"wieliczka\",\"name\":\"Królewskie Kopalnie Soli w Wieliczce i Bochni\",\"name_en\":\"Wieliczka and Bochnia Royal Salt Mines\",\"city\":\"Wieliczka\",\"landmark\":\"Szyb Daniłowicza\",\"unesco_id\":32,\"year\":1978,\"criteria\":\"(iv)\",\"lat\":49.9831,\"lon\":20.0557,\"description\":\"Zabytkowa kopalnia soli stanowiąca bezcenny zabytkowy podziemny kompleks komór, podziemnych jezior i kaplic.\"},{\"id\":\"warszawa\",\"name\":\"Stare Miasto w Warszawie\",\"name_en\":\"Historic Centre of Warsaw\",\"city\":\"Warszawa\",\"landmark\":\"Rynek Starego Miasta\",\"unesco_id\":30,\"year\":1980,\"criteria\":\"(ii)(vi)\",\"lat\":52.2497,\"lon\":21.0122,\"description\":\"Wyjątkowy przykład niemal całkowitej odbudowy historycznego centrum miasta po zniszczeniach z czasów II wojny światowej.\"},{\"id\":\"zamosc\",\"name\":\"Stare Miasto w Zamościu\",\"name_en\":\"Old City of Zamość\",\"city\":\"Zamość\",\"landmark\":\"Ratusz na Rynku Wielkim\",\"unesco_id\":564,\"year\":1992,\"criteria\":\"(iv)\",\"lat\":50.7172,\"lon\":23.2519,\"description\":\"Doskonale zachowany przykład renesansowego miasta idealnego, wybudowanego pod koniec XVI wieku.\"},{\"id\":\"malbork\",\"name\":\"Zamek krzyżacki w Malborku\",\"name_en\":\"Castle of the Teutonic Order in Malbork\",\"city\":\"Malbork\",\"landmark\":\"Zamek Wysoki\",\"unesco_id\":847,\"year\":1997,\"criteria\":\"(ii)(iii)(iv)\",\"lat\":54.0397,\"lon\":19.0284,\"description\":\"Największa gotycka twierdza ceglana na świecie, dawna siedziba wielkich mistrzów zakonu krzyżackiego.\"},{\"id\":\"wroclaw\",\"name\":\"Hala Stulecia we Wrocławiu\",\"name_en\":\"Centennial Hall in Wrocław\",\"city\":\"Wrocław\",\"landmark\":\"Hala Stulecia\",\"unesco_id\":1165,\"year\":2006,\"criteria\":\"(i)(ii)(iv)\",\"lat\":51.1069,\"lon\":17.0769,\"description\":\"Przełomowe dzieło w historii architektury żelbetowej wybudowane w latach 1911–1913 według projektu Maxa Berga.\"}]}",
+              "thoughtSignature": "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"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 330,
+      "candidatesTokenCount": 740,
+      "totalTokenCount": 2448,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 330
+        }
+      ],
+      "thoughtsTokenCount": 1378,
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.6-flash",
+    "responseId": "dmMQa7igFa_Y7M8P8t65wAg"
+  }
+}

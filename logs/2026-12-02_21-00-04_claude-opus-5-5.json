@@ -1,0 +1,224 @@
+{
+  "provider": "claude",
+  "model": "claude-opus-5-5",
+  "model_version": "claude-opus-5-5 (osobna rozmowa w Claude Code, bez narzędzi i bez dostępu do Wikidata)",
+  "timestamp": "2026-12-02T20:59:57",
+  "note": "Druga rozmowa z Claude, po poprawce promptu: przy każdym wpisie dopisano miejscowość z Wikidata, bo w pierwszej rozmowie Claude pomylił niejasno nazwany wpis nr 564 („Osiedle Stare Miasto”) z Toruniem. Dane podał Claude w osobnej rozmowie (bez wcześniejszego kontekstu, bez narzędzi), bo nie było wiadomo, ile zostało limitu API Gemini. Prompt i instrukcja systemowa są takie same jak w zapytaniu do Gemini, schemat JSON był podany w treści wiadomości.",
+  "system_prompt": "Jesteś ekspertem od światowego dziedzictwa UNESCO i geografii Polski. Odpowiadasz wyłącznie faktami, które potrafisz potwierdzić. Współrzędne podajesz w układzie WGS84 w stopniach dziesiętnych z dokładnością co najmniej 4 miejsc po przecinku i wskazują one konkretny, rozpoznawalny punkt obiektu (np. rynek, główny budynek).",
+  "prompt": "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. Podaj dane dokładnie tych 6 wpisów, w tej kolejności (numer wpisu, nazwa i miejscowość z Wikidata):\n1. nr 564: Osiedle Stare Miasto (Zamość)\n2. nr 1053: Drewniane kościoły południowej Małopolski (województwo małopolskie)\n3. nr 29: Stare Miasto (Kraków)\n4. nr 1127: Park Mużakowski (Łęknica)\n5. nr 31: Auschwitz-Birkenau (powiat oświęcimski)\n6. nr 905: Sanktuarium pasyjno-maryjne w Kalwarii Zebrzydowskiej (Kalwaria Zebrzydowska)\nJeśli wpis obejmuje kilka miejsc, wybierz jedno z nich w Polsce i podaj jego dane.\n\nDla każdego obiektu podaj:\n- id: krótki identyfikator ASCII małymi literami (np. \"krakow\"),\n- name: oficjalna polska nazwa wpisu UNESCO,\n- name_en: oficjalna angielska nazwa wpisu UNESCO,\n- city: miejscowość,\n- landmark: punkt reprezentatywny, którego dotyczą współrzędne (np. \"Rynek Główny\"),\n- unesco_id: numer referencyjny wpisu na liście UNESCO (liczba całkowita),\n- year: rok wpisu na listę,\n- criteria: kryteria wpisu, np. \"(ii)(iv)\",\n- lat, lon: współrzędne punktu reprezentatywnego (WGS84, stopnie dziesiętne),\n- description: jedno zdanie opisu po polsku.\nZwróć wyłącznie JSON zgodny ze schematem.",
+  "selection": {
+    "method": "random",
+    "seed": 20261202,
+    "pool": 18,
+    "drawn": [
+      564,
+      1053,
+      29,
+      1127,
+      31,
+      905
+    ]
+  },
+  "response_text": "{\"sites\":[{\"id\":\"zamosc\",\"name\":\"Stare Miasto w Zamościu\",\"name_en\":\"Old City of Zamość\",\"city\":\"Zamość\",\"landmark\":\"Rynek Wielki z ratuszem\",\"unesco_id\":564,\"year\":1992,\"criteria\":\"(iv)\",\"lat\":50.7172,\"lon\":23.2524,\"description\":\"Renesansowe miasto idealne założone pod koniec XVI wieku przez kanclerza Jana Zamoyskiego według projektu Bernarda Morando.\"},{\"id\":\"debno\",\"name\":\"Drewniane kościoły południowej Małopolski\",\"name_en\":\"Wooden Churches of Southern Małopolska\",\"city\":\"Dębno Podhalańskie\",\"landmark\":\"Kościół św. Michała Archanioła w Dębnie\",\"unesco_id\":1053,\"year\":2003,\"criteria\":\"(iii)(iv)\",\"lat\":49.4569,\"lon\":20.2186,\"description\":\"Gotycki drewniany kościół z XV wieku w Dębnie, słynący z bogatej polichromii, jest jednym z najlepiej zachowanych przykładów średniowiecznego budownictwa zrębowego w Polsce.\"},{\"id\":\"krakow\",\"name\":\"Historyczne centrum Krakowa\",\"name_en\":\"Historic Centre of Kraków\",\"city\":\"Kraków\",\"landmark\":\"Rynek Główny\",\"unesco_id\":29,\"year\":1978,\"criteria\":\"(iv)\",\"lat\":50.0617,\"lon\":19.9373,\"description\":\"Dawna stolica Polski z Rynkiem Głównym, Wawelem i Kazimierzem stanowi jeden z najcenniejszych zespołów zabytkowej architektury w Europie.\"},{\"id\":\"muzakow\",\"name\":\"Park Mużakowski\",\"name_en\":\"Muskauer Park / Park Mużakowski\",\"city\":\"Łęknica\",\"landmark\":\"Polska część parku (Park Górny)\",\"unesco_id\":1127,\"year\":2004,\"criteria\":\"(i)(iv)\",\"lat\":51.544,\"lon\":14.735,\"description\":\"Krajobrazowy park w stylu angielskim założony w XIX wieku przez księcia Hermanna von Pückler-Muskau po obu stronach Nysy Łużyckiej na granicy polsko-niemieckiej.\"},{\"id\":\"auschwitz\",\"name\":\"Auschwitz-Birkenau. Niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)\",\"name_en\":\"Auschwitz Birkenau German Nazi Concentration and Extermination Camp (1940-1945)\",\"city\":\"Oświęcim\",\"landmark\":\"Brama główna byłego obozu Auschwitz I\",\"unesco_id\":31,\"year\":1979,\"criteria\":\"(vi)\",\"lat\":50.0266,\"lon\":19.2042,\"description\":\"Największy niemiecki nazistowski obóz koncentracyjny i zagłady, symbol Holokaustu i ludobójstwa, w którym zginęło ponad milion osób.\"},{\"id\":\"kalwaria\",\"name\":\"Kalwaria Zebrzydowska: manierystyczny zespół architektoniczno-krajobrazowy i park pielgrzymkowy\",\"name_en\":\"Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park\",\"city\":\"Kalwaria Zebrzydowska\",\"landmark\":\"Bazylika Matki Bożej Anielskiej i klasztor Bernardynów\",\"unesco_id\":905,\"year\":1999,\"criteria\":\"(ii)(iv)\",\"lat\":49.8676,\"lon\":19.6745,\"description\":\"Założony na początku XVII wieku przez Mikołaja Zebrzydowskiego zespół kaplic i dróżek pasyjnych i maryjnych wpisany w naturalny krajobraz, wciąż żywe miejsce pielgrzymek.\"}]}",
+  "thoughts": "",
+  "finish_reason": "STOP",
+  "usage": {},
+  "elapsed_s": null,
+  "sites": [
+    {
+      "id": "zamosc",
+      "name": "Stare Miasto w Zamościu",
+      "name_en": "Old City of Zamość",
+      "city": "Zamość",
+      "landmark": "Rynek Wielki z ratuszem",
+      "unesco_id": 564,
+      "year": 1992,
+      "criteria": "(iv)",
+      "lat": 50.7172,
+      "lon": 23.2524,
+      "description": "Renesansowe miasto idealne założone pod koniec XVI wieku przez kanclerza Jana Zamoyskiego według projektu Bernarda Morando."
+    },
+    {
+      "id": "debno",
+      "name": "Drewniane kościoły południowej Małopolski",
+      "name_en": "Wooden Churches of Southern Małopolska",
+      "city": "Dębno Podhalańskie",
+      "landmark": "Kościół św. Michała Archanioła w Dębnie",
+      "unesco_id": 1053,
+      "year": 2003,
+      "criteria": "(iii)(iv)",
+      "lat": 49.4569,
+      "lon": 20.2186,
+      "description": "Gotycki drewniany kościół z XV wieku w Dębnie, słynący z bogatej polichromii, jest jednym z najlepiej zachowanych przykładów średniowiecznego budownictwa zrębowego w Polsce."
+    },
+    {
+      "id": "krakow",
+      "name": "Historyczne centrum Krakowa",
+      "name_en": "Historic Centre of Kraków",
+      "city": "Kraków",
+      "landmark": "Rynek Główny",
+      "unesco_id": 29,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 50.0617,
+      "lon": 19.9373,
+      "description": "Dawna stolica Polski z Rynkiem Głównym, Wawelem i Kazimierzem stanowi jeden z najcenniejszych zespołów zabytkowej architektury w Europie."
+    },
+    {
+      "id": "muzakow",
+      "name": "Park Mużakowski",
+      "name_en": "Muskauer Park / Park Mużakowski",
+      "city": "Łęknica",
+      "landmark": "Polska część parku (Park Górny)",
+      "unesco_id": 1127,
+      "year": 2004,
+      "criteria": "(i)(iv)",
+      "lat": 51.544,
+      "lon": 14.735,
+      "description": "Krajobrazowy park w stylu angielskim założony w XIX wieku przez księcia Hermanna von Pückler-Muskau po obu stronach Nysy Łużyckiej na granicy polsko-niemieckiej."
+    },
+    {
+      "id": "auschwitz",
+      "name": "Auschwitz-Birkenau. Niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)",
+      "name_en": "Auschwitz Birkenau German Nazi Concentration and Extermination Camp (1940-1945)",
+      "city": "Oświęcim",
+      "landmark": "Brama główna byłego obozu Auschwitz I",
+      "unesco_id": 31,
+      "year": 1979,
+      "criteria": "(vi)",
+      "lat": 50.0266,
+      "lon": 19.2042,
+      "description": "Największy niemiecki nazistowski obóz koncentracyjny i zagłady, symbol Holokaustu i ludobójstwa, w którym zginęło ponad milion osób."
+    },
+    {
+      "id": "kalwaria",
+      "name": "Kalwaria Zebrzydowska: manierystyczny zespół architektoniczno-krajobrazowy i park pielgrzymkowy",
+      "name_en": "Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park",
+      "city": "Kalwaria Zebrzydowska",
+      "landmark": "Bazylika Matki Bożej Anielskiej i klasztor Bernardynów",
+      "unesco_id": 905,
+      "year": 1999,
+      "criteria": "(ii)(iv)",
+      "lat": 49.8676,
+      "lon": 19.6745,
+      "description": "Założony na początku XVII wieku przez Mikołaja Zebrzydowskiego zespół kaplic i dróżek pasyjnych i maryjnych wpisany w naturalny krajobraz, wciąż żywe miejsce pielgrzymek."
+    }
+  ],
+  "validation_errors": [],
+  "verification": [
+    {
+      "id": "zamosc",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q3678597",
+        "label": "Osiedle Stare Miasto",
+        "whs": "564",
+        "year": 1992,
+        "year_ok": true,
+        "distance_km": 0.575
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Rynek Wielki z ratuszem, Zamość",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "debno",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q854267",
+        "label": "Drewniane kościoły południowej Małopolski",
+        "whs": "1053rev",
+        "year": 2003,
+        "year_ok": true,
+        "distance_km": 1.169,
+        "nearest": "Kościół św. Michała Archanioła w Dębnie"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Kościół św. Michała Archanioła w Dębnie, Dębno Podhalańskie",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "krakow",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q652634",
+        "label": "Stare Miasto",
+        "whs": "29",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.053
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Rynek Główny, Kraków",
+        "found": "Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+        "lat": 50.0614956,
+        "lon": 19.9371133,
+        "distance_km": 0.026
+      },
+      "status": "ok"
+    },
+    {
+      "id": "muzakow",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q156308",
+        "label": "Park Mużakowski",
+        "whs": "1127",
+        "year": 2004,
+        "year_ok": true,
+        "distance_km": 0.905
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Polska część parku (Park Górny), Łęknica",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "auschwitz",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q7341",
+        "label": "Auschwitz-Birkenau",
+        "whs": "31",
+        "year": 1979,
+        "year_ok": true,
+        "distance_km": 0.137,
+        "nearest": "Auschwitz I"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Brama główna byłego obozu Auschwitz I, Oświęcim",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "kalwaria",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q1280433",
+        "label": "Sanktuarium pasyjno-maryjne w Kalwarii Zebrzydowskiej",
+        "whs": "905",
+        "year": 1999,
+        "year_ok": true,
+        "distance_km": 0.854
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Bazylika Matki Bożej Anielskiej i klasztor Bernardynów, Kalwaria Zebrzydowska",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    }
+  ],
+  "accepted": true
+}

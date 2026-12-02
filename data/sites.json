@@ -1,62 +1,49 @@
 {
   "source": {
-    "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "log": "2026-10-22_10-53-38_gemini-3.8-flash.json",
-    "timestamp": "2026-10-22T10:53:35"
+    "provider": "claude",
+    "model": "claude-opus-5-5",
+    "log": "2026-12-02_21-00-04_claude-opus-5-5.json",
+    "timestamp": "2026-12-02T20:59:57",
+    "selection": {
+      "method": "random",
+      "seed": 20261202,
+      "pool": 18,
+      "drawn": [
+        564,
+        1053,
+        29,
+        1127,
+        31,
+        905
+      ]
+    }
   },
   "sites": [
-    {
-      "id": "malbork",
-      "name": "Zamek krzyżacki w Malborku",
-      "name_en": "Castle of the Teutonic Order in Malbork",
-      "city": "Malbork",
-      "landmark": "Zamek Wysoki",
-      "unesco_id": 847,
-      "year": 1997,
-      "criteria": "(ii)(iii)(iv)",
-      "lat": 54.0398,
-      "lon": 19.028,
-      "description": "Monumentalna gotycka twierdza ceglana będąca dawną stolicą zakonu krzyżackiego i unikatowym dziełem architektury obronnej."
-    },
-    {
-      "id": "torun",
-      "name": "Średniowieczny zespół miejski Torunia",
-      "name_en": "Medieval Town of Toruń",
-      "city": "Toruń",
-      "landmark": "Rynek Staromiejski",
-      "unesco_id": 835,
-      "year": 1997,
-      "criteria": "(ii)(iv)",
-      "lat": 53.0103,
-      "lon": 18.6048,
-      "description": "Znakomicie zachowany średniowieczny zespół urbanistyczny z bezcennymi zabytkami gotyku ceglanego oraz miejscem narodzin Mikołaja Kopernika."
-    },
-    {
-      "id": "warszawa",
-      "name": "Historyczne centrum Warszawy",
-      "name_en": "Historic Centre of Warsaw",
-      "city": "Warszawa",
-      "landmark": "Rynek Starego Miasta",
-      "unesco_id": 30,
-      "year": 1980,
-      "criteria": "(ii)(vi)",
-      "lat": 52.2497,
-      "lon": 21.0122,
-      "description": "Wyjątkowy przykład niemal całkowitej, skrupulatnej odbudowy historycznego centrum miasta zniszczonego podczas II wojny światowej."
-    },
     {
       "id": "zamosc",
       "name": "Stare Miasto w Zamościu",
       "name_en": "Old City of Zamość",
       "city": "Zamość",
-      "landmark": "Rynek Wielki",
+      "landmark": "Rynek Wielki z ratuszem",
       "unesco_id": 564,
       "year": 1992,
       "criteria": "(iv)",
-      "lat": 50.7169,
-      "lon": 23.2526,
-      "description": "Wybitny i spójny przykład renesansowego miasta idealnego założonego pod koniec XVI wieku według koncepcji włoskiego architekta Bernarda Morando."
+      "lat": 50.7172,
+      "lon": 23.2524,
+      "description": "Renesansowe miasto idealne założone pod koniec XVI wieku przez kanclerza Jana Zamoyskiego według projektu Bernarda Morando."
+    },
+    {
+      "id": "debno",
+      "name": "Drewniane kościoły południowej Małopolski",
+      "name_en": "Wooden Churches of Southern Małopolska",
+      "city": "Dębno Podhalańskie",
+      "landmark": "Kościół św. Michała Archanioła w Dębnie",
+      "unesco_id": 1053,
+      "year": 2003,
+      "criteria": "(iii)(iv)",
+      "lat": 49.4569,
+      "lon": 20.2186,
+      "description": "Gotycki drewniany kościół z XV wieku w Dębnie, słynący z bogatej polichromii, jest jednym z najlepiej zachowanych przykładów średniowiecznego budownictwa zrębowego w Polsce."
     },
     {
       "id": "krakow",
@@ -69,86 +56,49 @@
       "criteria": "(iv)",
       "lat": 50.0617,
       "lon": 19.9373,
-      "description": "Dawna stolica Polski z jednym z największych średniowiecznych rynków miejskich w Europie oraz zespołem wzgórza wawelskiego i dzielnicą Kazimierz."
+      "description": "Dawna stolica Polski z Rynkiem Głównym, Wawelem i Kazimierzem stanowi jeden z najcenniejszych zespołów zabytkowej architektury w Europie."
     },
     {
-      "id": "wroclaw",
-      "name": "Hala Stulecia we Wrocławiu",
-      "name_en": "Centennial Hall in Wrocław",
-      "city": "Wrocław",
-      "landmark": "Hala Stulecia",
-      "unesco_id": 1165,
-      "year": 2006,
-      "criteria": "(i)(ii)(iv)",
-      "lat": 51.1069,
-      "lon": 17.0772,
-      "description": "Pionierskie dzieło wczesnego modernizmu i inżynierii budowlanej z monumentalną kopułą ze zbrojonego betonu zaprojektowaną przez Maxa Berga."
+      "id": "muzakow",
+      "name": "Park Mużakowski",
+      "name_en": "Muskauer Park / Park Mużakowski",
+      "city": "Łęknica",
+      "landmark": "Polska część parku (Park Górny)",
+      "unesco_id": 1127,
+      "year": 2004,
+      "criteria": "(i)(iv)",
+      "lat": 51.544,
+      "lon": 14.735,
+      "description": "Krajobrazowy park w stylu angielskim założony w XIX wieku przez księcia Hermanna von Pückler-Muskau po obu stronach Nysy Łużyckiej na granicy polsko-niemieckiej."
+    },
+    {
+      "id": "auschwitz",
+      "name": "Auschwitz-Birkenau. Niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)",
+      "name_en": "Auschwitz Birkenau German Nazi Concentration and Extermination Camp (1940-1945)",
+      "city": "Oświęcim",
+      "landmark": "Brama główna byłego obozu Auschwitz I",
+      "unesco_id": 31,
+      "year": 1979,
+      "criteria": "(vi)",
+      "lat": 50.0266,
+      "lon": 19.2042,
+      "description": "Największy niemiecki nazistowski obóz koncentracyjny i zagłady, symbol Holokaustu i ludobójstwa, w którym zginęło ponad milion osób."
+    },
+    {
+      "id": "kalwaria",
+      "name": "Kalwaria Zebrzydowska: manierystyczny zespół architektoniczno-krajobrazowy i park pielgrzymkowy",
+      "name_en": "Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park",
+      "city": "Kalwaria Zebrzydowska",
+      "landmark": "Bazylika Matki Bożej Anielskiej i klasztor Bernardynów",
+      "unesco_id": 905,
+      "year": 1999,
+      "criteria": "(ii)(iv)",
+      "lat": 49.8676,
+      "lon": 19.6745,
+      "description": "Założony na początku XVII wieku przez Mikołaja Zebrzydowskiego zespół kaplic i dróżek pasyjnych i maryjnych wpisany w naturalny krajobraz, wciąż żywe miejsce pielgrzymek."
     }
   ],
   "verification": [
-    {
-      "id": "malbork",
-      "wikidata": {
-        "status": "ok",
-        "qid": "Q71279",
-        "label": "Zamek w Malborku",
-        "whs": "847",
-        "year": 1997,
-        "year_ok": true,
-        "distance_km": 0.017
-      },
-      "nominatim": {
-        "status": "ok",
-        "query": "Zamek Wysoki, Malbork",
-        "found": "Zamek Wysoki, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
-        "lat": 54.0395406,
-        "lon": 19.0283263,
-        "distance_km": 0.036
-      },
-      "status": "ok"
-    },
-    {
-      "id": "torun",
-      "wikidata": {
-        "status": "ok",
-        "qid": "Q9390606",
-        "label": "Zespół staromiejski Torunia",
-        "whs": "835",
-        "year": 1997,
-        "year_ok": true,
-        "distance_km": 0.006
-      },
-      "nominatim": {
-        "status": "ok",
-        "query": "Rynek Staromiejski, Toruń",
-        "found": "Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-114, Polska",
-        "lat": 53.0105442,
-        "lon": 18.6037339,
-        "distance_km": 0.076
-      },
-      "status": "ok"
-    },
-    {
-      "id": "warszawa",
-      "wikidata": {
-        "status": "ok",
-        "qid": "Q1139084",
-        "label": "Stare Miasto w Warszawie",
-        "whs": "30",
-        "year": 1980,
-        "year_ok": true,
-        "distance_km": 0.003
-      },
-      "nominatim": {
-        "status": "ok",
-        "query": "Rynek Starego Miasta, Warszawa",
-        "found": "Rynek Starego Miasta, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-272, Polska",
-        "lat": 52.2497952,
-        "lon": 21.0117988,
-        "distance_km": 0.029
-      },
-      "status": "ok"
-    },
     {
       "id": "zamosc",
       "wikidata": {
@@ -158,17 +108,33 @@
         "whs": "564",
         "year": 1992,
         "year_ok": true,
-        "distance_km": 0.587
+        "distance_km": 0.575
       },
       "nominatim": {
-        "status": "ok",
-        "query": "Rynek Wielki, Zamość",
-        "found": "Rynek Wielki, Osiedle Stare Miasto, Zamość, województwo lubelskie, 22-400, Polska",
-        "lat": 50.7170694,
-        "lon": 23.2525879,
-        "distance_km": 0.019
+        "status": "warn",
+        "query": "Rynek Wielki z ratuszem, Zamość",
+        "note": "Nie znaleziono punktu"
       },
-      "status": "ok"
+      "status": "warn"
+    },
+    {
+      "id": "debno",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q854267",
+        "label": "Drewniane kościoły południowej Małopolski",
+        "whs": "1053rev",
+        "year": 2003,
+        "year_ok": true,
+        "distance_km": 1.169,
+        "nearest": "Kościół św. Michała Archanioła w Dębnie"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Kościół św. Michała Archanioła w Dębnie, Dębno Podhalańskie",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
     },
     {
       "id": "krakow",
@@ -192,25 +158,59 @@
       "status": "ok"
     },
     {
-      "id": "wroclaw",
+      "id": "muzakow",
       "wikidata": {
         "status": "ok",
-        "qid": "Q155743",
-        "label": "Hala Stulecia",
-        "whs": "1165",
-        "year": 2006,
+        "qid": "Q156308",
+        "label": "Park Mużakowski",
+        "whs": "1127",
+        "year": 2004,
         "year_ok": true,
-        "distance_km": 0.005
+        "distance_km": 0.905
       },
       "nominatim": {
-        "status": "ok",
-        "query": "Hala Stulecia, Wrocław",
-        "found": "Hala Stulecia, 1, Wystawowa, Dąbie, Biskupin-Sępolno-Dąbie-Bartoszowice, Wrocław, województwo dolnośląskie, 51-618, Polska",
-        "lat": 51.1068875,
-        "lon": 17.0773185,
-        "distance_km": 0.008
+        "status": "warn",
+        "query": "Polska część parku (Park Górny), Łęknica",
+        "note": "Nie znaleziono punktu"
       },
-      "status": "ok"
+      "status": "warn"
+    },
+    {
+      "id": "auschwitz",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q7341",
+        "label": "Auschwitz-Birkenau",
+        "whs": "31",
+        "year": 1979,
+        "year_ok": true,
+        "distance_km": 0.137,
+        "nearest": "Auschwitz I"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Brama główna byłego obozu Auschwitz I, Oświęcim",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "kalwaria",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q1280433",
+        "label": "Sanktuarium pasyjno-maryjne w Kalwarii Zebrzydowskiej",
+        "whs": "905",
+        "year": 1999,
+        "year_ok": true,
+        "distance_km": 0.854
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Bazylika Matki Bożej Anielskiej i klasztor Bernardynów, Kalwaria Zebrzydowska",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
     }
   ]
 }

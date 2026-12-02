@@ -42,6 +42,7 @@ def list_logs() -> list[dict]:
             "model": data.get("model"),
             "timestamp": data.get("timestamp"),
             "accepted": data.get("accepted", False),
+            "selection": data.get("selection"),
         })
     return items
 
@@ -51,3 +52,28 @@ def read_log(name: str) -> dict:
     if path.parent != LOGS_DIR.resolve() or not path.exists():
         raise FileNotFoundError(name)
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def compare_logs() -> list[dict]:
+    """Odpowiedzi różnych rozmów na ten sam zestaw obiektów: jak daleko od Wikidata i OpenStreetMap był każdy punkt."""
+    groups: dict[tuple, list[dict]] = {}
+    for path in sorted(LOGS_DIR.glob("*.json")) if LOGS_DIR.exists() else []:
+        log = json.loads(path.read_text(encoding="utf-8"))
+        sites, report = log.get("sites") or [], {v["id"]: v for v in log.get("verification") or []}
+        if not sites:
+            continue
+        cells = {}
+        for site in sites:
+            v = report.get(site["id"], {})
+            cells[str(site["unesco_id"])] = {
+                "city": site["city"], "status": v.get("status", "n/a"), "wikidata": v.get("wikidata", {}).get("status", "n/a"),
+                "wikidata_km": v.get("wikidata", {}).get("distance_km"), "nominatim_km": v.get("nominatim", {}).get("distance_km"),
+            }
+        key = tuple(sorted(site["unesco_id"] for site in sites))
+        groups.setdefault(key, []).append({
+            "file": path.name, "provider": log.get("provider"), "model": log.get("model"), "timestamp": log.get("timestamp"),
+            "accepted": log.get("accepted", False), "errors": log.get("validation_errors", []), "cells": cells,
+            "selection": log.get("selection"),
+        })
+    found = [{"unesco_ids": list(key), "answers": answers} for key, answers in groups.items() if len(answers) > 1]
+    return sorted(found, key=lambda g: max(a["timestamp"] or "" for a in g["answers"]), reverse=True)  # najnowszy zestaw pierwszy

@@ -29,8 +29,8 @@ PROFILE = Path.home() / ".cache" / "evo-route-screenshots"
 PORT = 9333
 WIDTH, HEIGHT, SCALE = 1600, 1000, 1.5
 
-BAD = "population=4&generations=15&crossover_rate=0&mutation_rate=0.2&unique=0&seed=22"
-BEST = "population=4&crossover_rate=1&mutation_rate=0.2&tournament=4&elite=2&seed=1"
+BAD = "population=4&generations=15&crossover_rate=0&mutation_rate=0.2&unique=0&seed=158"
+BEST = "population=4&crossover_rate=0.7&mutation_rate=0.2&tournament=4&elite=2&seed=1"
 SHOTS = {
     "optimum_road": "seed=1&gen=last",
     "gen0_road": "seed=1&gen=0",

@@ -456,5 +456,31 @@
   "name": "Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-114, Polska",
   "lat": 53.0105442,
   "lon": 18.6037339
+ },
+ "nominatim:Szyb Daniłowicza, Wieliczka": {
+  "name": "Kopalnia soli Wieliczka, 10, Jana Mikołaja Daniłowicza, Górsko, Osiedle Zdrojowe, Wieliczka, gmina Wieliczka, powiat wielicki, województwo małopolskie, 32-020, Polska",
+  "lat": 49.9830482,
+  "lon": 20.0557077
+ },
+ "wikidata:places": {
+  "Q1139084": "Warszawa",
+  "Q1280433": "Kalwaria Zebrzydowska",
+  "Q15240748": "Wieliczka",
+  "Q155743": "Wrocław",
+  "Q156011": "województwo podkarpackie",
+  "Q156308": "Łęknica",
+  "Q192666": "województwo podlaskie",
+  "Q3678597": "Zamość",
+  "Q48841031": "Tarnowskie Góry",
+  "Q589634": "województwo dolnośląskie",
+  "Q652634": "Kraków",
+  "Q66056891": "Sudół",
+  "Q71279": "Malbork",
+  "Q7341": "powiat oświęcimski",
+  "Q8032604": "województwo małopolskie",
+  "Q819729": "Oświęcim",
+  "Q854267": "województwo małopolskie",
+  "Q9390606": "Toruń",
+  "Q9395907": "Gdynia"
  }
 }

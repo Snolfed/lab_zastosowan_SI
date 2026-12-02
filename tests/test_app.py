@@ -58,7 +58,7 @@ class TestSnippets(unittest.TestCase):
 class TestAIFetch(TempData):
     def fetch(self, sites):
         with patch.object(app.gemini, "generate", return_value=reply(sites)):
-            return app.ai_fetch(app.FetchRequest(model="test"))
+            return app.ai_fetch(app.FetchRequest(model="test", prompt="test"))
 
     def test_rejected_reply_is_logged_and_keeps_old_data(self):
         result = self.fetch([SITES[4]] * 6)
@@ -85,6 +85,37 @@ class TestAIFetch(TempData):
             app.ai_apply_log(name)
         self.assertEqual(ctx.exception.status_code, 422)
         self.assertEqual(store.load_sites(), OLD)
+
+
+class TestRandomDraw(TempData):
+    ROWS = [{"whs": str(s["unesco_id"]), "label": s["name"], "year": s["year"], "lat": s["lat"], "lon": s["lon"], "qid": "Q"}
+            for s in SITES] + [{"whs": "1", "label": "X", "year": 1990, "lat": 50, "lon": 20, "qid": "Q"}]
+
+    def fetch(self, sites, seed, prompt=None):
+        with patch.object(app, "wikidata_rows", return_value=self.ROWS), \
+             patch.object(app.gemini, "generate", return_value=reply(sites)), \
+             patch.object(app, "verify_sites", return_value=[]):
+            prompt = prompt or app.ai_prompt(seed)["prompt"]
+            return app.ai_fetch(app.FetchRequest(model="test", prompt=prompt, seed=seed))
+
+    def test_reply_must_match_the_drawn_sites_and_keeps_their_order(self):
+        with patch.object(app, "wikidata_rows", return_value=self.ROWS):
+            seed = next(s for s in range(1, 100) if 1 not in app._draw(s)["drawn"])  # wylosowano obiekty z SITES
+            drawn = app._draw(seed)["drawn"]
+        result = self.fetch(list(reversed(SITES)), seed)
+        self.assertTrue(result["accepted"], result["validation_errors"])
+        self.assertEqual(result["selection"]["method"], "random")
+        self.assertEqual([s["unesco_id"] for s in store.load_sites()["sites"]], drawn)
+        self.assertEqual(store.load_sites()["source"]["selection"]["seed"], seed)
+
+        with patch.object(app, "wikidata_rows", return_value=self.ROWS):
+            other = next(s for s in range(1, 100) if 1 in app._draw(s)["drawn"])
+        result = self.fetch(SITES, other)
+        self.assertFalse(result["accepted"])
+        self.assertIn("wylosowano", result["validation_errors"][0])
+
+    def test_edited_prompt_is_not_marked_as_random(self):
+        self.assertEqual(self.fetch(SITES, 5, prompt="mój prompt")["selection"], {"method": "prompt"})
 
 
 class TestAPI(unittest.TestCase):

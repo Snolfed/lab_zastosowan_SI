@@ -34,7 +34,7 @@ from evo.ga import Params, evolve, route_length  # noqa: E402
 from evo.geo import haversine_matrix, osrm_data  # noqa: E402
 
 OUT = ROOT / "docs" / "data"
-START = next(i for i, s in enumerate(load_sites()["sites"]) if s["city"] == "Kraków")  # kolejność obiektów zależy od odpowiedzi AI
+START = 0  # pierwszy obiekt w danych, czyli pierwszy wylosowany
 BASE = Params()  # parametry domyślne aplikacji
 BUDGETS = (30, 60)
 RUNS_SWEEP = 500

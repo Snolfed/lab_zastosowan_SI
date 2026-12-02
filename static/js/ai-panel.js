@@ -11,10 +11,47 @@ function providerName(src) {
   return src.provider === "gemini" ? `Gemini (${src.model})` : src.provider === "claude" ? `Claude (${src.model})` : src.model;
 }
 
+// Kto wybrał obiekty: program losowo, AI sama czy my (pierwsza wersja projektu).
+export function selectionName(sel) {
+  if (sel?.method === "random") return `losowanie programu, ziarno ${sel.seed} (${sel.drawn.length} z ${sel.pool} wpisów)`;
+  return { ai: "wybrała AI (prompt bez listy)", manual: "wybrane przez nas (stara wersja)", prompt: "prompt zmieniony ręcznie" }[sel?.method] ?? "nieznany";
+}
+
 export function sourceChip(state) {
   const v = state.verification ?? [];
-  const ok = v.filter((x) => x.status === "ok").length;
-  return `${esc(providerName(state.source))}, <span class="${ok === v.length ? "ok" : ""}">zweryfikowane ${ok}/${v.length}</span>`;
+  const ok = (src) => v.filter((x) => x[src]?.status === "ok").length;
+  const part = (label, src) => `<span class="${ok(src) === v.length ? "ok" : ""}">${label} ${ok(src)}/${v.length}</span>`;
+  const name = { gemini: "Gemini", claude: "Claude" }[state.source.provider] ?? state.source.model; // pełna nazwa modelu jest w panelu
+  return `<span>${esc(name)}, ${part("Wikidata", "wikidata")}, ${part("OSM", "nominatim")}</span>`; // jeden element, bo przycisk ma flex z odstępem
+}
+
+// Porównanie odpowiedzi różnych rozmów na ten sam zestaw obiektów (dane z /api/ai/compare).
+// W komórce: odległość punktu od AI do Wikidata, a pod nią do OpenStreetMap (Nominatim).
+export function compareAITable(groups) {
+  if (!groups.length) return `<p class="hint">Żaden zestaw obiektów nie ma jeszcze dwóch odpowiedzi AI.</p>`;
+  return groups
+    .map(({ unesco_ids, answers }) => {
+      const city = (id) => (answers.find((a) => a.accepted) ?? answers[0]).cells[id]?.city ?? `nr ${id}`;
+      const head = answers
+        .map((a) => `<th scope="col">${esc(providerName(a))}<span class="row-meta">${esc(a.timestamp.slice(0, 10))}, ${a.accepted ? "przyjęta" : "odrzucona"}</span></th>`)
+        .join("");
+      const rows = unesco_ids
+        .map((id) => `<tr><th scope="row">${esc(city(id))} <span class="row-meta">nr ${id}</span></th>${answers
+          .map(({ cells }) => {
+            const c = cells[id];
+            return c ? `<td class="${c.status}">${dist(c.wikidata_km)}<span class="row-meta">OSM ${dist(c.nominatim_km)}</span></td>` : "<td>—</td>";
+          })
+          .join("")}</tr>`)
+        .join("");
+      const ok = (a) => Object.values(a.cells).filter((c) => c.wikidata === "ok").length;
+      const sel = answers.find((a) => a.selection?.method === "random")?.selection;
+      const caption = sel ? `Wylosowane obiekty (ziarno ${sel.seed})` : "Obiekty wybrane przez nas (stara wersja)";
+      return `<div class="table-box"><table class="compare ai-compare"><caption>${esc(caption)}</caption>
+        <thead><tr><td></td>${head}</tr></thead><tbody>${rows}</tbody>
+        <tbody class="results"><tr><th scope="row">Zgodne z Wikidata</th>${answers.map((a) => `<td>${ok(a)}/${unesco_ids.length}</td>`).join("")}</tr></tbody>
+      </table></div>`;
+    })
+    .join("");
 }
 
 export class AIPanel {
@@ -33,6 +70,7 @@ export class AIPanel {
         <h3>Źródło danych</h3>
         <dl class="kv">
           <dt>Model AI</dt><dd>${esc(providerName(src))}</dd>
+          <dt>Wybór obiektów</dt><dd>${esc(selectionName(src.selection))}</dd>
           <dt>Pozyskano</dt><dd>${esc(src.timestamp)}</dd>
           <dt>Log rozmowy</dt><dd>logs/${esc(src.log)}</dd>
         </dl>
@@ -60,7 +98,16 @@ export class AIPanel {
             .join("")}
         </ul>
         <p class="hint">Wikidata: czy numer wpisu istnieje, czy zgadza się rok wpisu i położenie. Nominatim (OpenStreetMap): odległość
-        współrzędnych od AI do wskazanego punktu reprezentatywnego. Progi OK: ≤ 2 km (Wikidata), ≤ 1 km (Nominatim).</p>
+        współrzędnych od AI do wskazanego punktu reprezentatywnego. Progi OK: ≤ 2 km (Wikidata), ≤ 1 km (Nominatim).
+        „Uwaga” przy Nominatim zwykle znaczy, że OpenStreetMap nie znalazł opisowej nazwy punktu (np. „Rynek Wielki z ratuszem”),
+        a nie że dane są błędne. Błędne dane mają status „błąd” i nie są używane.</p>
+      </div>
+
+      <div class="card">
+        <h3>Porównanie modeli AI</h3>
+        <div id="ai-compare"><span class="spinner"></span></div>
+        <p class="hint">Odległość punktu podanego przez AI od punktu w Wikidata, a pod nią od miejsca znalezionego w OpenStreetMap.
+        Na czerwono: błąd, na żółto: uwaga (np. OpenStreetMap nie znalazł punktu).</p>
       </div>
 
       <div class="card" id="gemini-card">
@@ -78,6 +125,9 @@ export class AIPanel {
     if (state.gemini.configured) this.wireGemini();
     if (this.lastReply) this.showReply(this.lastReply);
     this.renderLogs();
+    api("/api/ai/compare")
+      .then((groups) => (this.el.querySelector("#ai-compare").innerHTML = compareAITable(groups)))
+      .catch((e) => (this.el.querySelector("#ai-compare").innerHTML = `<p class="err">${esc(e.message)}</p>`));
   }
 
   geminiSetup() {
@@ -94,6 +144,8 @@ export class AIPanel {
         <select id="gemini-model" aria-label="Model Gemini"><option>ładowanie modeli…</option></select>
         <button class="btn primary" id="gemini-go" disabled>Pobierz dane</button>
       </div>
+      <div class="row"><span class="row-meta" id="gemini-draw">losowanie obiektów…</span>
+        <button class="btn plain" id="gemini-redraw">Losuj inne</button></div>
       <details><summary>Prompt wysyłany do modelu (można edytować)</summary>
         <textarea id="gemini-prompt" aria-label="Prompt wysyłany do modelu"></textarea>
         <details><summary>Instrukcja systemowa i schemat JSON</summary><pre id="gemini-system"></pre></details>
@@ -103,9 +155,27 @@ export class AIPanel {
   async wireGemini() {
     const select = this.el.querySelector("#gemini-model");
     const go = this.el.querySelector("#gemini-go"); // wyłączony, dopóki nie ma listy modeli
-    const [models, prompt] = await Promise.all([api("/api/ai/models").catch((e) => ({ error: e.message })), api("/api/ai/prompt")]);
-    this.el.querySelector("#gemini-prompt").value = this.promptDraft ?? prompt.prompt;
+    // domyślnie obiekty z aktualnych danych (można je porównać z inną AI), po przełączeniu widoku to samo losowanie
+    this.seed ??= this.state.source.selection?.seed;
+    const seed = this.seed ? `?seed=${this.seed}` : "";
+    const [models, prompt] = await Promise.all([
+      api("/api/ai/models").catch((e) => ({ error: e.message })),
+      api(`/api/ai/prompt${seed}`).catch((e) => ({ error: e.message })),
+    ]);
+    if (prompt.error) {
+      this.el.querySelector("#gemini-draw").textContent = `Nie udało się wylosować obiektów: ${prompt.error}`;
+      return;
+    }
+    this.showDraw(prompt);
     this.el.querySelector("#gemini-prompt").oninput = (e) => (this.promptDraft = e.target.value);
+    this.el.querySelector("#gemini-redraw").onclick = async () => {
+      try {
+        this.promptDraft = null;
+        this.showDraw(await api("/api/ai/prompt"));
+      } catch (e) {
+        toast(e.message);
+      }
+    };
     this.el.querySelector("#gemini-system").textContent = prompt.system + "\n\n" + JSON.stringify(prompt.schema, null, 2);
     if (models.error) {
       select.innerHTML = `<option>błąd: ${esc(models.error)}</option>`;
@@ -120,6 +190,13 @@ export class AIPanel {
     go.disabled = false;
   }
 
+  showDraw({ prompt, selection }) {
+    this.seed = selection.seed;
+    this.el.querySelector("#gemini-draw").textContent =
+      `Wylosowane wpisy UNESCO (ziarno ${selection.seed}, ${selection.drawn.length} z ${selection.pool}): nr ${selection.drawn.join(", ")}`;
+    this.el.querySelector("#gemini-prompt").value = this.promptDraft ?? prompt;
+  }
+
   async fetchGemini() {
     const btn = this.el.querySelector("#gemini-go");
     const out = this.el.querySelector("#gemini-result");
@@ -128,7 +205,7 @@ export class AIPanel {
     try {
       const reply = await api("/api/ai/fetch", {
         method: "POST",
-        body: { model: this.el.querySelector("#gemini-model").value, prompt: this.el.querySelector("#gemini-prompt").value },
+        body: { model: this.el.querySelector("#gemini-model").value, prompt: this.el.querySelector("#gemini-prompt").value, seed: this.seed },
       });
       this.lastReply = reply;
       if (reply.accepted) {
@@ -167,6 +244,7 @@ export class AIPanel {
           const used = l.file === this.state.source.log;
           return `<li>
             <div class="row-top"><span>${esc(l.provider)}, ${esc(l.model)}</span>${l.accepted ? pill("ok", used ? "w użyciu" : "poprawne") : pill("fail", "odrzucone")}</div>
+            <div class="row-meta">Obiekty: ${esc(selectionName(l.selection))}</div>
             <div class="row-actions"><span class="row-meta">${esc(l.timestamp)}</span>
               <button class="btn plain" data-show="${esc(l.file)}">Pokaż</button>
               ${l.accepted && !used ? `<button class="btn" data-apply="${esc(l.file)}">Użyj</button>` : ""}</div>
@@ -203,6 +281,7 @@ export class AIPanel {
     modal(`
       <h3>Rozmowa z AI — ${esc(log.provider)} · ${esc(log.model)}</h3>
       <dl class="kv"><dt>Czas</dt><dd>${esc(log.timestamp)}</dd><dt>Plik</dt><dd>logs/${esc(name)}</dd>
+      <dt>Wybór obiektów</dt><dd>${esc(selectionName(log.selection))}${log.selection?.note ? `. ${esc(log.selection.note)}` : ""}</dd>
       ${log.note ? `<dt>Uwagi</dt><dd>${esc(log.note)}</dd>` : ""}</dl>
       <h4 class="muted">Instrukcja systemowa</h4><pre>${esc(log.system_prompt)}</pre>
       <h4 class="muted">Prompt użytkownika</h4><pre>${esc(log.prompt)}</pre>
