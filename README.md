@@ -6,6 +6,8 @@
 
 Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkrótszej zamkniętej trasy przez 6 obiektów UNESCO. Obok mapy pokazuje rodowód najlepszego osobnika i „tok myśli” algorytmu. Obiekty (od 5 do 7) losowo wybiera konwersacyjna AI i podaje ich dane. Dane są niezależnie weryfikowane, a aplikacja porównuje odpowiedzi Gemini i Claude na ten sam prompt.
 
+![Optymalna trasa 1246,3 km na mapie: widok Trasa, wynik u góry i odtwarzacz z wykresem zbieżności](docs/img/optimum_road.jpg)
+
 ## Kryteria oceny
 
 | Ocena | Wymaganie | Realizacja |
@@ -99,6 +101,8 @@ Prompt prosi o losowy wybór od 5 do 7 polskich wpisów UNESCO. Gemini 3.5 Flash
 
 Claude dostał ten sam prompt i wybrał Toruń, Malbork, Warszawę, Zamość, Świdnicę i Wrocław. Oba modele wybrały więc głównie najbardziej znane wpisy, a trzy z nich się powtarzają.
 
+![Widok Dane AI: źródło danych, obiekty wybrane przez Gemini i ich weryfikacja w Wikidata i OpenStreetMap](docs/img/ai_data.jpg)
+
 Obiekty tworzą dwie grupy: trzy w Małopolsce i trzy na północy. Dlatego różnice między trasami są duże: najgorsza ma 2651,6 km, a najlepsza 1246,3 km. Najlepsza trasa przejeżdża między grupami tylko dwa razy.
 
 ## Algorytm ewolucyjny (`evo/ga.py`)
@@ -119,12 +123,25 @@ Obiekty tworzą dwie grupy: trzy w Małopolsce i trzy na północy. Dlatego ró�
 
 Każdy osobnik ma numer i zapis pochodzenia (rodzice, operator, punkty cięcia, uczestnicy turnieju), a ziarno losowania czyni każdy przebieg odtwarzalnym.
 
+<table>
+<tr>
+<td width="50%"><img src="docs/img/gen0_road.jpg" alt="Pokolenie 0: 14 losowych tras, najlepsza ma 1395,4 km"></td>
+<td width="50%"><img src="docs/img/lineage.jpg" alt="Rodowód optymalnej trasy #80: odcinki po rodzicach i nowe, przodkowie i geny"></td>
+</tr>
+<tr>
+<td>Pokolenie 0: 14 losowych tras, najlepsza ma 1395,4 km.</td>
+<td>Rodowód optimum (#80): linia ciągła to odcinki po rodzicach, kropki to nowy odcinek.</td>
+</tr>
+</table>
+
 ## Odległości (`evo/geo.py`)
 
 - **Drogowa** z [OSRM](https://project-osrm.org/) (OpenStreetMap): macierz odległości i czasów przejazdu oraz geometria odcinków do rysowania. Macierz jest lekko **asymetryczna** (np. Kraków → Wieliczka 13,0 km, Wieliczka → Kraków 14,6 km, przez ulice jednokierunkowe), dlatego trasa i jej odwrotność mają różne długości (1246,3 km wobec 1247,3 km).
 - **Linia prosta**: wzór haversine'a na kuli o średnim promieniu Ziemi 6371,0088 km; na mapie rysowana jako łuk koła wielkiego.
 
 Odpowiedzi OSRM są zapisywane w `data/osrm_cache.json`.
+
+![Optymalna trasa w linii prostej: 1016,6 km](docs/img/optimum_haversine.jpg)
 
 ## Wynik
 
@@ -134,6 +151,8 @@ Odpowiedzi OSRM są zapisywane w `data/osrm_cache.json`.
 | linia prosta | Kraków → Wieliczka → Warszawa → Malbork → Toruń → Oświęcim → Kraków (oba kierunki są równie dobre) | **1016,6 km** |
 
 Optimum w linii prostej to ten sam cykl co po drogach, tylko w drugą stronę. Po drogach ten kierunek jest o 1,0 km dłuższy. Optymalność potwierdza przegląd zupełny wszystkich 120 tras.
+
+![Widok Dowód: przegląd zupełny 120 tras, histogram długości i najkrótsze trasy](docs/img/verify.jpg)
 
 ## Dokumentacja i eksperymenty
 
@@ -149,6 +168,17 @@ cd docs && tectonic -X compile LZSI_projekt_1.tex
 
 Najważniejszy wynik: optimum 1246,3 km znajdują wszystkie badane ustawienia pojedynczych parametrów; najtaniej (średnio 24,2 oceny trasy zamiast 61,0 przy losowaniu)
 konfiguracja N=4, p_c=1, p_m=0,2, turniej 4, elita 2, OX + inwersja.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/bad_params.jpg" alt="Słabe parametry: algorytm kończy na 1611,9 km"></td>
+<td width="50%"><img src="docs/img/best_params.jpg" alt="Najtańsza konfiguracja: optimum 1246,3 km"></td>
+</tr>
+<tr>
+<td>Słabe parametry (N=4, 15 pokoleń, bez krzyżowania i bez eliminacji duplikatów): populacja szybko staje się kopiami jednej trasy, a algorytm kończy na 1611,9 km.</td>
+<td>Najtańsza konfiguracja z siatki: optimum 1246,3 km przy 2–4 ocenach na pokolenie.</td>
+</tr>
+</table>
 
 ## Struktura
 
