@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import random
 import re
 
 SYSTEM_PROMPT = (
@@ -12,7 +11,7 @@ SYSTEM_PROMPT = (
     "i wskazują one konkretny, rozpoznawalny punkt obiektu (np. rynek, główny budynek)."
 )
 
-SITE_COUNT = 6  # temat projektu: trasa po sześciu obiektach
+SITE_RANGE = (5, 7)  # ile obiektów może wybrać AI
 
 PROMPT_FIELDS = (
     "\n\nDla każdego obiektu podaj:\n"
@@ -30,38 +29,13 @@ PROMPT_FIELDS = (
 )
 
 
-def unesco_entries(rows: list[dict]) -> list[dict]:
-    """Polskie wpisy UNESCO z wierszy Wikidata, po jednym na numer (bez części '-001' i rozszerzeń 'bis')."""
-    entries: dict[int, dict] = {}
-    for r in sorted(rows, key=lambda r: (r["year"] is None, r["whs"])):  # najpierw wiersz całego wpisu, z rokiem
-        number = int(re.match(r"\d+", r["whs"]).group())
-        place = r.get("place")  # sama etykieta bywa niejasna, np. „Stare Miasto”
-        label = f"{r['label']} ({place})" if place and place not in r["label"] else r["label"]
-        entries.setdefault(number, {"unesco_id": number, "label": label})
-    return [entries[k] for k in sorted(entries)]
-
-
-def draw_sites(entries: list[dict], seed: int) -> list[dict]:
-    """Losuje obiekty do trasy. To samo ziarno i ta sama lista dają ten sam wynik."""
-    return random.Random(seed).sample(entries, SITE_COUNT)
-
-
-def build_prompt(drawn: list[dict]) -> str:
-    return (
-        "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. "
-        f"Podaj dane dokładnie tych {len(drawn)} wpisów, w tej kolejności (numer wpisu, nazwa i miejscowość z Wikidata):\n"
-        + "\n".join(f"{i}. nr {e['unesco_id']}: {e['label']}" for i, e in enumerate(drawn, 1))
-        + "\nJeśli wpis obejmuje kilka miejsc, wybierz jedno z nich w Polsce i podaj jego dane."
-        + PROMPT_FIELDS
-    )
-
-
-def check_drawn(sites: list[dict], drawn: list[int]) -> tuple[list[dict], list[str]]:
-    """Czy AI podała dane dokładnie wylosowanych wpisów. Ustawia je w kolejności losowania (pierwszy to start)."""
-    got = sorted(s["unesco_id"] for s in sites)
-    if got != sorted(drawn):
-        return sites, [f"AI podała wpisy {got}, a wylosowano {sorted(drawn)}."]
-    return sorted(sites, key=lambda s: drawn.index(s["unesco_id"])), []
+PROMPT = (
+    "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. "
+    f"Wybierz losowo od {SITE_RANGE[0]} do {SITE_RANGE[1]} różnych polskich wpisów z tej listy "
+    "(sam zdecyduj, ile i które) i podaj ich dane. Pierwszy obiekt będzie startem trasy. "
+    "Jeśli wpis obejmuje kilka miejsc, wybierz jedno z nich w Polsce i podaj jego dane."
+    + PROMPT_FIELDS
+)
 
 
 _SITE_FIELDS = {
@@ -110,14 +84,14 @@ def extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
-def validate_sites(payload: dict, expected: int = SITE_COUNT) -> tuple[list[dict], list[str]]:
+def validate_sites(payload: dict, count: tuple[int, int] = SITE_RANGE) -> tuple[list[dict], list[str]]:
     """Sprawdza strukturę i sensowność danych. Zwraca (obiekty, lista błędów)."""
     errors: list[str] = []
     sites = payload.get("sites")
     if not isinstance(sites, list):
         return [], ["Brak listy 'sites' w odpowiedzi."]
-    if len(sites) != expected:
-        errors.append(f"Oczekiwano {expected} obiektów, otrzymano {len(sites)}.")
+    if not count[0] <= len(sites) <= count[1]:
+        errors.append(f"Oczekiwano od {count[0]} do {count[1]} obiektów, otrzymano {len(sites)}.")
 
     clean: list[dict] = []
     seen_ids: set[str] = set()

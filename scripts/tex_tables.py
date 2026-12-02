@@ -21,7 +21,7 @@ from evo.geo import haversine_matrix, osrm_data  # noqa: E402
 
 DATA = ROOT / "docs" / "data"
 OUT = ROOT / "docs" / "generated"
-START = 0  # pierwszy obiekt w danych, czyli pierwszy wylosowany
+START = 0  # pierwszy obiekt w danych, czyli pierwszy wybrany przez AI
 
 PARAM_TEX = {
     "population": "$N$", "crossover_rate": "$p_c$", "mutation_rate": "$p_m$", "tournament": "$k$",
@@ -124,17 +124,16 @@ def main() -> None:
         rows.append(f"{s['city']} & {s['unesco_id']}, {w['year']} & {metres(w['distance_km'])} & {s['landmark']} & {found} & {status} \\\\")
     (OUT / "weryfikacja.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
-    selection = log.get("selection") or {}
     macros |= {
         "AIModel": log.get("model", "?"),
         "AILog": dataset["source"]["log"].replace("_", "\\_\\allowbreak "),  # nazwa pliku łamana po „_”
-        "DrawSeed": str(selection.get("seed", "---")),
-        "DrawPool": str(selection.get("pool", "---")),
+        "SiteCount": str(len(sites)),
+        "StartCity": sites[START]["city"],
         "WikidataOk": str(sum(v["wikidata"]["status"] == "ok" for v in dataset["verification"])),
         "OsmOk": str(sum(v["nominatim"]["status"] == "ok" for v in dataset["verification"])),
     }
 
-    # --- porównanie modeli AI: zestawy obiektów, na które odpowiedziało kilka rozmów ---
+    # --- porównanie modeli AI: każdy model sam wybrał obiekty, więc porównujemy wybór i zgodność z Wikidata/OSM ---
     def model_label(model: str) -> str:  # gemini-3.5-flash-lite → Gemini 3.5 Flash-Lite, claude-opus-5-5 → Claude Opus 5.5
         name, *rest = model.split("-")
         if name == "claude":
@@ -142,22 +141,14 @@ def main() -> None:
         return f"{name.title()} {rest[0]} {'-'.join(r.title() for r in rest[1:])}"
 
     assert model_label("gemini-3.5-flash-lite") == "Gemini 3.5 Flash-Lite" and model_label("claude-opus-5-5") == "Claude Opus 5.5"
-    blocks = []
-    for group in compare_logs():
-        answers = group["answers"]
-        city_of = lambda i: (next((a for a in answers if a["accepted"]), answers[0]))["cells"][str(i)]["city"]
-        head = " & ".join(f"\\makecell{{{model_label(a['model'])}\\\\"
-                          f"\\footnotesize {a['timestamp'][:10]}, {'przyjęta' if a['accepted'] else 'odrzucona'}}}" for a in answers)
-        body = []
-        for i in group["unesco_ids"]:
-            cells = []
-            for a in answers:
-                c = a["cells"].get(str(i))
-                cells.append("---" if c is None else ("\\textbf{" + metres(c["wikidata_km"]) + "}" if c["status"] == "fail" else metres(c["wikidata_km"])) + f" / {metres(c['nominatim_km'])}")
-            body.append(f"{city_of(i)} & " + " & ".join(cells) + " \\\\")
-        blocks.append(f"\\begin{{tabular}}{{@{{}}l{'c' * len(answers)}@{{}}}}\n\\toprule\nObiekt & {head} \\\\\n\\midrule\n"
-                      + "\n".join(body) + "\n\\bottomrule\n\\end{tabular}")
-    (OUT / "porownanie_ai.tex").write_text("\n\n\\medskip\n".join(blocks) + "\n", encoding="utf-8")
+    rows = []
+    for a in compare_logs():
+        n = len(a["sites"])
+        ok = lambda key: sum(s[key] == "ok" for s in a["sites"])
+        farthest = max(s["wikidata_km"] or 0 for s in a["sites"])
+        rows.append(f"\\makecell[lt]{{{model_label(a['model'])}\\\\\\footnotesize {a['timestamp'][:10]}, {'przyjęta' if a['accepted'] else 'odrzucona'}}} & "
+                    f"{', '.join(s['city'] for s in a['sites'])} & {ok('wikidata')}/{n} & {ok('nominatim')}/{n} & {metres(farthest)} \\\\")
+    (OUT / "porownanie_ai.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     # --- macierze odległości ---
     for m, d in M.items():

@@ -492,5 +492,20 @@
   "name": "Bazylika Matki Bożej Anielskiej, 46, Bernardyńska, Klasztor, Kalwaria Zebrzydowska, gmina Kalwaria Zebrzydowska, powiat wadowicki, województwo małopolskie, 34-130, Polska",
   "lat": 49.8600865,
   "lon": 19.6718212
+ },
+ "nominatim:Sukiennice, Kraków": {
+  "name": "Sukiennice, 3, Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+  "lat": 50.0617012,
+  "lon": 19.9373511
+ },
+ "nominatim:Kolumna Zygmunta, Warszawa": {
+  "name": "Kolumna Zygmunta, Plac Zamkowy, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-267, Polska",
+  "lat": 52.2472534,
+  "lon": 21.013378
+ },
+ "nominatim:Pałac Wielkich Mistrzów, Malbork": {
+  "name": "Pałac Wielkich Mistrzów, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+  "lat": 54.0403353,
+  "lon": 19.027742
  }
 }

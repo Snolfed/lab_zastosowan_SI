@@ -1,0 +1,265 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "timestamp": "2026-12-02T22:20:16",
+  "system_prompt": "Jesteś ekspertem od światowego dziedzictwa UNESCO i geografii Polski. Odpowiadasz wyłącznie faktami, które potrafisz potwierdzić. Współrzędne podajesz w układzie WGS84 w stopniach dziesiętnych z dokładnością co najmniej 4 miejsc po przecinku i wskazują one konkretny, rozpoznawalny punkt obiektu (np. rynek, główny budynek).",
+  "prompt": "Przygotowuję trasę objazdową po polskich obiektach z Listy światowego dziedzictwa UNESCO. Wybierz losowo od 5 do 7 różnych polskich wpisów z tej listy (sam zdecyduj, ile i które) i podaj ich dane. Pierwszy obiekt będzie startem trasy. Jeśli wpis obejmuje kilka miejsc, wybierz jedno z nich w Polsce i podaj jego dane.\n\nDla każdego obiektu podaj:\n- id: krótki identyfikator ASCII małymi literami (np. \"krakow\"),\n- name: oficjalna polska nazwa wpisu UNESCO,\n- name_en: oficjalna angielska nazwa wpisu UNESCO,\n- city: miejscowość,\n- landmark: punkt reprezentatywny, którego dotyczą współrzędne (np. \"Rynek Główny\"),\n- unesco_id: numer referencyjny wpisu na liście UNESCO (liczba całkowita),\n- year: rok wpisu na listę,\n- criteria: kryteria wpisu, np. \"(ii)(iv)\",\n- lat, lon: współrzędne punktu reprezentatywnego (WGS84, stopnie dziesiętne),\n- description: jedno zdanie opisu po polsku.\nZwróć wyłącznie JSON zgodny ze schematem.",
+  "selection": {
+    "method": "ai"
+  },
+  "response_text": "{\n  \"sites\": [\n    {\n      \"id\": \"krakow\",\n      \"name\": \"Historyczne centrum Krakowa\",\n      \"name_en\": \"Historic Centre of Kraków\",\n      \"city\": \"Kraków\",\n      \"landmark\": \"Sukiennice\",\n      \"unesco_id\": 29,\n      \"year\": 1978,\n      \"criteria\": \"(iv)\",\n      \"lat\": 50.0619,\n      \"lon\": 19.9373,\n      \"description\": \"Historyczne centrum Krakowa zachowało unikalny średniowieczny układ urbanistyczny z największym placem targowym w Europie.\"\n    },\n    {\n      \"id\": \"wieliczka\",\n      \"name\": \"Królewskie Kopalnie Soli w Wieliczce i Bochni\",\n      \"name_en\": \"Wieliczka and Bochnia Royal Salt Mines\",\n      \"city\": \"Wieliczka\",\n      \"landmark\": \"Szyb Regera\",\n      \"unesco_id\": 32,\n      \"year\": 1978,\n      \"criteria\": \"(iv)\",\n      \"lat\": 49.9839,\n      \"lon\": 20.0592,\n      \"description\": \"Kopalnia soli w Wieliczce słynie z podziemnych kaplic, komór i korytarzy wykutych w solnych skałach przez pokolenia górników.\"\n    },\n    {\n      \"id\": \"auschwitz\",\n      \"name\": \"Auschwitz-Birkenau – niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)\",\n      \"name_en\": \"Auschwitz Birkenau – German Nazi Concentration and Extermination Camp (1940–1945)\",\n      \"city\": \"Oświęcim\",\n      \"landmark\": \"Brama główna obozu Auschwitz I\",\n      \"unesco_id\": 31,\n      \"year\": 1979,\n      \"criteria\": \"(vi)\",\n      \"lat\": 50.0266,\n      \"lon\": 19.2036,\n      \"description\": \"Ten największy niemiecki obóz koncentracyjny i zagłady pozostaje powszechnym symbolem terroru, ludobójstwa i Holokaustu.\"\n    },\n    {\n      \"id\": \"warszawa\",\n      \"name\": \"Historyczne centrum Warszawy\",\n      \"name_en\": \"Historic Centre of Warsaw\",\n      \"city\": \"Warszawa\",\n      \"landmark\": \"Kolumna Zygmunta\",\n      \"unesco_id\": 30,\n      \"year\": 1980,\n      \"criteria\": \"(ii)\",\n      \"lat\": 52.2478,\n      \"lon\": 21.0142,\n      \"description\": \"Stare Miasto w Warszawie zostało niemal całkowicie zrekonstruowane po zniszczeniach wojennych z niezwykłą dbałością o historyczny detal.\"\n    },\n    {\n      \"id\": \"torun\",\n      \"name\": \"Średniowieczny zespół miejski Torunia\",\n      \"name_en\": \"Medieval Town of Toruń\",\n      \"city\": \"Toruń\",\n      \"landmark\": \"Ratusz Staromiejski\",\n      \"unesco_id\": 835,\n      \"year\": 1997,\n      \"criteria\": \"(ii)(iv)\",\n      \"lat\": 53.0103,\n      \"lon\": 18.6033,\n      \"description\": \"Toruń zachował oryginalną gotycką strukturę urbanistyczną oraz liczne ceglane zabytki z czasów Hanzy i Zakonu Krzyżackiego.\"\n    },\n    {\n      \"id\": \"malbork\",\n      \"name\": \"Zamek w Malborku\",\n      \"name_en\": \"Castle of the Teutonic Order in Malbork\",\n      \"city\": \"Malbork\",\n      \"landmark\": \"Pałac Wielkich Mistrzów\",\n      \"unesco_id\": 847,\n      \"year\": 1997,\n      \"criteria\": \"(ii)(iii)(iv)\",\n      \"lat\": 54.0392,\n      \"lon\": 19.0278,\n      \"description\": \"Zamek w Malborku to największa na świecie gotycka twierdza pod względem powierzchni, wzniesiona przez Zakon Krzyżacki.\"\n    }\n  ]\n}",
+  "thoughts": "",
+  "finish_reason": "STOP",
+  "usage": {
+    "promptTokenCount": 388,
+    "candidatesTokenCount": 1081,
+    "totalTokenCount": 1469,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 388
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "elapsed_s": 2.83,
+  "sites": [
+    {
+      "id": "krakow",
+      "name": "Historyczne centrum Krakowa",
+      "name_en": "Historic Centre of Kraków",
+      "city": "Kraków",
+      "landmark": "Sukiennice",
+      "unesco_id": 29,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 50.0619,
+      "lon": 19.9373,
+      "description": "Historyczne centrum Krakowa zachowało unikalny średniowieczny układ urbanistyczny z największym placem targowym w Europie."
+    },
+    {
+      "id": "wieliczka",
+      "name": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+      "name_en": "Wieliczka and Bochnia Royal Salt Mines",
+      "city": "Wieliczka",
+      "landmark": "Szyb Regera",
+      "unesco_id": 32,
+      "year": 1978,
+      "criteria": "(iv)",
+      "lat": 49.9839,
+      "lon": 20.0592,
+      "description": "Kopalnia soli w Wieliczce słynie z podziemnych kaplic, komór i korytarzy wykutych w solnych skałach przez pokolenia górników."
+    },
+    {
+      "id": "auschwitz",
+      "name": "Auschwitz-Birkenau – niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)",
+      "name_en": "Auschwitz Birkenau – German Nazi Concentration and Extermination Camp (1940–1945)",
+      "city": "Oświęcim",
+      "landmark": "Brama główna obozu Auschwitz I",
+      "unesco_id": 31,
+      "year": 1979,
+      "criteria": "(vi)",
+      "lat": 50.0266,
+      "lon": 19.2036,
+      "description": "Ten największy niemiecki obóz koncentracyjny i zagłady pozostaje powszechnym symbolem terroru, ludobójstwa i Holokaustu."
+    },
+    {
+      "id": "warszawa",
+      "name": "Historyczne centrum Warszawy",
+      "name_en": "Historic Centre of Warsaw",
+      "city": "Warszawa",
+      "landmark": "Kolumna Zygmunta",
+      "unesco_id": 30,
+      "year": 1980,
+      "criteria": "(ii)",
+      "lat": 52.2478,
+      "lon": 21.0142,
+      "description": "Stare Miasto w Warszawie zostało niemal całkowicie zrekonstruowane po zniszczeniach wojennych z niezwykłą dbałością o historyczny detal."
+    },
+    {
+      "id": "torun",
+      "name": "Średniowieczny zespół miejski Torunia",
+      "name_en": "Medieval Town of Toruń",
+      "city": "Toruń",
+      "landmark": "Ratusz Staromiejski",
+      "unesco_id": 835,
+      "year": 1997,
+      "criteria": "(ii)(iv)",
+      "lat": 53.0103,
+      "lon": 18.6033,
+      "description": "Toruń zachował oryginalną gotycką strukturę urbanistyczną oraz liczne ceglane zabytki z czasów Hanzy i Zakonu Krzyżackiego."
+    },
+    {
+      "id": "malbork",
+      "name": "Zamek w Malborku",
+      "name_en": "Castle of the Teutonic Order in Malbork",
+      "city": "Malbork",
+      "landmark": "Pałac Wielkich Mistrzów",
+      "unesco_id": 847,
+      "year": 1997,
+      "criteria": "(ii)(iii)(iv)",
+      "lat": 54.0392,
+      "lon": 19.0278,
+      "description": "Zamek w Malborku to największa na świecie gotycka twierdza pod względem powierzchni, wzniesiona przez Zakon Krzyżacki."
+    }
+  ],
+  "validation_errors": [],
+  "verification": [
+    {
+      "id": "krakow",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q652634",
+        "label": "Stare Miasto",
+        "whs": "29",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.037
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Sukiennice, Kraków",
+        "found": "Sukiennice, 3, Rynek Główny, Stare Miasto, Kraków, województwo małopolskie, 31-042, Polska",
+        "lat": 50.0617012,
+        "lon": 19.9373511,
+        "distance_km": 0.022
+      },
+      "status": "ok"
+    },
+    {
+      "id": "wieliczka",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q15240748",
+        "label": "Królewskie Kopalnie Soli w Wieliczce i Bochni",
+        "whs": "32",
+        "year": 1978,
+        "year_ok": true,
+        "distance_km": 0.036,
+        "nearest": "Zamek Żupny"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Szyb Regera, Wieliczka",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "auschwitz",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q7341",
+        "label": "Auschwitz-Birkenau",
+        "whs": "31",
+        "year": 1979,
+        "year_ok": true,
+        "distance_km": 0.118,
+        "nearest": "Auschwitz I"
+      },
+      "nominatim": {
+        "status": "warn",
+        "query": "Brama główna obozu Auschwitz I, Oświęcim",
+        "note": "Nie znaleziono punktu"
+      },
+      "status": "warn"
+    },
+    {
+      "id": "warszawa",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q1139084",
+        "label": "Stare Miasto w Warszawie",
+        "whs": "30",
+        "year": 1980,
+        "year_ok": true,
+        "distance_km": 0.253,
+        "nearest": "Stare Miasto w Warszawie"
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Kolumna Zygmunta, Warszawa",
+        "found": "Kolumna Zygmunta, Plac Zamkowy, Staromiejskie, Stare Miasto, Śródmieście, Warszawa, województwo mazowieckie, 00-267, Polska",
+        "lat": 52.2472534,
+        "lon": 21.013378,
+        "distance_km": 0.083
+      },
+      "status": "ok"
+    },
+    {
+      "id": "torun",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q9390606",
+        "label": "Zespół staromiejski Torunia",
+        "whs": "835",
+        "year": 1997,
+        "year_ok": true,
+        "distance_km": 0.095
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Ratusz Staromiejski, Toruń",
+        "found": "Ratusz Staromiejski, 1, Rynek Staromiejski, Stare Miasto, Toruń, województwo kujawsko-pomorskie, 87-100, Polska",
+        "lat": 53.0105224,
+        "lon": 18.6041183,
+        "distance_km": 0.06
+      },
+      "status": "ok"
+    },
+    {
+      "id": "malbork",
+      "wikidata": {
+        "status": "ok",
+        "qid": "Q71279",
+        "label": "Zamek w Malborku",
+        "whs": "847",
+        "year": 1997,
+        "year_ok": true,
+        "distance_km": 0.058
+      },
+      "nominatim": {
+        "status": "ok",
+        "query": "Pałac Wielkich Mistrzów, Malbork",
+        "found": "Pałac Wielkich Mistrzów, Most Zwodzony, Stare Miasto, Centrum, Malbork, powiat malborski, województwo pomorskie, 82-200, Polska",
+        "lat": 54.0403353,
+        "lon": 19.027742,
+        "distance_km": 0.126
+      },
+      "status": "ok"
+    }
+  ],
+  "accepted": true,
+  "raw_response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"sites\": [\n    {\n      \"id\": \"krakow\",\n      \"name\": \"Historyczne centrum Krakowa\",\n      \"name_en\": \"Historic Centre of Kraków\",\n      \"city\": \"Kraków\",\n      \"landmark\": \"Sukiennice\",\n      \"unesco_id\": 29,\n      \"year\": 1978,\n      \"criteria\": \"(iv)\",\n      \"lat\": 50.0619,\n      \"lon\": 19.9373,\n      \"description\": \"Historyczne centrum Krakowa zachowało unikalny średniowieczny układ urbanistyczny z największym placem targowym w Europie.\"\n    },\n    {\n      \"id\": \"wieliczka\",\n      \"name\": \"Królewskie Kopalnie Soli w Wieliczce i Bochni\",\n      \"name_en\": \"Wieliczka and Bochnia Royal Salt Mines\",\n      \"city\": \"Wieliczka\",\n      \"landmark\": \"Szyb Regera\",\n      \"unesco_id\": 32,\n      \"year\": 1978,\n      \"criteria\": \"(iv)\",\n      \"lat\": 49.9839,\n      \"lon\": 20.0592,\n      \"description\": \"Kopalnia soli w Wieliczce słynie z podziemnych kaplic, komór i korytarzy wykutych w solnych skałach przez pokolenia górników.\"\n    },\n    {\n      \"id\": \"auschwitz\",\n      \"name\": \"Auschwitz-Birkenau – niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)\",\n      \"name_en\": \"Auschwitz Birkenau – German Nazi Concentration and Extermination Camp (1940–1945)\",\n      \"city\": \"Oświęcim\",\n      \"landmark\": \"Brama główna obozu Auschwitz I\",\n      \"unesco_id\": 31,\n      \"year\": 1979,\n      \"criteria\": \"(vi)\",\n      \"lat\": 50.0266,\n      \"lon\": 19.2036,\n      \"description\": \"Ten największy niemiecki obóz koncentracyjny i zagłady pozostaje powszechnym symbolem terroru, ludobójstwa i Holokaustu.\"\n    },\n    {\n      \"id\": \"warszawa\",\n      \"name\": \"Historyczne centrum Warszawy\",\n      \"name_en\": \"Historic Centre of Warsaw\",\n      \"city\": \"Warszawa\",\n      \"landmark\": \"Kolumna Zygmunta\",\n      \"unesco_id\": 30,\n      \"year\": 1980,\n      \"criteria\": \"(ii)\",\n      \"lat\": 52.2478,\n      \"lon\": 21.0142,\n      \"description\": \"Stare Miasto w Warszawie zostało niemal całkowicie zrekonstruowane po zniszczeniach wojennych z niezwykłą dbałością o historyczny detal.\"\n    },\n    {\n      \"id\": \"torun\",\n      \"name\": \"Średniowieczny zespół miejski Torunia\",\n      \"name_en\": \"Medieval Town of Toruń\",\n      \"city\": \"Toruń\",\n      \"landmark\": \"Ratusz Staromiejski\",\n      \"unesco_id\": 835,\n      \"year\": 1997,\n      \"criteria\": \"(ii)(iv)\",\n      \"lat\": 53.0103,\n      \"lon\": 18.6033,\n      \"description\": \"Toruń zachował oryginalną gotycką strukturę urbanistyczną oraz liczne ceglane zabytki z czasów Hanzy i Zakonu Krzyżackiego.\"\n    },\n    {\n      \"id\": \"malbork\",\n      \"name\": \"Zamek w Malborku\",\n      \"name_en\": \"Castle of the Teutonic Order in Malbork\",\n      \"city\": \"Malbork\",\n      \"landmark\": \"Pałac Wielkich Mistrzów\",\n      \"unesco_id\": 847,\n      \"year\": 1997,\n      \"criteria\": \"(ii)(iii)(iv)\",\n      \"lat\": 54.0392,\n      \"lon\": 19.0278,\n      \"description\": \"Zamek w Malborku to największa na świecie gotycka twierdza pod względem powierzchni, wzniesiona przez Zakon Krzyżacki.\"\n    }\n  ]\n}",
+              "thoughtSignature": "EqMBCqABAVjVB3swOMrZD6Rh9DREl1ydIW3QRIiTH++WF9z6tRaksKtPcZAhPyVZ4r9hj4xayyxXlWvM6fXpMAKz2jnMri7Qo8n9dEwR2pAKMAoqWT8VK3ntOGs4UeAdArSNcd7U/3z/yzKvlRSQU/R6p/JZNY+6WPLIVv9WxLKIJZSxQhqOWAdYKAmwNQKG0r3QAQjtQjwKVOKgAcywxc16gT79UA=="
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 388,
+      "candidatesTokenCount": 1081,
+      "totalTokenCount": 1469,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 388
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.5-flash-lite",
+    "responseId": "josQa8zIAfnQvdIPiNOWkAs"
+  }
+}

@@ -4,26 +4,25 @@
 
 > Wykorzystując algorytm ewolucyjny, znajdź optymalną trasę objazdową sześciu wybranych polskich obiektów wpisanych na listę UNESCO.
 
-Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkrótszej zamkniętej trasy przez 6 obiektów UNESCO. Obok mapy pokazuje rodowód najlepszego osobnika i „tok myśli” algorytmu. Sześć obiektów losuje program z listy polskich wpisów UNESCO w Wikidata, a ich dane podaje konwersacyjna AI (Gemini lub Claude). Dane są niezależnie weryfikowane, a aplikacja porównuje odpowiedzi obu modeli.
+Aplikacja webowa, w której widać na żywo, jak algorytm ewolucyjny szuka najkrótszej zamkniętej trasy przez 6 obiektów UNESCO. Obok mapy pokazuje rodowód najlepszego osobnika i „tok myśli” algorytmu. Obiekty (od 5 do 7) losowo wybiera konwersacyjna AI i podaje ich dane. Dane są niezależnie weryfikowane, a aplikacja porównuje odpowiedzi Gemini i Claude na ten sam prompt.
 
 ## Kryteria oceny
 
 | Ocena | Wymaganie | Realizacja |
 |---|---|---|
 | 3.0 | dane z uprzednio utworzonego pliku | `data/sites.json` jest wczytywany przy starcie |
-| 4.0 | dane pozyskane za pomocą konwersacyjnej AI | widok **Dane AI**: losowanie obiektów → prompt → Gemini (REST API) → walidacja → weryfikacja → zapis; pełny zapis każdej rozmowy w `logs/` |
+| 4.0 | dane pozyskane za pomocą konwersacyjnej AI | widok **Dane AI**: prompt (AI sama wybiera obiekty) → Gemini (REST API) → walidacja → weryfikacja → zapis; pełny zapis każdej rozmowy w `logs/` |
 | 5.0 | + wizualizacja najlepszego rozwiązania na mapie | mapa Leaflet z trasą po realnych drogach (OSRM), animacja pokolenie po pokoleniu, motyw jasny i ciemny |
 
 Dodatkowo:
 
-- **losowanie obiektów**: 6 z 18 polskich wpisów UNESCO z Wikidata, z zapisanym ziarnem (powtarzalne), przycisk *Losuj inne*,
-- **porównanie modeli AI** (Claude i Gemini): jak daleko od Wikidata i OpenStreetMap leżą punkty podane przez każdy model,
+- **porównanie modeli AI** (Gemini i Claude): które obiekty wybrał każdy model i ile podanych punktów potwierdziły Wikidata i OpenStreetMap,
 - **przegląd zupełny** wszystkich 5! = 120 tras jako dowód, że wynik AE jest optimum globalnym,
 - **benchmark**: wiele uruchomień z różnymi ziarnami i skuteczność trafienia w optimum,
 - **niezależna weryfikacja danych AI** w Wikidata (numer UNESCO, rok wpisu, położenie) i Nominatim/OpenStreetMap (czy współrzędne wskazują podany obiekt); dane z błędem weryfikacji nie są zapisywane jako aktualne,
 - **genealogia**: rysunki tras kolejnych przodków (co po rodzicach, co nowe) i geny z zaznaczonym odcinkiem krzyżowania i miejscem mutacji w chromosomie,
 - **tok myśli** algorytmu po polsku: nowe rekordy z wyjaśnieniem, jak powstały, stagnacja, zbieżność populacji,
-- **testy jednostkowe** (42), m.in. operatorów OX/PMX na przykładach podręcznikowych, losowania obiektów, zapisu danych z AI i fragmentów kodu z pokazu.
+- **testy jednostkowe** (41), m.in. operatorów OX/PMX na przykładach podręcznikowych, wyboru obiektów przez AI, zapisu danych z AI i fragmentów kodu z pokazu.
 
 ## Uruchomienie
 
@@ -41,9 +40,9 @@ Następnie otwórz <http://127.0.0.1:8000>.
 
 1. Wygeneruj darmowy klucz w [Google AI Studio](https://aistudio.google.com/apikey).
 2. `cp .env.example .env` i wpisz `GEMINI_API_KEY=...` (opcjonalnie `GEMINI_MODEL=...`).
-3. Zrestartuj serwer. W widoku **Dane AI** zobaczysz wylosowane obiekty (**Losuj inne** losuje nowe), wybierz model i kliknij **Pobierz dane**.
+3. Zrestartuj serwer. W widoku **Dane AI** wybierz model i kliknij **Pobierz dane**. AI sama wybierze obiekty.
 
-Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne obiekty wylosował program (ziarno 20261202, czyli data losowania), a ich dane podał **Claude Opus** w osobnej rozmowie z tym samym promptem, bo nie było wiadomo, ile zostało limitu API Gemini. Ten sam prompt dostał też **Gemini 3.5 Flash-Lite**. Obie rozmowy są w `logs/`, a widok **Dane AI** porównuje odpowiedzi obu modeli. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **Użyj**.
+Bez klucza aplikacja działa na danych zapisanych wcześniej. Aktualne obiekty wybrał i ich dane podał **Gemini 3.5 Flash-Lite**. Ten sam prompt dostał też **Claude Opus** w osobnej rozmowie, bez kontekstu i bez dostępu do Wikidata. Obie rozmowy są w `logs/`, a widok **Dane AI** porównuje odpowiedzi obu modeli. Każdą zaakceptowaną rozmowę z historii można przywrócić przyciskiem **Użyj**.
 
 ### Testy
 
@@ -71,22 +70,24 @@ Mapa zajmuje cały ekran, a sterowanie leży na małych wyspach z lekkiego szkł
 Skróty klawiszowe: spacja (odtwórz/pauza), ← → (pokolenie), Home / End, Esc (zamknij panel).
 
 Każdy widok da się otworzyć adresem z parametrami, np. `/?seed=7&population=6&generations=20&gen=last&tab=tree&theme=light`
-(parametry algorytmu jak w formularzu, `metric=haversine`, `start=krakow`, `gen=` numer lub `last`, `tab=route|thoughts|tree|ai|verify|settings`, `theme=light|dark`).
+(parametry algorytmu jak w formularzu, `metric=haversine`, `start=` numer obiektu, `gen=` numer lub `last`, `tab=route|thoughts|tree|ai|verify|settings`, `theme=light|dark`).
 
-## Wylosowane obiekty
+## Obiekty wybrane przez AI
 
-Program wylosował 6 z 18 polskich wpisów UNESCO z Wikidata (ziarno 20261202). Pierwszy wylosowany jest startem trasy.
+Prompt prosi o losowy wybór od 5 do 7 polskich wpisów UNESCO. Gemini 3.5 Flash-Lite wybrał 6. Pierwszy z nich jest startem trasy.
 
 | # | Obiekt | Miejscowość | Nr UNESCO | Rok |
 |---|---|---|---|---|
-| 0 | Stare Miasto w Zamościu (start) | Zamość | 564 | 1992 |
-| 1 | Drewniane kościoły południowej Małopolski | Dębno Podhalańskie | 1053 | 2003 |
-| 2 | Historyczne centrum Krakowa | Kraków | 29 | 1978 |
-| 3 | Park Mużakowski | Łęknica | 1127 | 2004 |
-| 4 | Auschwitz-Birkenau | Oświęcim | 31 | 1979 |
-| 5 | Kalwaria Zebrzydowska | Kalwaria Zebrzydowska | 905 | 1999 |
+| 0 | Historyczne centrum Krakowa (start) | Kraków | 29 | 1978 |
+| 1 | Królewskie Kopalnie Soli w Wieliczce i Bochni | Wieliczka | 32 | 1978 |
+| 2 | Auschwitz-Birkenau | Oświęcim | 31 | 1979 |
+| 3 | Historyczne centrum Warszawy | Warszawa | 30 | 1980 |
+| 4 | Średniowieczny zespół miejski Torunia | Toruń | 835 | 1997 |
+| 5 | Zamek w Malborku | Malbork | 847 | 1997 |
 
-Cztery obiekty leżą w Małopolsce, więc różnice między trasami są mniejsze niż przy obiektach rozrzuconych po kraju: najgorsza trasa ma 1934,1 km, a najlepsza 1734,9 km. O długości decydują głównie dalekie dojazdy do Zamościa i Łęknicy.
+Claude dostał ten sam prompt i wybrał Toruń, Malbork, Warszawę, Zamość, Świdnicę i Wrocław. Oba modele wybrały więc głównie najbardziej znane wpisy, a trzy z nich się powtarzają.
+
+Obiekty tworzą dwie grupy: trzy w Małopolsce i trzy na północy. Dlatego różnice między trasami są duże: najgorsza ma 2651,6 km, a najlepsza 1246,3 km. Najlepsza trasa przejeżdża między grupami tylko dwa razy.
 
 ## Algorytm ewolucyjny (`evo/ga.py`)
 
@@ -108,19 +109,19 @@ Każdy osobnik ma numer i zapis pochodzenia (rodzice, operator, punkty cięcia, 
 
 ## Odległości (`evo/geo.py`)
 
-- **Drogowa** z [OSRM](https://project-osrm.org/) (OpenStreetMap): macierz odległości i czasów przejazdu oraz geometria odcinków do rysowania. Macierz jest lekko **asymetryczna** (np. Zamość → Kraków 319,7 km, Kraków → Zamość 318,2 km, przez ulice jednokierunkowe), dlatego trasa i jej odwrotność mają różne długości (1734,9 km wobec 1735,8 km).
+- **Drogowa** z [OSRM](https://project-osrm.org/) (OpenStreetMap): macierz odległości i czasów przejazdu oraz geometria odcinków do rysowania. Macierz jest lekko **asymetryczna** (np. Kraków → Wieliczka 13,0 km, Wieliczka → Kraków 14,6 km, przez ulice jednokierunkowe), dlatego trasa i jej odwrotność mają różne długości (1246,3 km wobec 1247,3 km).
 - **Linia prosta**: wzór haversine'a na kuli o średnim promieniu Ziemi 6371,0088 km; na mapie rysowana jako łuk koła wielkiego.
 
 Odpowiedzi OSRM są zapisywane w `data/osrm_cache.json`.
 
 ## Wynik
 
-| Metryka | Optymalna trasa (start: Zamość) | Długość |
+| Metryka | Optymalna trasa (start: Kraków) | Długość |
 |---|---|---|
-| drogowa | Zamość → Dębno Podhalańskie → Kalwaria Zebrzydowska → Oświęcim → Łęknica → Kraków → Zamość | **1734,9 km**, ok. 20 h 43 min jazdy |
-| linia prosta | Zamość → Dębno Podhalańskie → Kraków → Kalwaria Zebrzydowska → Oświęcim → Łęknica → Zamość (oba kierunki są równie dobre) | **1352,3 km** |
+| drogowa | Kraków → Oświęcim → Toruń → Malbork → Warszawa → Wieliczka → Kraków | **1246,3 km**, ok. 14 h 31 min jazdy |
+| linia prosta | Kraków → Wieliczka → Warszawa → Malbork → Toruń → Oświęcim → Kraków (oba kierunki są równie dobre) | **1016,6 km** |
 
-Optimum w linii prostej to inny cykl niż po drogach: po drogach ma 1775,0 km i zajmuje 12. miejsce. Optymalność potwierdza przegląd zupełny wszystkich 120 tras.
+Optimum w linii prostej to ten sam cykl co po drogach, tylko w drugą stronę. Po drogach ten kierunek jest o 1,0 km dłuższy. Optymalność potwierdza przegląd zupełny wszystkich 120 tras.
 
 ## Dokumentacja i eksperymenty
 
@@ -134,8 +135,8 @@ Wszystkie liczby, tabele, wykresy i zrzuty ekranu w niej są generowane skryptam
 cd docs && tectonic -X compile LZSI_projekt_1.tex
 ```
 
-Najważniejszy wynik: optimum 1734,9 km znajdują prawie wszystkie badane ustawienia; najtaniej (średnio 22,5 oceny trasy zamiast 59,4 przy losowaniu)
-konfiguracja N=4, p_c=0,7, p_m=0,2, turniej 4, elita 2, OX + inwersja.
+Najważniejszy wynik: optimum 1246,3 km znajdują wszystkie badane ustawienia pojedynczych parametrów; najtaniej (średnio 24,2 oceny trasy zamiast 61,0 przy losowaniu)
+konfiguracja N=4, p_c=1, p_m=0,2, turniej 4, elita 2, OX + inwersja.
 
 ## Struktura
 
@@ -147,7 +148,7 @@ evo/narrator.py     „tok myśli”: opis przebiegu po polsku
 snippets.py         fragmenty kodu na plansze pokazu
 evo/geo.py          haversine + OSRM (z cache)
 evo/jsonio.py       bezpieczny zapis JSON i odczyt cache
-ai/prompt.py        losowanie obiektów, prompt, schemat JSON odpowiedzi, walidacja
+ai/prompt.py        prompt, schemat JSON odpowiedzi, walidacja
 ai/gemini.py        klient REST Gemini
 ai/verify.py        lista wpisów i weryfikacja (Wikidata, Nominatim)
 ai/store.py         zbiór danych, logi rozmów i porównanie modeli

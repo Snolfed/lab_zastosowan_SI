@@ -7,14 +7,14 @@ import { $, api, esc, num, toast } from "./util.js";
 const RUNS = 200;
 const DEFAULTS = {
   population: 14, generations: 100, crossover_rate: 0.85, mutation_rate: 0.35, tournament: 3, elite: 1,
-  crossover: "OX", mutation: "inversion", unique: true, seed: 1,
+  crossover: "OX", mutation: "inversion", unique: true, seed: 25,
 };
 const PRESETS = [
-  { name: "Słabe", params: { ...DEFAULTS, population: 4, generations: 15, crossover_rate: 0, mutation_rate: 0.2, unique: false, seed: 158 },
+  { name: "Słabe", params: { ...DEFAULTS, population: 4, generations: 15, crossover_rate: 0, mutation_rate: 0.2, unique: false, seed: 4 },
     text: "Mała populacja bez krzyżowania i z kopiami tras szybko traci różnorodność i może utknąć." },
   { name: "Domyślne", params: DEFAULTS,
     text: "Więcej tras, krzyżowanie i usuwanie kopii. Populacja zachowuje różnorodność." },
-  { name: "Najlepsze", params: { ...DEFAULTS, population: 4, crossover_rate: 0.7, mutation_rate: 0.2, tournament: 4, elite: 2 },
+  { name: "Najlepsze", params: { ...DEFAULTS, population: 4, crossover_rate: 1, mutation_rate: 0.2, tournament: 4, elite: 2 },
     text: "Turniej obejmuje całą populację i zawsze wygrywa najlepsza trasa, więc działa to jak przeszukiwanie lokalne z ruchami 2-opt." },
 ];
 const PARAM_ROWS = [
@@ -27,9 +27,9 @@ const PARAM_ROWS = [
 // sec = zaplanowany czas w sekundach.
 const buildSteps = (snippets) => [
   { section: "Problem i dane z AI", sec: 45, params: DEFAULTS, gen: "0", view: "ai",
-    text: "Jaka jest najkrótsza trasa przez 6 wylosowanych obiektów UNESCO z powrotem do startu? Dane od AI sprawdzono w Wikidata i OpenStreetMap." },
+    text: "Jaka jest najkrótsza trasa przez obiekty UNESCO, które losowo wybrała AI, z powrotem do startu? Dane od AI sprawdzono w Wikidata i OpenStreetMap." },
   { section: "Problem i dane z AI", title: "Porównanie modeli AI", sec: 40, board: "ai",
-    text: "Te same obiekty, ten sam prompt, różne modele. Liczby to odległość punktu od AI od Wikidata i od OpenStreetMap." },
+    text: "Ten sam prompt, różne modele. Każdy sam wybrał obiekty, a Wikidata i OpenStreetMap sprawdziły podane punkty." },
   { section: "Jak działa algorytm", sec: 80, params: DEFAULTS, view: "thoughts",
     text: "Losowe trasy, turniej, krzyżowanie, mutacja i elita. Każdy rekord pokazuje, z których rodziców powstał." },
   { section: "Rodowód", sec: 50, params: DEFAULTS, gen: "last", view: "tree",

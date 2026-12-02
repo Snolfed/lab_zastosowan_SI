@@ -2,11 +2,11 @@
 % Liczby pochodzą z docs/generated/wyniki.tex, tabele z docs/generated/*.tex, wykresy z docs/data/*.csv.
 
 \subsection{Najkrótsza trasa}
-Przegląd zupełny wszystkich \OptCount{} tras zaczynających się w~Zamościu (pierwszym wylosowanym obiekcie) pokazuje, że najkrótsza trasa drogowa ma \textbf{\km{\OptRoad}} i~zajmuje \OptRoadTime{} jazdy:
+Przegląd zupełny wszystkich \OptCount{} tras zaczynających się w~Krakowie (pierwszym obiekcie wybranym przez AI) pokazuje, że najkrótsza trasa drogowa ma \textbf{\km{\OptRoad}} i~zajmuje \OptRoadTime{} jazdy:
 \begin{center}
 \OptRoadRoute.
 \end{center}
-Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~każdym z~\NumConfirmRuns{} kontrolnych uruchomień (tab.~\ref{tab:confirm}). Odcinki trasy zestawia tab.~\ref{tab:trasa}, a~rys.~\ref{fig:optimum} pokazuje ją na mapie aplikacji. Dla porównania: średnia długość wszystkich tras to \km{\MeanRoad}, a~najdłuższa ma \km{\WorstRoad}, czyli optymalna kolejność oszczędza około 200~km względem najgorszej. Różnice są mniejsze niż przy obiektach rozrzuconych po całej Polsce, bo cztery z~sześciu wylosowanych obiektów leżą w~Małopolsce, a~długość każdej trasy wyznaczają głównie dwa dalekie dojazdy: do Zamościa i~do Łęknicy.
+Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~każdym z~\NumConfirmRuns{} kontrolnych uruchomień (tab.~\ref{tab:confirm}). Odcinki trasy zestawia tab.~\ref{tab:trasa}, a~rys.~\ref{fig:optimum} pokazuje ją na mapie aplikacji. Dla porównania: średnia długość wszystkich tras to \km{\MeanRoad}, a~najdłuższa ma \km{\WorstRoad}, czyli optymalna kolejność oszczędza ponad 1400~km względem najgorszej. Różnice są duże, bo obiekty tworzą dwie grupy: trzy w~Małopolsce (Kraków, Wieliczka, Oświęcim) i~trzy na północy (Warszawa, Toruń, Malbork). Najlepsza trasa przejeżdża między grupami tylko dwa razy, a~najgorsze kursują między nimi tam i~z~powrotem.
 
 \begin{table}[!htbp]
 \centering\small
@@ -24,11 +24,11 @@ Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~k
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/optimum_road.jpg}
-\caption{Optymalna trasa drogowa w~aplikacji (pokolenie 100, ziarno 1). Na górze: wynik (\km{\OptRoad}, optimum globalne) i~czas jazdy; po prawej widok ,,Trasa'': ranga 1 z~120 i~plan podróży; na dole: ostatni komunikat algorytmu i~odtwarzacz z~wykresem zbieżności. Adres: \adres{/?seed=1\&gen=last}.}
+\caption{Optymalna trasa drogowa w~aplikacji (pokolenie 100, ziarno 25). Na górze: wynik (\km{\OptRoad}, optimum globalne) i~czas jazdy; po prawej widok ,,Trasa'': ranga 1 z~120 i~plan podróży; na dole: ostatni komunikat algorytmu i~odtwarzacz z~wykresem zbieżności. Adres: \adres{/?seed=25\&gen=last}.}
 \label{fig:optimum}
 \end{figure}
 
-\paragraph{Ranking tras.} Sześć najkrótszych tras zawiera tab.~\ref{tab:top}. Druga w~rankingu to \emph{ta sama} trasa przejechana w~przeciwną stronę --- jest o~0,9~km dłuższa, bo macierz drogowa jest niesymetryczna. Między miejscem 4 a~5 jest przerwa (prawie 16~km): w~czterech najkrótszych trasach Dębno, Kalwaria i~Oświęcim leżą obok siebie, a~Łęknica sąsiaduje z~Oświęcimiem, od którego ma najbliżej. Rozkład długości wszystkich 120 tras pokazuje rys.~\ref{fig:hist}.
+\paragraph{Ranking tras.} Sześć najkrótszych tras zawiera tab.~\ref{tab:top}. Druga w~rankingu to \emph{ta sama} trasa przejechana w~przeciwną stronę --- jest o~1,0~km dłuższa, bo macierz drogowa jest niesymetryczna. Między miejscem 4 a~5 jest przerwa (57~km): w~czterech najkrótszych trasach trzy obiekty z~Małopolski i~trzy z~północy leżą obok siebie, więc trasa tylko raz jedzie na północ i~raz wraca. Rozkład długości wszystkich 120 tras pokazuje rys.~\ref{fig:hist}.
 
 \begin{table}[!htbp]
 \centering\small
@@ -48,25 +48,25 @@ Algorytm ewolucyjny z~parametrami domyślnymi znajduje dokładnie tę trasę w~k
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.9\textwidth, height=5.2cm, ybar interval, xlabel={długość trasy [km]}, ylabel={liczba tras},
-  ymin=0, xmin=1720, xmax=1940, xtick={1720,1760,...,1940}, xticklabel={\pgfmathprintnumber[fixed,1000 sep={}]{\tick}},
+  ymin=0, xmin=1200, xmax=2700, xtick={1200,1500,...,2700}, xticklabel={\pgfmathprintnumber[fixed,1000 sep={}]{\tick}},
   grid=none, ymajorgrids]
-\addplot+[fill=akcent!35, draw=akcent!80, hist={bins=22, data min=1720, data max=1940}]
+\addplot+[fill=akcent!35, draw=akcent!80, hist={bins=30, data min=1200, data max=2700}]
   table[y=length, col sep=comma] {data/lengths_road.csv};
 \end{axis}
-\begin{axis}[width=0.9\textwidth, height=5.2cm, xmin=1720, xmax=1940, ymin=0, ymax=1, axis lines=none, grid=none]
-\draw[zielony!70!black, very thick, dashed] (axis cs:1734.86,0) -- (axis cs:1734.86,0.9) node[above, font=\footnotesize] {optimum};
+\begin{axis}[width=0.9\textwidth, height=5.2cm, xmin=1200, xmax=2700, ymin=0, ymax=1, axis lines=none, grid=none]
+\draw[zielony!70!black, very thick, dashed] (axis cs:1246.28,0) -- (axis cs:1246.28,0.9) node[above, font=\footnotesize] {optimum};
 \end{axis}
 \end{tikzpicture}
-\caption{Histogram długości wszystkich \OptCount{} tras drogowych ze startem w~Zamościu. Optimum leży na samym skraju rozkładu --- trasa losowa jest średnio o~\km{115} dłuższa.}
+\caption{Histogram długości wszystkich \OptCount{} tras drogowych ze startem w~Krakowie. Optimum leży na samym skraju rozkładu --- trasa losowa jest średnio o~\km{671} dłuższa.}
 \label{fig:hist}
 \end{figure}
 
-\paragraph{Linia prosta.} Dla odległości po kole wielkim najkrótsza trasa ma \km{\OptHav}: \OptHavRoute{} (rys.~\ref{fig:haversine}). Przy symetrycznej macierzy oba kierunki pętli mają tę samą długość, więc optymalne są \HavOptimalCount{} trasy. To \emph{inny} cykl niż w~wariancie drogowym: w~linii prostej opłaca się jechać Dębno~$\to$~Kraków~$\to$~Kalwaria, a~po drogach ten sam cykl ma \km{1775,0} i~zajmuje dopiero 12.~miejsce. Odległość w~linii prostej nie wystarcza więc do zaplanowania trasy samochodem.
+\paragraph{Linia prosta.} Dla odległości po kole wielkim najkrótsza trasa ma \km{\OptHav}: \OptHavRoute{} (rys.~\ref{fig:haversine}). Przy symetrycznej macierzy oba kierunki pętli mają tę samą długość, więc optymalne są \HavOptimalCount{} trasy. To ten sam cykl co w~wariancie drogowym, tylko w~linii prostej oba kierunki są równie dobre, a~po drogach kierunek przez Oświęcim i~Toruń jest o~1,0~km krótszy. Przy tych obiektach odległość w~linii prostej wskazuje więc dobrą kolejność, ale nie mówi, ile naprawdę trzeba przejechać: \km{\OptHav} zamiast \km{\OptRoad}.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/optimum_haversine.jpg}
-\caption{Optymalna trasa dla odległości w~linii prostej (\km{\OptHav}), rysowana po łukach kół wielkich. Adres: \adres{/?metric=haversine\&seed=1\&gen=last}.}
+\caption{Optymalna trasa dla odległości w~linii prostej (\km{\OptHav}), rysowana po łukach kół wielkich. Adres: \adres{/?metric=haversine\&seed=25\&gen=last}.}
 \label{fig:haversine}
 \end{figure}
 
@@ -90,7 +90,7 @@ Start & Droga & Linia prosta \\
 \bigskip
 \begin{minipage}[t]{\textwidth}
 \centering
-\caption{Odległości drogowe $d_{ij}$ [km] (wiersz: skąd, kolumna: dokąd). Macierz nie jest symetryczna, np. Zamość$\to$Kraków 319,7~km, a~Kraków$\to$Zamość 318,2~km.}
+\caption{Odległości drogowe $d_{ij}$ [km] (wiersz: skąd, kolumna: dokąd). Macierz nie jest symetryczna, np. Kraków$\to$Wieliczka 13,0~km, a~Wieliczka$\to$Kraków 14,6~km.}
 \label{tab:macierz}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -102,19 +102,19 @@ Start & Droga & Linia prosta \\
 \end{table}
 
 \subsection{Przebieg ewolucji}
-Rysunek~\ref{fig:gen0} pokazuje stan algorytmu w~pokoleniu 0: 14 losowych, różnych tras (szare linie), z~których najlepsza ma \km{1747,3} i~zajmuje 5.~miejsce w~rankingu. W~pokoleniu 1 pojawia się optymalna pętla przejechana w~przeciwną stronę (\km{1735,8}), a~w~pokoleniu 5 samo optimum, osobnik \#73 (rys.~\ref{fig:optimum}). Krzyżowanie OX dało tu kopię rodzica \#41, a~optimum znalazła mutacja przez inwersję, która odwróciła cztery pierwsze geny: ,,tok myśli'' opisuje, z~których rodziców i~jakim operatorem ta trasa powstała, a~widok ,,Rodowód'' pokazuje trasy przodków, zawsze przez lepszego z~rodziców (rys.~\ref{fig:rodowod}).
+Rysunek~\ref{fig:gen0} pokazuje stan algorytmu w~pokoleniu 0 (ziarno 25): 14 losowych, różnych tras (szare linie), z~których najlepsza ma \km{1395,4} i~zajmuje 20.~miejsce w~rankingu. Rekord poprawia się w~każdym z~kolejnych sześciu pokoleń (\km{1391,3}, 1328,9, 1323,2, 1313,8, 1251,6), a~w~pokoleniu 6 pojawia się optimum, osobnik \#80 (rys.~\ref{fig:optimum}). Krzyżowanie OX dało tu kopię rodzica \#70, a~optimum znalazła mutacja przez inwersję, która zamieniła kolejność Malborka i~Torunia: ,,tok myśli'' opisuje, z~których rodziców i~jakim operatorem ta trasa powstała, a~widok ,,Rodowód'' pokazuje trasy przodków, zawsze przez lepszego z~rodziców (rys.~\ref{fig:rodowod}).
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/gen0_road.jpg}
-\caption{Pokolenie 0 (ziarno 1): najlepsza z~14 losowych tras ma \km{1747,3} (+12,4~km do optimum); szare linie to trasy pozostałych osobników. Adres: \adres{/?seed=1\&gen=0}.}
+\caption{Pokolenie 0 (ziarno 25): najlepsza z~14 losowych tras ma \km{1395,4} (+149,1~km do optimum); szare linie to trasy pozostałych osobników. Adres: \adres{/?seed=25\&gen=0}.}
 \label{fig:gen0}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/lineage.jpg}
-\caption{Rodowód optymalnego osobnika. Na rysunku linia ciągła to odcinki, które ma też któryś z~rodziców (4), a~kropki to odcinki nowe (2). Miniatury prowadzą od pierwszego przodka do wyniku; chromosomy są w~części ,,Geny krok po kroku''. Adres: \adres{/?seed=1\&gen=last\&tab=tree}.}
+\caption{Rodowód optymalnego osobnika. Na rysunku linia ciągła to odcinki, które ma też któryś z~rodziców (5), a~kropki to odcinek nowy (1). Miniatury prowadzą od pierwszego przodka do wyniku; chromosomy są w~części ,,Geny krok po kroku''. Adres: \adres{/?seed=25\&gen=last\&tab=tree}.}
 \label{fig:rodowod}
 \end{figure}
 
@@ -123,7 +123,7 @@ Uśrednione przebiegi (100 ziaren, rys.~\ref{fig:zbieznosc}) pokazują, że najl
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=0.95\textwidth, height=6.2cm, xlabel={pokolenie}, ylabel={długość [km]}, xmin=0, xmax=30, ymin=1725, ymax=1860,
+\begin{axis}[width=0.95\textwidth, height=6.2cm, xlabel={pokolenie}, ylabel={długość [km]}, xmin=0, xmax=30, ymin=1230, ymax=1950,
   legend pos=north east, legend cell align=left, legend columns=2, y tick label style={/pgf/number format/.cd, fixed, 1000 sep={}}]
 \addplot[akcent, very thick] table[x=gen, y=default_best, col sep=comma] {data/convergence.csv};
 \addlegendentry{domyślne --- najlepsza}
@@ -137,7 +137,7 @@ Uśrednione przebiegi (100 ziaren, rys.~\ref{fig:zbieznosc}) pokazują, że najl
 \addlegendentry{bez mutacji --- najlepsza}
 \addplot[pomarancz, dashed] table[x=gen, y=no_mutation_mean, col sep=comma] {data/convergence.csv};
 \addlegendentry{bez mutacji --- średnia}
-\addplot[gray, densely dotted, thick, domain=0:30] {1734.86};
+\addplot[gray, densely dotted, thick, domain=0:30] {1246.28};
 \addlegendentry{optimum}
 \end{axis}
 \end{tikzpicture}
@@ -155,7 +155,7 @@ Na tak małej przestrzeni (120 tras) prawie każde rozsądne ustawienie w~końcu
 \paragraph{Punkt odniesienia.} Przeszukiwanie losowe, które ocenia trasy w~losowej kolejności bez powtórzeń, potrzebuje średnio $\frac{120+1}{2}=60{,}5$ oceny; zmierzono \RandNoMean{} (5000 prób), P($\le$30)~=~\RandNoPThirty. Losowanie z~powtórzeniami potrzebuje średnio 120 ocen (zmierzono \RandRepMean). Algorytm ewolucyjny ma sens tylko wtedy, gdy jest wyraźnie tańszy od losowania.
 
 \subsection{Wpływ pojedynczych parametrów}
-Najpierw zmieniano jeden parametr naraz, pozostawiając pozostałe domyślne ($N=14$, $p_c=0{,}85$, $p_m=0{,}35$, $k=3$, $e=1$, OX, inwersja, eliminacja duplikatów); każde ustawienie uruchomiono \NumSweepRuns{} razy. Prawie wszystkie ustawienia z~tego przeglądu znalazły optimum w~100\,\% przebiegów (wyjątek: PMX z~mutacją przez zamianę, 99,8\,\%), różnią się więc głównie kosztem (rys.~\ref{fig:sweeps}, tab.~\ref{tab:sweep}).
+Najpierw zmieniano jeden parametr naraz, pozostawiając pozostałe domyślne ($N=14$, $p_c=0{,}85$, $p_m=0{,}35$, $k=3$, $e=1$, OX, inwersja, eliminacja duplikatów); każde ustawienie uruchomiono \NumSweepRuns{} razy. Wszystkie ustawienia z~tego przeglądu znalazły optimum w~100\,\% przebiegów, różnią się więc kosztem (rys.~\ref{fig:sweeps}, tab.~\ref{tab:sweep}).
 
 \begin{figure}[!htbp]
 \centering
@@ -164,23 +164,23 @@ Najpierw zmieniano jeden parametr naraz, pozostawiając pozostałe domyślne ($N
   width=0.335\textwidth, height=4.6cm, ymin=0, ymax=120, ylabel={śr. liczba ocen}, title style={font=\small\bfseries}]
 \nextgroupplot[title={populacja $N$}, xmode=log, log basis x=2, xtick={4,8,16,32}, xticklabels={4,8,16,32}]
   \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_population.csv};
-  \addplot[gray, dashed, domain=3.5:55] {59.45};
+  \addplot[gray, dashed, domain=3.5:55] {61.05};
 \nextgroupplot[title={p-stwo krzyżowania $p_c$}, ylabel={}]
   \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_crossover_rate.csv};
-  \addplot[gray, dashed, domain=0:1] {59.45};
+  \addplot[gray, dashed, domain=0:1] {61.05};
 \nextgroupplot[title={p-stwo mutacji $p_m$}, ylabel={}]
   \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_mutation_rate.csv};
-  \addplot[gray, dashed, domain=0:1] {59.45};
+  \addplot[gray, dashed, domain=0:1] {61.05};
 \nextgroupplot[title={rozmiar turnieju $k$}]
   \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_tournament.csv};
-  \addplot[gray, dashed, domain=1:7] {59.45};
+  \addplot[gray, dashed, domain=1:7] {61.05};
 \nextgroupplot[title={elita $e$}, ylabel={}]
   \addplot[akcent, very thick, mark=*] table[x=value, y=evals_mean, col sep=comma] {data/sweep_elite.csv};
-  \addplot[gray, dashed, domain=0:4] {59.45};
+  \addplot[gray, dashed, domain=0:4] {61.05};
 \nextgroupplot[title={P(optimum po $\le$30 ocenach)}, ylabel={}, ymax=0.7, xmode=log, log basis x=2, xtick={4,8,16,32}, xticklabels={4,8,16,32},
   yticklabel={\pgfmathparse{100*\tick}\pgfmathprintnumber{\pgfmathresult}\,\%}, xlabel={populacja $N$}]
   \addplot[zielony!70!black, very thick, mark=*] table[x=value, y=p_le_30, col sep=comma] {data/sweep_population.csv};
-  \addplot[gray, dashed, domain=3.5:55] {0.260};
+  \addplot[gray, dashed, domain=3.5:55] {0.249};
 \end{groupplot}
 \end{tikzpicture}
 \caption{Średni koszt znalezienia optimum przy zmianie jednego parametru (\NumSweepRuns{} uruchomień na punkt). Linia przerywana --- przeszukiwanie losowe (\RandNoMean{} oceny; na ostatnim wykresie P($\le$30)~=~\RandNoPThirty). Im niżej, tym lepiej (z~wyjątkiem ostatniego wykresu).}
@@ -248,7 +248,7 @@ każdą kombinację uruchomiono \NumGridRuns{} razy (łącznie ponad 460~tys. pr
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/bad_params.jpg}
-\caption{Złe parametry: $N=4$, 15 pokoleń, bez krzyżowania, $p_m=0{,}2$, bez eliminacji duplikatów (ziarno 158). Już w~pokoleniu 1 zostały tylko 2 różne trasy, a~od pokolenia 2 cała populacja to kopie jednej trasy; algorytm kończy na \km{1866,8} (ranga 61 z~120, +7,6\,\%), bo do Łęknicy jedzie z~Krakowa, a~wraca do Kalwarii (razem 925,9~km). Adres: \adres{/?population=4\&generations=15\&crossover\_rate=0\&mutation\_rate=0.2\&unique=0\&seed=158\&gen=last}.}
+\caption{Złe parametry: $N=4$, 15 pokoleń, bez krzyżowania, $p_m=0{,}2$, bez eliminacji duplikatów (ziarno 4). Już w~pokoleniu 1 cała populacja to kopie jednej trasy; algorytm kończy na \km{1611,9} (ranga 25 z~120, +29,3\,\%), bo z~Wieliczki jedzie prosto do Malborka (594,0~km), mijając Warszawę i~Toruń, a~potem do nich wraca. Adres: \adres{/?population=4\&generations=15\&crossover\_rate=0\&mutation\_rate=0.2\&unique=0\&seed=4\&gen=last}.}
 \label{fig:bad}
 \end{figure}
 
@@ -303,23 +303,23 @@ Konfiguracja & $N$ & $p_c$ & $p_m$ & $k$ & $e$ & krzyż. & mutacja & Skut. & Śr
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/best_params.jpg}
-\caption{Najtańsza konfiguracja ($N=4$, $p_c=0{,}7$, $p_m=0{,}2$, $k=4$, $e=2$, OX + inwersja, ziarno 1): optimum \km{\OptRoad} po 14 ocenach. Na mapie widać tylko kilka tras populacji, a~wykres zbieżności pokazuje szybki spadek najlepszej długości przy bardzo małym koszcie pokolenia. Adres: \adres{/?population=4\&crossover\_rate=0.7\&mutation\_rate=0.2\&tournament=4\&elite=2\&seed=1\&gen=last}.}
+\caption{Najtańsza konfiguracja ($N=4$, $p_c=1$, $p_m=0{,}2$, $k=4$, $e=2$, OX + inwersja, ziarno 25): optimum \km{\OptRoad} po 76 ocenach (w~tym przebiegu więcej niż średnio, \BestEvals). Na mapie widać tylko kilka tras populacji, a~pokolenie kosztuje tylko 2--4 oceny. Adres: \adres{/?population=4\&crossover\_rate=1\&mutation\_rate=0.2\&tournament=4\&elite=2\&seed=25\&gen=last}.}
 \label{fig:best}
 \end{figure}
 
 \subsection{Dowód optymalności i dane AI w aplikacji}
-Widok ,,Dowód'' (rys.~\ref{fig:dowod}) zestawia wynik AE z~przeglądem zupełnym: rangę znalezionej trasy, histogram długości wszystkich 120 tras, dziesięć najkrótszych tras (wskazanie myszą lub klawiaturą rysuje trasę na mapie) i~test wielu uruchomień. Widok ,,Dane AI'' (rys.~\ref{fig:ai}) pokazuje źródło danych, wynik weryfikacji każdego obiektu, porównanie modeli AI, historię rozmów i~pozwala wylosować nowe obiekty oraz pobrać ich dane z~wybranego modelu Gemini.
+Widok ,,Dowód'' (rys.~\ref{fig:dowod}) zestawia wynik AE z~przeglądem zupełnym: rangę znalezionej trasy, histogram długości wszystkich 120 tras, dziesięć najkrótszych tras (wskazanie myszą lub klawiaturą rysuje trasę na mapie) i~test wielu uruchomień. Widok ,,Dane AI'' (rys.~\ref{fig:ai}) pokazuje źródło danych, wynik weryfikacji każdego obiektu, porównanie modeli AI, historię rozmów i~pozwala pobrać nowe dane z~wybranego modelu Gemini, który sam wybiera obiekty.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/verify.jpg}
-\caption{Widok ,,Dowód'': trasa znaleziona przez AE ma rangę 1 z~120 --- jest optimum globalnym. Adres: \adres{/?seed=1\&gen=last\&tab=verify}.}
+\caption{Widok ,,Dowód'': trasa znaleziona przez AE ma rangę 1 z~120 --- jest optimum globalnym. Adres: \adres{/?seed=25\&gen=last\&tab=verify}.}
 \label{fig:dowod}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{img/ai_data.jpg}
-\caption{Widok ,,Dane AI'': obiekty wylosował program (ziarno \DrawSeed), dane podał Claude~Opus, a~weryfikacja potwierdziła wszystkie \WikidataOk{} obiektów w~Wikidata. Adres: \adres{/?seed=1\&gen=last\&tab=ai}.}
+\caption{Widok ,,Dane AI'': obiekty wybrał i~dane podał Gemini~3.5~Flash-Lite, a~weryfikacja potwierdziła wszystkie \WikidataOk{} obiektów w~Wikidata. Adres: \adres{/?seed=25\&gen=last\&tab=ai}.}
 \label{fig:ai}
 \end{figure}

@@ -5,7 +5,6 @@ Uruchomienie:  .venv/bin/python app.py   →   http://127.0.0.1:8000
 from __future__ import annotations
 
 import os
-import random
 import socket
 from datetime import datetime
 from pathlib import Path
@@ -13,16 +12,16 @@ from urllib.parse import urlsplit
 
 import httpx
 import uvicorn
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ai import gemini, store
 from ai.prompt import (
-    RESPONSE_SCHEMA, SYSTEM_PROMPT, build_prompt, check_drawn, draw_sites, extract_json, unesco_entries, validate_sites,
+    PROMPT, RESPONSE_SCHEMA, SYSTEM_PROMPT, extract_json, validate_sites,
 )
-from ai.verify import UNAVAILABLE, verification_errors, verify_sites, wikidata_rows
+from ai.verify import verification_errors, verify_sites
 from evo.analysis import benchmark, exhaustive, rank_of
 from evo.ga import Params, evolve
 from evo.geo import haversine_matrix, osrm_data
@@ -83,7 +82,7 @@ def state() -> dict:
 
 class RunRequest(BaseModel):
     metric: str = "road"
-    start: int = 0  # pierwszy obiekt w danych, czyli pierwszy wylosowany
+    start: int = 0  # pierwszy obiekt w danych, czyli pierwszy wybrany przez AI
     population: int = 14
     generations: int = 100
     crossover_rate: float = 0.85
@@ -147,22 +146,9 @@ def _api_key() -> str:
     return key
 
 
-def _draw(seed: int) -> dict:
-    """Losowanie obiektów z listy polskich wpisów UNESCO w Wikidata."""
-    try:
-        entries = unesco_entries(wikidata_rows())
-    except UNAVAILABLE as exc:
-        raise HTTPException(503, f"Nie udało się pobrać listy wpisów UNESCO z Wikidata: {exc}") from exc
-    drawn = draw_sites(entries, seed)
-    return {"method": "random", "seed": seed, "pool": len(entries), "drawn": [e["unesco_id"] for e in drawn],
-            "prompt": build_prompt(drawn)}
-
-
 @app.get("/api/ai/prompt")
-def ai_prompt(seed: int | None = Query(None, ge=1, le=2**31)) -> dict:
-    """Prompt z wylosowanymi obiektami. Bez ziarna losuje nowe."""
-    draw = _draw(seed if seed is not None else random.randrange(1, 1_000_000))
-    return {"system": SYSTEM_PROMPT, "schema": RESPONSE_SCHEMA, "prompt": draw.pop("prompt"), "selection": draw}
+def ai_prompt() -> dict:
+    return {"system": SYSTEM_PROMPT, "schema": RESPONSE_SCHEMA, "prompt": PROMPT}
 
 
 @app.get("/api/ai/models")
@@ -178,17 +164,13 @@ def ai_models() -> dict:
 class FetchRequest(BaseModel):
     model: str
     prompt: str
-    seed: int | None = Field(None, ge=1, le=2**31)  # ziarno losowania obiektów, z którego powstał prompt
 
 
 @app.post("/api/ai/fetch")
 def ai_fetch(req: FetchRequest) -> dict:
     """Rozmowa z Gemini → walidacja → weryfikacja → log → (jeśli poprawne) nowy zbiór danych."""
-    selection = {"method": "prompt"}  # prompt napisany lub zmieniony ręcznie
-    if req.seed is not None:
-        draw = _draw(req.seed)
-        if draw.pop("prompt") == req.prompt:
-            selection = draw
+    # obiekty wybiera AI; prompt zmieniony ręcznie jest oznaczany osobno
+    selection = {"method": "ai" if req.prompt == PROMPT else "prompt"}
     try:
         reply = gemini.generate(_api_key(), req.model, SYSTEM_PROMPT, req.prompt, RESPONSE_SCHEMA)
     except gemini.AIError as exc:
@@ -201,8 +183,6 @@ def ai_fetch(req: FetchRequest) -> dict:
         sites, errors = validate_sites(extract_json(reply["text"]))
     except ValueError as exc:
         sites, errors = [], [f"Niepoprawny JSON: {exc}"]
-    if sites and not errors and selection["method"] == "random":
-        sites, errors = check_drawn(sites, selection["drawn"])
     verification = verify_sites(sites) if sites and not errors else []
     errors += verification_errors(verification)
     accepted = bool(sites) and not errors

@@ -87,35 +87,22 @@ class TestAIFetch(TempData):
         self.assertEqual(store.load_sites(), OLD)
 
 
-class TestRandomDraw(TempData):
-    ROWS = [{"whs": str(s["unesco_id"]), "label": s["name"], "year": s["year"], "lat": s["lat"], "lon": s["lon"], "qid": "Q"}
-            for s in SITES] + [{"whs": "1", "label": "X", "year": 1990, "lat": 50, "lon": 20, "qid": "Q"}]
+class TestAIChoice(TempData):
+    def fetch(self, sites, prompt):
+        with patch.object(app.gemini, "generate", return_value=reply(sites)), patch.object(app, "verify_sites", return_value=[]):
+            return app.ai_fetch(app.FetchRequest(model="test", prompt=prompt))
 
-    def fetch(self, sites, seed, prompt=None):
-        with patch.object(app, "wikidata_rows", return_value=self.ROWS), \
-             patch.object(app.gemini, "generate", return_value=reply(sites)), \
-             patch.object(app, "verify_sites", return_value=[]):
-            prompt = prompt or app.ai_prompt(seed)["prompt"]
-            return app.ai_fetch(app.FetchRequest(model="test", prompt=prompt, seed=seed))
-
-    def test_reply_must_match_the_drawn_sites_and_keeps_their_order(self):
-        with patch.object(app, "wikidata_rows", return_value=self.ROWS):
-            seed = next(s for s in range(1, 100) if 1 not in app._draw(s)["drawn"])  # wylosowano obiekty z SITES
-            drawn = app._draw(seed)["drawn"]
-        result = self.fetch(list(reversed(SITES)), seed)
+    def test_ai_chooses_five_to_seven_sites_and_first_is_the_start(self):
+        result = self.fetch(list(reversed(SITES)), app.ai_prompt()["prompt"])
         self.assertTrue(result["accepted"], result["validation_errors"])
-        self.assertEqual(result["selection"]["method"], "random")
-        self.assertEqual([s["unesco_id"] for s in store.load_sites()["sites"]], drawn)
-        self.assertEqual(store.load_sites()["source"]["selection"]["seed"], seed)
+        self.assertEqual(result["selection"], {"method": "ai"})
+        self.assertEqual([s["unesco_id"] for s in store.load_sites()["sites"]], [s["unesco_id"] for s in reversed(SITES)])
+        too_few = self.fetch(SITES[:4], app.PROMPT)
+        self.assertFalse(too_few["accepted"])
+        self.assertIn("od 5 do 7", too_few["validation_errors"][0])
 
-        with patch.object(app, "wikidata_rows", return_value=self.ROWS):
-            other = next(s for s in range(1, 100) if 1 in app._draw(s)["drawn"])
-        result = self.fetch(SITES, other)
-        self.assertFalse(result["accepted"])
-        self.assertIn("wylosowano", result["validation_errors"][0])
-
-    def test_edited_prompt_is_not_marked_as_random(self):
-        self.assertEqual(self.fetch(SITES, 5, prompt="mój prompt")["selection"], {"method": "prompt"})
+    def test_edited_prompt_is_marked_as_edited(self):
+        self.assertEqual(self.fetch(SITES, "mój prompt")["selection"], {"method": "prompt"})
 
 
 class TestAPI(unittest.TestCase):

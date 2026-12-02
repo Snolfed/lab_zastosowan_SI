@@ -55,25 +55,23 @@ def read_log(name: str) -> dict:
 
 
 def compare_logs() -> list[dict]:
-    """Odpowiedzi różnych rozmów na ten sam zestaw obiektów: jak daleko od Wikidata i OpenStreetMap był każdy punkt."""
-    groups: dict[tuple, list[dict]] = {}
+    """Odpowiedzi wszystkich rozmów z AI: które obiekty model wybrał i jak daleko od Wikidata i OpenStreetMap był każdy punkt."""
+    answers = []
     for path in sorted(LOGS_DIR.glob("*.json")) if LOGS_DIR.exists() else []:
         log = json.loads(path.read_text(encoding="utf-8"))
         sites, report = log.get("sites") or [], {v["id"]: v for v in log.get("verification") or []}
         if not sites:
             continue
-        cells = {}
+        rows = []
         for site in sites:
             v = report.get(site["id"], {})
-            cells[str(site["unesco_id"])] = {
-                "city": site["city"], "status": v.get("status", "n/a"), "wikidata": v.get("wikidata", {}).get("status", "n/a"),
-                "wikidata_km": v.get("wikidata", {}).get("distance_km"), "nominatim_km": v.get("nominatim", {}).get("distance_km"),
-            }
-        key = tuple(sorted(site["unesco_id"] for site in sites))
-        groups.setdefault(key, []).append({
+            rows.append({
+                "city": site["city"], "unesco_id": site["unesco_id"], "status": v.get("status", "n/a"),
+                "wikidata": v.get("wikidata", {}).get("status", "n/a"), "wikidata_km": v.get("wikidata", {}).get("distance_km"),
+                "nominatim": v.get("nominatim", {}).get("status", "n/a"), "nominatim_km": v.get("nominatim", {}).get("distance_km"),
+            })
+        answers.append({
             "file": path.name, "provider": log.get("provider"), "model": log.get("model"), "timestamp": log.get("timestamp"),
-            "accepted": log.get("accepted", False), "errors": log.get("validation_errors", []), "cells": cells,
-            "selection": log.get("selection"),
+            "accepted": log.get("accepted", False), "selection": log.get("selection"), "sites": rows,
         })
-    found = [{"unesco_ids": list(key), "answers": answers} for key, answers in groups.items() if len(answers) > 1]
-    return sorted(found, key=lambda g: max(a["timestamp"] or "" for a in g["answers"]), reverse=True)  # najnowszy zestaw pierwszy
+    return answers

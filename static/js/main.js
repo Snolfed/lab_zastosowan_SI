@@ -106,7 +106,7 @@ async function loadState(rerun = false) {
   pick($("#metric"), $(`#metric [data-metric="${app.metric}"]`));
 
   const startSel = $("#start-select");
-  const previous = startSel.value || URL_PARAMS.get("start"); // domyślnie pierwszy obiekt, czyli pierwszy wylosowany
+  const previous = startSel.value || URL_PARAMS.get("start"); // domyślnie pierwszy obiekt, czyli pierwszy wybrany przez AI
   startSel.innerHTML = state.sites.map((s) => `<option value="${s.id}">${esc(s.city)}</option>`).join("");
   startSel.value = state.sites.some((s) => s.id === previous) ? previous : state.sites[0].id;
   app.start = state.sites.findIndex((s) => s.id === startSel.value);
@@ -514,7 +514,7 @@ function setSettings({ form, metric, start }) {
   $("#start-select").value = app.state.sites[start].id;
 }
 
-// Pokaz zawsze startuje z pierwszego obiektu (pierwszego wylosowanego) i liczy po drogach, o ile są dostępne.
+// Pokaz zawsze startuje z pierwszego obiektu (pierwszego wybranego przez AI) i liczy po drogach, o ile są dostępne.
 const showPlace = () => ({
   metric: app.state.matrices.road ? "road" : "haversine",
   start: 0,

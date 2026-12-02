@@ -7,7 +7,7 @@ import random
 import unittest
 from dataclasses import replace
 
-from ai.prompt import build_prompt, check_drawn, draw_sites, extract_json, unesco_entries, validate_sites
+from ai.prompt import PROMPT, extract_json, validate_sites
 from ai.verify import _match_wikidata
 from evo.analysis import benchmark, exhaustive, rank_of
 from evo.ga import Params, evolve, inversion_mutation, order_crossover, pmx_crossover, route_length, swap_mutation
@@ -188,29 +188,30 @@ class TestValidation(unittest.TestCase):
         self.assertEqual(extract_json('Oto dane:\n```json\n{"sites": []}\n```'), {"sites": []})
 
     def test_valid_site(self):
-        sites, errors = validate_sites({"sites": [SITE]}, expected=1)
+        sites, errors = validate_sites({"sites": [SITE]}, count=(1, 1))
         self.assertEqual(errors, [])
         self.assertEqual(sites[0]["lat"], 50.0617)
 
     def test_rejects_outside_poland_wrong_year_and_count(self):
         bad = {**SITE, "lat": 48.0, "year": 1950}
-        _, errors = validate_sites({"sites": [bad]}, expected=6)
+        _, errors = validate_sites({"sites": [bad]})
         self.assertTrue(any("poza Polską" in e for e in errors))
         self.assertTrue(any("1950" in e for e in errors))
-        self.assertTrue(any("Oczekiwano 6" in e for e in errors))
+        self.assertTrue(any("od 5 do 7" in e for e in errors))
+        self.assertFalse(validate_sites({"sites": [{**SITE, "unesco_id": n} for n in range(7)]})[1])
 
     def test_missing_fields(self):
-        _, errors = validate_sites({"sites": [{"name": "X"}]}, expected=1)
+        _, errors = validate_sites({"sites": [{"name": "X"}]}, count=(1, 1))
         self.assertTrue(errors)
 
     def test_rejects_duplicates_empty_text_and_non_objects(self):
         cases = {"się powtarza": [SITE] * 6, "puste lub nietekstowe": [{**SITE, "city": None}], "nie jest obiekt": [1, None]}
         for message, sites in cases.items():
-            _, errors = validate_sites({"sites": sites}, expected=len(sites))
+            _, errors = validate_sites({"sites": sites}, count=(len(sites), len(sites)))
             self.assertTrue(any(message in e for e in errors), message)
 
 
-class TestDraw(unittest.TestCase):
+class TestPromptAndWikidata(unittest.TestCase):
     ROWS = [
         {"whs": "32ter-001", "label": "Wieliczka", "year": None, "lat": 49.98, "lon": 20.06, "qid": "Q1"},
         {"whs": "32", "label": "Kopalnie Soli", "year": 1978, "lat": 49.97, "lon": 20.06, "qid": "Q2", "place": "Wieliczka"},
@@ -218,18 +219,9 @@ class TestDraw(unittest.TestCase):
         {"whs": "324", "label": "Inny", "year": 1990, "lat": 52.0, "lon": 21.0, "qid": "Q3"},
     ] + [{"whs": str(n), "label": f"W{n}", "year": 2000, "lat": 50.0, "lon": 20.0, "qid": f"Q{n}"} for n in range(1, 8)]
 
-    def test_one_entry_per_number_and_same_seed_same_draw(self):
-        entries = unesco_entries(self.ROWS)
-        self.assertEqual([e["unesco_id"] for e in entries], [1, 2, 3, 4, 5, 6, 7, 32, 324])
-        self.assertEqual(entries[-2]["label"], "Kopalnie Soli (Wieliczka)")
-        self.assertEqual(draw_sites(entries, 7), draw_sites(entries, 7))
-        self.assertEqual(len({e["unesco_id"] for e in draw_sites(entries, 7)}), 6)
-        self.assertIn("nr 32: Kopalnie Soli (Wieliczka)", build_prompt(entries[-3:]))
-
-    def test_check_drawn_orders_sites_and_rejects_other_entries(self):
-        sites = [{"unesco_id": n} for n in (3, 1, 2)]
-        self.assertEqual(check_drawn(sites, [2, 3, 1]), ([{"unesco_id": 2}, {"unesco_id": 3}, {"unesco_id": 1}], []))
-        self.assertTrue(check_drawn(sites, [2, 3, 4])[1])
+    def test_prompt_lets_ai_choose_without_a_list(self):
+        self.assertIn("Wybierz losowo od 5 do 7", PROMPT)
+        self.assertNotIn("nr ", PROMPT)
 
     def test_serial_entry_matches_its_parts_but_not_a_longer_number(self):
         main, places = _match_wikidata(self.ROWS, 32)
